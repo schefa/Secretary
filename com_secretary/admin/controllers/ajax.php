@@ -78,6 +78,14 @@ class SecretaryControllerAjax extends \Joomla\CMS\MVC\Controller\FormController
 		{
 			$data = Secretary\Database::getQuery($table, $id);
 
+			if ($table === 'documents' && !empty($data)
+				&& !\Secretary\Helpers\Access::checkAdmin()
+				&& (int) $data->created_by !== (int) $user->id
+				&& !$user->authorise('core.show.other', 'com_secretary.document'))
+			{
+				$this->app->close();
+			}
+
 			if ($table === 'templates' && ($document_id > 0 && $user->authorise('core.show', 'com_secretary.document.' . $document_id)))
 			{
 				$document = $this->getModel('Document')->getItem($document_id);
