@@ -214,13 +214,24 @@ class SecretaryModelTime extends \Joomla\CMS\MVC\Model\AdminModel
 			{
 				// Get Level of parent
 				$parent = Secretary\Database::getQuery('tasks', (int) $data['parentID'], 'id', $db->qn(array('level', 'parentID')));
-				$data['level'] =  $parent->level + 1;
+				$data['level'] = (!empty($parent)) ? $parent->level + 1 : 1;
 				
-                if (($pk > 0 && $pk === $data['parentID']))
+				// A task cannot move below itself or one of its subtasks: the
+				// parent chain would loop, and rebuildLevel() with it.
+				$ancestor = (int) $data['parentID'];
+				$visited  = array();
+
+				while ($pk > 0 && $ancestor > 0 && !isset($visited[$ancestor]))
 				{
-					$this->setError(\Joomla\CMS\Language\Text::_('COM_SECRETARY_CATEGORIES_FIELD_PARENT_DESC'));
-					
-                    return false;
+					if ($ancestor === (int) $pk)
+					{
+						$this->setError(\Joomla\CMS\Language\Text::_('COM_SECRETARY_PROJECT_TASK_PARENT_LOOP'));
+
+						return false;
+					}
+
+					$visited[$ancestor] = true;
+					$ancestor = (int) Secretary\Database::getQuery('tasks', $ancestor, 'id', $db->qn('parentID'), 'loadResult');
 				}
 			}
             else
@@ -239,7 +250,9 @@ class SecretaryModelTime extends \Joomla\CMS\MVC\Model\AdminModel
 
 			if (isset($data['calctime']))
 			{
-				$data['calctime'] = $data['calctime'] * 3600;
+				// Hours in the form, seconds in the table. Joomla does not filter an
+				// empty field, and '' * 3600 is a TypeError.
+				$data['calctime'] = (float) $data['calctime'] * 3600;
 			}
 
 			// Teilnehmer
@@ -281,6 +294,15 @@ class SecretaryModelTime extends \Joomla\CMS\MVC\Model\AdminModel
 				$this->setError($table->getError());
 				
                 return false;
+			}
+
+			// Check before storing, as AdminModel::save() does: the tables
+			// fill in the NOT NULL columns that the form leaves empty.
+			if (!$table->check())
+			{
+				$this->setError($table->getError());
+
+				return false;
 			}
 
 			// Store the data.
