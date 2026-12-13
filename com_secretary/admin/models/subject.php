@@ -113,23 +113,9 @@ class SecretaryModelSubject extends \Joomla\CMS\MVC\Model\AdminModel
 			// Nr
 			$data->number = Secretary\Utilities::cleaner($data->number, true);
 			
-            if (empty($data->nr) && !empty($data->category->number))
+            if (empty($data->number) && !empty($data->category->number))
 			{
-				$cntDocs = \Secretary\Helpers\Folders::countCategoryEntries('subjects', $data->catid) + 1;
-				$startCnt = 0;
-				$match 	= array();
-				preg_match('#\{CNT([^}]*)\}#siU', $data->category->number, $match);
-				
-                if (!empty($match))
-				{
-					if (!empty($match[1]) && strpos($match[1], 'start=') !== false)
-					{
-						$startCnt = substr($match[1], 7);
-                    }
-                }
-				$cntDocs += $startCnt;
-
-				$data->number = preg_replace('#\{CNT([^}]*)\}#siU', $cntDocs, $data->category->number);
+				$data->number = \Secretary\Helpers\Numbering::forCategory('subjects', $data->catid, $data->category->number);
 			}
 		}
 

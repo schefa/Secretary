@@ -122,37 +122,7 @@ class SecretaryModelDocument extends \Joomla\CMS\MVC\Model\AdminModel
 			
             if (empty($data->nr) && !empty($data->category->number))
 			{
-				$cntDocs = \Secretary\Helpers\Folders::countCategoryEntries('documents', $data->catid) + 1;
-				$startCnt = 0;
-				$match = array();
-				preg_match('#\{CNT([^}]*)\}#siU', $data->category->number, $match);
-				
-                if (!empty($match))
-				{
-					if (!empty($match[1]) && strpos($match[1], 'start=') !== false)
-					{
-						$startCnt = substr($match[1], 7);
-                    }
-                }
-				$cntDocs += $startCnt;
-
-				$data->nr = preg_replace('#\{CNT([^}]*)\}#siU', $cntDocs, $data->category->number);
-
-				$NrExists = 1;
-				
-                while (!empty($NrExists))
-				{
-					$NrExists = \Secretary\Helpers\Documents::getDoubleCategoryNumber($data->nr, $data->catid);
-					
-                    if (empty($NrExists))
-					{
-						break;
-                    }
-                    else
-					{
-						$data->nr += 1;
-                    }
-                }
+				$data->nr = \Secretary\Helpers\Numbering::forCategory('documents', $data->catid, $data->category->number);
             }
 
 			// Subject
