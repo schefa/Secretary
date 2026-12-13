@@ -26,12 +26,13 @@ RUN apt-get update && \
     docker-php-ext-install gd mysqli calendar zip && \
     rm -rf /var/lib/apt/lists/*
 
-# Downloads use the dashed form of the release (6-1-3), so derive it here rather
-# than making callers pass the version twice in two spellings.
+# The full package of the joomla-cms GitHub release, whose tag is the dotted
+# release - the same file downloads.joomla.org serves, and a download source
+# Joomla's own update feed lists. downloads.joomla.org redirects to
+# update.joomla.org, which broke off the TLS connection on 2026-12-13 (and
+# answered 521 on 2026-10-21), failing every build.
 RUN : "${JOOMLA_VERSION:?required build arg, e.g. --build-arg JOOMLA_VERSION=6.1.3}" && \
-    JOOMLA_MAJOR="${JOOMLA_VERSION%%.*}" && \
-    JOOMLA_RELEASE="$(echo "$JOOMLA_VERSION" | tr . -)" && \
-    wget -O /tmp/joomla.tar.gz "https://downloads.joomla.org/cms/joomla${JOOMLA_MAJOR}/${JOOMLA_RELEASE}/Joomla_${JOOMLA_RELEASE}-Stable-Full_Package.tar.gz" && \
+    wget -O /tmp/joomla.tar.gz "https://github.com/joomla/joomla-cms/releases/download/${JOOMLA_VERSION}/Joomla_${JOOMLA_VERSION}-Stable-Full_Package.tar.gz" && \
     rm -rf /var/www/html/* && \
     tar -xzf /tmp/joomla.tar.gz -C /var/www/html && \
     rm /tmp/joomla.tar.gz
@@ -84,3 +85,7 @@ RUN mkdir -p /var/www/html/libraries/mpdf-lib && \
     composer require mpdf/mpdf:${MPDF_VERSION} --no-interaction --optimize-autoloader
 
 RUN rm -rf /var/www/html/installation
+
+# The database half of a core update, for when the image brings a newer
+# release than the database records; bootstrap-dev.sh runs it on every `make up`.
+COPY --chmod=755 ./deploy/scripts/finalise-update.php /usr/local/bin/joomla-finalise-update
