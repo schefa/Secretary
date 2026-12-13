@@ -13,7 +13,9 @@ MYSQL_CONTAINER="secretary_mysql"
 DEV_CONTAINER="secretary_dev"
 CONFIG_FILE="joomla-dev/configuration.php"
 DEV_DB_PREFIX="j6_"
-JOOMLA_BASE_IMAGE="joomla-base:6.1.3"
+# The release the images were built for; `make up` exports it from .env. It
+# must match the images, or a fresh database gets another release's schema.
+JOOMLA_BASE_IMAGE="joomla-base:${JOOMLA_VERSION:?JOOMLA_VERSION is not set - run this through make up}"
 NETWORK="secretary"
 
 # All credentials are sourced from the environment (the Makefile exports its
@@ -46,12 +48,20 @@ FLUSH PRIVILEGES;
 "
 
 NEEDS_RESTART=0
-CONFIG_BEFORE="$(shasum "$CONFIG_FILE" | awk '{print $1}')"
-perl -pi -e "s/(public \\\$user = ')[^']*(')/\${1}${DEV_DB_USER}\${2}/" "$CONFIG_FILE"
-perl -pi -e "s/(public \\\$password = ')[^']*(')/\${1}${DEV_DB_PASS}\${2}/" "$CONFIG_FILE"
-perl -pi -e "s/(public \\\$db = ')[^']*(')/\${1}${DEV_DB_NAME}\${2}/" "$CONFIG_FILE"
-CONFIG_AFTER="$(shasum "$CONFIG_FILE" | awk '{print $1}')"
-if [ "$CONFIG_BEFORE" != "$CONFIG_AFTER" ]; then
+# The dev container bind-mounts this one file, and such a mount holds on to
+# the file it found at start. perl -pi writes a new file and renames it over
+# the old one, so the container kept reading the deleted original ("Failed
+# opening required configuration.php"). Write only when something changed,
+# and in place, so the mounted file stays the same file.
+CONFIG_NEW="$(mktemp)"
+trap 'rm -f "$CONFIG_NEW"' EXIT
+perl -p \
+	-e "s/(public \\\$user = ')[^']*(')/\${1}${DEV_DB_USER}\${2}/;" \
+	-e "s/(public \\\$password = ')[^']*(')/\${1}${DEV_DB_PASS}\${2}/;" \
+	-e "s/(public \\\$db = ')[^']*(')/\${1}${DEV_DB_NAME}\${2}/;" \
+	"$CONFIG_FILE" > "$CONFIG_NEW"
+if ! cmp -s "$CONFIG_NEW" "$CONFIG_FILE"; then
+	cat "$CONFIG_NEW" > "$CONFIG_FILE"
 	echo "==> ${CONFIG_FILE} credentials updated to match."
 	NEEDS_RESTART=1
 fi
@@ -87,6 +97,15 @@ if [ "$NEEDS_RESTART" = "1" ]; then
 	docker compose -f compose.yml restart dev
 	sleep 5
 fi
+
+# After a JOOMLA_VERSION bump the image brings the new release's files, but
+# the database still records the old one. Finalise first: the fixer alone only
+# replays structure changes, drops the release's data updates and then stamps
+# the new version, after which nothing is left to finalise. Both are no-ops
+# when the database is current.
+echo "==> Finalising a Joomla core update, if the database is behind the image..."
+docker exec "$DEV_CONTAINER" joomla-finalise-update
+docker exec "$DEV_CONTAINER" php cli/joomla.php maintenance:database --fix -n
 
 echo "==> Checking com_secretary installation..."
 INSTALLED_EXTENSIONS="$(docker exec "$DEV_CONTAINER" php cli/joomla.php extension:list 2>/dev/null)"

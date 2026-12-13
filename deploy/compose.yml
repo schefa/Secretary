@@ -36,7 +36,7 @@ services:
   traefik:
     <<: *static-base
     container_name: secretary_traefik
-    image: traefik:v3.7.11
+    image: traefik:v3.8.0
     volumes:
       - "./traefik/traefik.yml:/etc/traefik/traefik.yml:ro"
       - "./traefik/conf.d:/etc/traefik/conf.d:ro"
@@ -56,6 +56,9 @@ services:
     <<: *joomla-base
     container_name: secretary_joomla
     image: joomla-base:${JOOMLA_VERSION}
+    # Always build from ../Dockerfile, never pull: a missing local tag would
+    # otherwise be looked up on Docker Hub first (see dev below).
+    pull_policy: build
     build:
       context: ..
       dockerfile: Dockerfile
@@ -74,6 +77,10 @@ services:
     <<: *joomla-base
     container_name: secretary_dev
     image: joomla:${JOOMLA_VERSION}
+    # joomla:<version> is also the name of Docker Hub's official image. With
+    # the default policy a missing local tag is pulled from there instead of
+    # built, and that image's entrypoint stops with "Missing JOOMLA_DB_HOST".
+    pull_policy: build
     build:
       context: ..
       dockerfile: Dockerfile
