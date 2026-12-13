@@ -10,6 +10,7 @@ defined('_JEXEC') or die;
 class SecretaryTableTask extends \Joomla\CMS\Table\Table
 {
 	use \Secretary\TableAssets;
+	use \Secretary\TableDates;
 
 	/**
 	 * Class constructor
@@ -65,6 +66,11 @@ class SecretaryTableTask extends \Joomla\CMS\Table\Table
 		{
 			$this->ordering = self::getNextOrder();
 		}
+
+		// An empty progress field posts '', which is not a valid FLOAT for
+		// MySQL, and the form has no input for the logged time at all.
+		$this->progress  = (float) $this->progress;
+		$this->totaltime = (int) $this->totaltime;
 
 		return parent::check();
 	}

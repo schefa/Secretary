@@ -10,6 +10,7 @@ defined('_JEXEC') or die;
 class SecretaryTableTime extends \Joomla\CMS\Table\Table
 {
 	use \Secretary\TableAssets;
+	use \Secretary\TableDates;
 
 
     /**
@@ -55,33 +56,15 @@ class SecretaryTableTime extends \Joomla\CMS\Table\Table
     }
 
     /**
-     * Prepares data before saving it
-     *
-     * @param array $data
-     */
-    public function prepareStore(&$data)
-    {
-        // startDate/endDate are optional; an empty string is not a valid datetime for MySQL.
-        if (empty($data['startDate']))
-		{
-            $data['startDate'] = null;
-        }
-        
-        if (empty($data['endDate']))
-		{
-            $data['endDate'] = null;
-        }
-    }
-
-    /**
      * {@inheritDoc}
      * @see \Joomla\CMS\Table\Table::check()
      */
     public function check()
     {
 
-        //If there is an ordering column and this is a new row then get the next ordering value
-        if (property_exists($this, 'ordering') && $this->id == 0)
+        // A new row without an ordering goes last. The model already orders
+        // new rows within their extension, which this must not override.
+        if (property_exists($this, 'ordering') && $this->id == 0 && (int) $this->ordering <= 0)
 		{
             $this->ordering = self::getNextOrder();
         }
