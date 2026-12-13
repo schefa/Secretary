@@ -13,7 +13,7 @@
 | Batch | Bulk-edit selected documents (e.g. move folder, change status) via a dialog |
 | Update product data | Refreshes selected documents' line items from the current product prices/descriptions |
 | Delete | Removes the selected documents |
-| Check-In | Releases a document that's stuck "checked out" (e.g. after a crashed edit session) |
+| Check-In | Releases a document that's stuck "checked out" (e.g. after a crashed edit session). Your own locks always; someone else's only with *Edit* on documents, or with *Edit Own* on documents you created |
 
 **List columns**: Number, per-row quick actions, Date / Folder, Contact, Total, Status.
 

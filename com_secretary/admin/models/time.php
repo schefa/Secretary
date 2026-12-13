@@ -398,9 +398,9 @@ class SecretaryModelTime extends \Joomla\CMS\MVC\Model\AdminModel
 			$db = \Secretary\Database::getDBO();
 			$query = $db->getQuery(true);
 			$query->delete($db->quoteName('#__secretary_repetition'));
-			$query->where($db->quoteName('time_id') . ' = ' . $db->escape($id));
+			$query->where($db->quoteName('time_id') . ' = ' . (int) $id);
 			$query->where($db->quoteName('extension') . ' = ' . $db->quote("times"));
-			$query->where($db->quoteName('startTime') . ' = ' . $db->escape(strtotime($created)));
+			$query->where($db->quoteName('startTime') . ' = ' . (int) strtotime($created));
 			$db->setQuery($query);
 			$db->execute();
 		}

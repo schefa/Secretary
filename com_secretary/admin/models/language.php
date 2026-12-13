@@ -33,7 +33,7 @@ class SecretaryModelLanguage extends \Joomla\CMS\MVC\Model\AdminModel
 		$search = $this->app->getUserStateFromRequest('com_secretary.filter_search', 'filter_search', '', 'string');
 		$this->setState('filter_search', $search);
 
-		$filter_language = $this->app->getUserStateFromRequest('com_secretary.filter_language', 'filter_language', '', 'string');
+		$filter_language = $this->app->getUserStateFromRequest('com_secretary.filter_language', 'filter_language', '', 'cmd');
 		$this->setState('filter_language', $filter_language);
 
 		$params = Secretary\Application::parameters();
@@ -98,7 +98,15 @@ class SecretaryModelLanguage extends \Joomla\CMS\MVC\Model\AdminModel
 	{
 		$lang = \Joomla\CMS\Factory::getLanguage();
 
-		$filterLanguage = $this->app->input->getVar('filter_language');
+		// The tag becomes part of a file path: only an installed administrator
+		// language may name the override file.
+		$filterLanguage = $this->app->input->getCmd('filter_language');
+
+		if (!\Joomla\CMS\Language\LanguageHelper::exists($filterLanguage, JPATH_ADMINISTRATOR))
+		{
+			throw new \RuntimeException(\Joomla\CMS\Language\Text::_('JERROR_AN_ERROR_HAS_OCCURRED'), 400);
+		}
+
 		$overrideFilePath = JPATH_ADMINISTRATOR . '/language/overrides/' . $filterLanguage . '.override.ini';
 
 		$content = $this->makeFile($data);

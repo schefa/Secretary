@@ -57,8 +57,6 @@ class Locations
 	 */
 	public static function search($term, $extension)
 	{
-
-		$i = 0;
 		$json = array();
 
 		if (!isset($term) || !isset($extension))
@@ -67,47 +65,26 @@ class Locations
 		}
 
 		$business = \Secretary\Application::company();
-		$user = \Secretary\Joomla::getUser();
 		$db = \Secretary\Database::getDBO();
 		$searchValue = $db->quote('%' . htmlentities($term, ENT_QUOTES) . '%');
 
 		$query = $db->getQuery(true);
-		$query->select("id,title,zip,street,location")
+		$query->select($db->qn(array('id', 'title', 'zip', 'street', 'location', 'created_by')))
 			->from($db->qn("#__secretary_locations"))
 			->where($db->qn("business") . "=" . intval($business['id']))
 			->where($db->qn("extension") . "=" . $db->quote($extension))
 			->where($db->qn('title') . ' LIKE ' . $searchValue);
-		$db->setQuery($query, 0, 50);
-		
-        try
-		{
-			$results = $db->loadObjectList();
-		}
-        catch (\Exception $e)
-		{
-			throw new \Exception($e->getMessage());
-			exit;
-		}
 
-		foreach ($results as $result)
+		// Filtered per item like the locations list.
+		foreach (\Secretary\Helpers\Access::loadVisible($query, 'location') as $result)
 		{
-			if (
-				$user->authorise('core.show', 'com_secretary.location.' . $result->id)
-				|| $user->authorise('core.show.other', 'com_secretary.location')
-			)
-			{
-				$json[$i]["id"] = $result->id;
-				$json[$i]["title"] = \Secretary\Utilities::cleaner($result->title, true);
-				$json[$i]["street"] = $result->street;
-				$json[$i]["zip"] = $result->zip;
-				$json[$i]["location"] = $result->location;
-				$i++;
-			}
-
-			if ($i > 9)
-			{
-				break;
-			}
+			$json[] = array(
+				'id'       => $result->id,
+				'title'    => \Secretary\Utilities::cleaner($result->title, true),
+				'street'   => $result->street,
+				'zip'      => $result->zip,
+				'location' => $result->location,
+			);
 		}
 
 		flush();

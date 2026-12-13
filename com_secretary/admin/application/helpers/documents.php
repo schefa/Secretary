@@ -85,11 +85,11 @@ class Documents
 			$sql->select("COUNT(*)")
 				->from($db->qn('#__secretary_documents'))
 				->where($db->qn('nr') . '=' . $db->quote($nr_to_check))
-				->where($db->qn('catid') . '=' . $db->escape((int) $catid));
+				->where($db->qn('catid') . '=' . (int) $catid);
 
 			if (isset($id))
 			{
-				$sql->where($db->qn('id') . ' != ' . $db->escape((int) $id));
+				$sql->where($db->qn('id') . ' != ' . (int) $id);
 			}
 
 			$db->setQuery($sql);
@@ -108,7 +108,7 @@ class Documents
 				
                 if (!empty($id))
 				{
-					$sql->where($db->qn('id') . ' != ' . $db->escape((int) $id));
+					$sql->where($db->qn('id') . ' != ' . (int) $id);
 				}
 
 				$db->setQuery($sql);
@@ -197,7 +197,6 @@ class Documents
 	 */
 	public static function search($search)
 	{
-		$i = 0;
 		$json = array();
 
 		if (!isset($search) || strlen($search) <= 2)
@@ -206,49 +205,28 @@ class Documents
 		}
 
 		$business = \Secretary\Application::company();
-		$user = \Secretary\Joomla::getUser();
 		$db = \Secretary\Database::getDBO();
 		$searchValue = $db->quote('%' . htmlentities($search, ENT_QUOTES) . '%');
 
 		$query = $db->getQuery(true);
-		$query->select($db->qn(array('d.id', 'd.nr', 'd.title', 'd.total', 'd.subtotal', 'd.taxtotal', 'd.taxtype', 'd.deadline', 'd.currency', 'd.rabatt', 'd.subjectid', 'd.created')))
+		$query->select($db->qn(array('d.id', 'd.nr', 'd.title', 'd.total', 'd.subtotal', 'd.taxtotal', 'd.taxtype', 'd.deadline', 'd.currency', 'd.rabatt', 'd.subjectid', 'd.created', 'd.created_by')))
 			->from($db->quoteName('#__secretary_documents', 'd'));
 
 		$query->select('c.title as category,alias')
 			->leftJoin($db->quoteName('#__secretary_folders', 'c') . ' ON c.id = d.catid');
 
-		$query->where("d.business=" . intval($business['id']))
-			->where(' (d.title LIKE ' . $searchValue . ') OR (d.nr LIKE ' . $searchValue . ') OR (d.id LIKE ' . $searchValue . ')')
-			->order('created DESC');
-		$db->setQuery($query, 0, 50);
-		
-        try
-		{
-			$results = $db->loadObjectList();
-		}
-        catch (\Exception $e)
-		{
-			throw new \Exception($e->getMessage());
-			exit;
-		}
+		// The OR group needs its own parentheses: without them the business
+		// condition bound only to the title match.
+		$query->where('d.business = ' . (int) $business['id'])
+			->where('(d.title LIKE ' . $searchValue . ' OR d.nr LIKE ' . $searchValue . ' OR d.id LIKE ' . $searchValue . ')')
+			->order('d.created DESC');
 
-		foreach ($results as $result)
+		// Filtered per item like the documents list.
+		foreach (\Secretary\Helpers\Access::loadVisible($query, 'document') as $result)
 		{
-			if (
-				$user->authorise('core.show', 'com_secretary.document.' . $result->id)
-				|| $user->authorise('core.show.other', 'com_secretary.document')
-			)
-			{
-				$row = array();
-				\Secretary\Helpers\Documents::getDocumentsPrepareRow($row, $result);
-				$json[$i] = $row;
-				$i++;
-			}
-
-			if ($i > 9)
-			{
-				break;
-			}
+			$row = array();
+			\Secretary\Helpers\Documents::getDocumentsPrepareRow($row, $result);
+			$json[] = $row;
 		}
 
 		flush();
@@ -261,7 +239,6 @@ class Documents
 	 */
 	public static function searchTitle($search)
 	{
-		$i = 0;
 		$json = array();
 
 		if (!isset($search) || strlen($search) <= 2)
@@ -271,37 +248,20 @@ class Documents
 
 		$business = \Secretary\Application::company();
 		$db = \Secretary\Database::getDBO();
-		$searchValue = $db->quote('%' . htmlentities($search, ENT_QUOTES) . '%');
 
 		$query = $db->getQuery(true);
-		$query->select("DISTINCT(title)");
+		$query->select($db->qn(array('id', 'title', 'created_by', 'subjectid')));
 		$query->from($db->qn("#__secretary_documents"));
 		$query->where($db->qn('business') . ' = ' . (int) $business['id']);
 		$query->where($db->qn('title') . ' LIKE ' . $db->quote('%' . $search . '%'));
 		$query->order('title ASC');
-		$db->setQuery($query);
 
-		try
+		// Only titles of documents the user may see, as in the documents list.
+		foreach (\Secretary\Helpers\Access::loadVisible($query, 'document', 10, 'title') as $result)
 		{
-			$results = $db->loadObjectList();
-			
-            foreach ($results as $result)
-			{
-				$json[$i]["value"] = \Secretary\Utilities::cleaner($result->title, true);
-				array_filter($json);
-				
-                if ($i > 9)
-				{
-					break;
-                }
-				$i++;
-			}
-			
-            return json_encode($json);
+			$json[] = array('value' => \Secretary\Utilities::cleaner($result->title, true));
 		}
-        catch (\Exception $e)
-		{
-			throw new \Exception($e->getMessage());
-		}
+
+		return json_encode($json);
 	}
 }

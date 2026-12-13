@@ -46,9 +46,9 @@ class Times
 			$query->select($db->qn(array('id', 'action', 'created')))
 				->from($db->qn('#__secretary_activities'))
 				->where($db->qn('extension') . '= ' . $db->quote("tasks"))
-				->where($db->qn('created_by') . '=' . $db->escape($user->id))
-				->where($db->qn('itemID') . '=' . $db->escape($itemID))
-				->where($db->qn('catid') . '=' . $db->escape($projectID))
+				->where($db->qn('created_by') . '=' . (int) $user->id)
+				->where($db->qn('itemID') . '=' . (int) $itemID)
+				->where($db->qn('catid') . '=' . (int) $projectID)
 				->where($db->qn('business') . "=" . intval($business['id']))
 				->where('(' . $db->qn('action') . ' = ' . $db->quote('start') . ' OR ' . $db->qn('action') . ' = ' . $db->quote('stop') . ')')
 				->order('created DESC');
@@ -75,9 +75,9 @@ class Times
 			$db = \Secretary\Database::getDbo();
 			$query = $db->getQuery(true);
 			$query->delete($db->qn('#__secretary_repetition'));
-			$query->where($db->qn('time_id') . ' = ' . $db->escape($id));
+			$query->where($db->qn('time_id') . ' = ' . (int) $id);
 			$query->where($db->qn('extension') . ' = ' . $db->quote("documents"));
-			$query->where($db->qn('startTime') . ' = ' . $db->escape(strtotime($created)));
+			$query->where($db->qn('startTime') . ' = ' . (int) strtotime($created));
 			$db->setQuery($query);
 			$db->execute();
 		}
@@ -170,6 +170,15 @@ class Times
 		}
 		$nextTime = strtotime($date);
 
+		// Without ids every due repetition is returned; ids that are all
+		// invalid must not fall through to that.
+		$repetitionIds = \Secretary\Database::ids($ids);
+
+		if (!empty($ids) && empty($repetitionIds))
+		{
+			return array();
+		}
+
 		$db = \Secretary\Database::getDBO();
 		$query = $db->getQuery(true);
 
@@ -196,15 +205,15 @@ class Times
 			$query->leftJoin('#__secretary_currencies AS cur ON item.currency = cur.currency');
 		}
 
-		if (!empty($ids))
+		if (!empty($repetitionIds))
 		{
-			$query->where($db->qn('r.id') . ' IN (' . implode(",", $ids) . ')');
+			$query->whereIn($db->qn('r.id'), $repetitionIds);
 		}
 
 		$query->where($db->qn("r.extension") . " =" . $db->quote($extension));
 		// <= look after past entries that have not been updated
 		// Note : we need a while( date < nextDate) and increase nextDate with intervall from ...entries_repetition
-		$query->where($db->qn("r.nextTime") . " <=" . $db->escape($nextTime));
+		$query->where($db->qn("r.nextTime") . " <=" . (int) $nextTime);
 		$query->order($db->qn("r.startTime") . " ASC");
 
 		$db->setQuery($query);
@@ -240,7 +249,7 @@ class Times
 		$query->select("*");
 		$query->from($table);
 		$query->where($db->qn('extension') . '=' . $db->quote($extension));
-		$query->where($db->qn('time_id') . '=' . $db->escape($id));
+		$query->where($db->qn('time_id') . '=' . (int) $id);
 
 		$db->setQuery($query);
 		$saved = $db->loadObject();
@@ -248,17 +257,17 @@ class Times
 		if ($saved->time_id > 0)
 		{
 			$sql->update($table);
-			$sql->set($db->qn('startTime') . ' = ' . $db->escape($startTime));
-			$sql->set($db->qn('nextTime') . ' = ' . $db->escape($nextTime));
+			$sql->set($db->qn('startTime') . ' = ' . (int) $startTime);
+			$sql->set($db->qn('nextTime') . ' = ' . (int) $nextTime);
 			
             if (!empty($endTime))
 			{
-				$sql->set('endTime = ' . $db->escape($endTime));
+				$sql->set('endTime = ' . (int) $endTime);
 			}
 
-			$sql->set($db->qn('intervall') . ' = ' . $db->escape($nextInt));
+			$sql->set($db->qn('intervall') . ' = ' . (int) $nextInt);
 			$sql->set($db->qn('int_in_words') . ' = ' . $db->quote($zyklus));
-			$sql->where($db->qn('time_id') . ' = ' . $db->escape($id));
+			$sql->where($db->qn('time_id') . ' = ' . (int) $id);
 			$sql->where($db->qn('extension') . ' =' . $db->quote($extension));
 
 			try
@@ -509,7 +518,7 @@ class Times
 			$sql = $db->getQuery(true);
 			$sql->select($db->qn(array('id', 'projectID', 'parentID', 'level', 'title', 'ordering', 'progress', 'contacts', 'startDate', 'endDate', 'calctime', 'totaltime', 'fields')))
 				->from($db->qn('#__secretary_tasks'))
-				->where($db->qn('projectID') . ' = ' . $db->escape($pid))
+				->where($db->qn('projectID') . ' = ' . (int) $pid)
 				->order('ordering ASC');
 
 			// Filter by search in title

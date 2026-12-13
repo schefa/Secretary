@@ -105,7 +105,7 @@ class SecretaryControllerTime extends \Joomla\CMS\MVC\Controller\FormController
 			$query = $db->getQuery(true);
 			$query->select('*')
 				->from($db->quoteName('#__secretary_tasks'))
-				->where($db->quoteName('projectID') . ' = ' . $db->escape($projectID));
+				->where($db->quoteName('projectID') . ' = ' . (int) $projectID);
 
 			$db->setQuery($query);
 			$items = $db->loadObjectList();

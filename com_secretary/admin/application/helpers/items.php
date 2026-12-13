@@ -34,7 +34,7 @@ class Items
 
 		$query->select('*')
 			->from($db->qn('#__secretary_fields'))
-			->where($db->qn('id') . '=' . $db->escape($id))
+			->where($db->qn('id') . '=' . (int) $id)
 			->where('( (' . $db->qn('extension') . '=' . $db->quote($extension) . ' OR extension = ' . $db->quote("folders") . ') OR ' . $db->qn('extension') . '=' . $db->quote("system") . ')')
 			->order('id');
 		$db->setQuery($query);

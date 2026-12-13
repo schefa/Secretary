@@ -66,10 +66,10 @@ class Admin extends AdminController
 	{
 		// Check for request forgeries.
 		\Joomla\CMS\Session\Session::checkToken() or jexit(\Joomla\CMS\Language\Text::_('JINVALID_TOKEN'));
-		$ids = $this->input->post->get('cid', array(), 'array');
+		$ids = $this->input->post->get('cid', array(), 'int');
 
 		$return = Secretary\Controller::checkin($this->view_list, $ids);
-		
+
         if ($return === false)
 		{
 			// Checkin failed.
@@ -78,48 +78,12 @@ class Admin extends AdminController
 		}
         else
 		{
-			// Checkin succeeded.
-			$message = \Joomla\CMS\Language\Text::plural($this->text_prefix . '_N_ITEMS_CHECKED_IN', count($ids ?? []));
+			// Checkin succeeded. Counts the rows released, not the ids posted:
+			// locks the user may not release are left alone.
+			$message = \Joomla\CMS\Language\Text::plural($this->text_prefix . '_N_ITEMS_CHECKED_IN', $return);
 			$this->setRedirect(\Joomla\CMS\Router\Route::_($this->redirect_url, false), $message);
 		}
-		
-        return $return;
-	}
 
-	public function setStates()
-	{
-		$pks = \Secretary\Joomla::getApplication()->input->get('cid', array(), 'array');
-		$this->setStatus($pks, $this->view);
-		$this->setRedirect(\Joomla\CMS\Router\Route::_($this->redirect_url, false));
-		
-        return true;
-	}
-
-	public function setStatus($pks, $view)
-	{
-		\Joomla\Utilities\ArrayHelper::toInteger($pks);
-
-		// Get the DB object
-		$db = Secretary\Database::getDBO();
-
-		for ($x = 0; $x < count($pks ?? []); $x++)
-		{
-			if (!(\Secretary\Helpers\Access::getActions($view)))
-			{
-				continue;
-			}
-
-			$db->setQuery("SELECT " . $db->qn("closeTask") . " FROM " . $db->qn("#__secretary_status") . "
-                    WHERE id = (SELECT state FROM " . $db->qn("#__secretary_" . $db->escape($view)) . " WHERE id = " . $db->escape($pks[$x]) . ") ");
-			$closeTask = $db->loadResult();
-
-			$query = $db->getQuery(true);
-			$query->update($db->quoteName('#__secretary_' . $db->escape($view)))
-				->set($db->quoteName('state') . ' = ' . $db->escape($closeTask))
-				->where($db->quoteName('id') . ' = ' . $db->escape($pks[$x]));
-
-			$db->setQuery($query);
-			$db->execute();
-		}
+        return $return !== false;
 	}
 }

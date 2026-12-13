@@ -43,6 +43,35 @@ class Database
     );
 
     /**
+     * Turns request values meant as row ids into integers that are safe in SQL.
+     *
+     * Every list of ids that reaches a query goes through here (or is bound
+     * with whereIn()): the 'array' input filter only casts to an array and
+     * leaves its elements as posted, and ArrayHelper::toInteger() returns a
+     * new array instead of changing its argument, so neither cleans anything
+     * on its own. Non-scalar entries - a nested cid[task][] - are dropped,
+     * as are zero, negative and duplicate ids.
+     *
+     * @param   mixed  $values  A list of ids, or a single id
+     *
+     * @return  int[]
+     */
+    public static function ids($values)
+    {
+        $ids = array();
+
+        foreach ((array) $values as $value)
+        {
+            if (is_scalar($value) && (int) $value > 0)
+            {
+                $ids[] = (int) $value;
+            }
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    /**
      * Database Interface
      */
     public static function getDBO()

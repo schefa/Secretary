@@ -63,8 +63,10 @@ class SecretaryModelDocuments extends \Joomla\CMS\MVC\Model\ListModel
 
         if ($this->app->isClient('site'))
 		{
+            // MenuItem::$params is protected since Joomla 4, and Joomla 6
+            // refuses the access; there is no active item without a menu link.
             $menu = $this->app->getMenu()->getActive();
-            $this->itemsFilter = (int) $menu->params->get('itemsFilter');
+            $this->itemsFilter = $menu ? (int) $menu->getParams()->get('itemsFilter') : 0;
         }
 
         parent::__construct($config);
@@ -257,7 +259,10 @@ class SecretaryModelDocuments extends \Joomla\CMS\MVC\Model\ListModel
             {
                 $searchExp .= ' OR a.nr LIKE ' . $searchText;
             }
-            $query->where($searchExp);
+
+            // In parentheses, or the ORs escape every condition above,
+            // the business and the visibility filter included.
+            $query->where('(' . $searchExp . ')');
         }
 
         // Add the list ordering clause.
@@ -454,7 +459,7 @@ class SecretaryModelDocuments extends \Joomla\CMS\MVC\Model\ListModel
         if (!empty($this->catId) && is_numeric($this->catId))
 		{
             $db->setQuery('SELECT title,alias FROM ' . $db->qn('#__secretary_folders') . '
-					WHERE id = ' . $db->escape($this->catId) . ' AND extension = ' . $db->quote("documents"));
+					WHERE id = ' . (int) $this->catId . ' AND extension = ' . $db->quote("documents"));
 
             $category    = $db->loadObject();
             

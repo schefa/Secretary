@@ -49,8 +49,8 @@ class Subjects
 		$query = $db->getQuery(true);
 		$query->select("id")
 			->from($db->qn('#__secretary_subjects'))
-			->where($db->qn('business') . '=' . $db->escape($business['id']))
-			->where($db->qn('gender') . '=' . $db->escape($gender));
+			->where($db->qn('business') . '=' . (int) $business['id'])
+			->where($db->qn('gender') . '=' . (int) $gender);
 
 		if (!empty($firstname))
 		{
@@ -148,9 +148,14 @@ class Subjects
 	}
 
 
-	public static function getSubjects($search, $source = 'subjects')
+	/**
+	 * Contact autocomplete: up to ten contacts the current user may see.
+	 *
+	 * There used to be a second source, 'users', that searched the whole
+	 * Joomla user table; nothing in the component asked for it.
+	 */
+	public static function getSubjects($search)
 	{
-		$i = 0;
 		$json = array();
 
 		if (!isset($search))
@@ -159,88 +164,35 @@ class Subjects
 		}
 
 		$business = \Secretary\Application::company();
-		$user = \Secretary\Joomla::getUser();
 		$db = \Secretary\Database::getDBO();
 
 		$searchValue = $db->quote('%' . htmlentities(strtolower($search), ENT_QUOTES) . '%');
 
-		switch ($source)
+		// The OR group is parenthesised as a whole, or the business condition
+		// bound only to the last name match.
+		$query = $db->getQuery(true);
+		$query->select($db->qn(array('s.id', 's.gender', 's.firstname', 's.lastname', 's.street', 's.zip', 's.location', 's.phone', 's.email', 's.created_by')))
+			->from($db->qn('#__secretary_subjects', 's'))
+			->where('s.business = ' . (int) $business['id'])
+			->where("(lower(s.lastname) LIKE " . $searchValue . " OR lower(s.firstname) LIKE " . $searchValue . "
+					OR concat(s.firstname,' ',s.lastname) LIKE " . $searchValue . ')')
+			->order('s.lastname ASC');
+
+		// Filtered per item like the contacts list: the answer carries
+		// address, phone and e-mail.
+		foreach (\Secretary\Helpers\Access::loadVisible($query, 'subject') as $result)
 		{
-			default:
-			case 'subjects':
-
-				$query = $db->getQuery(true);
-				$query->select($db->qn(array('s.id', 'gender', 's.firstname', 's.lastname', 's.street', 's.zip', 's.location', 's.phone', 's.email')))
-					->from($db->qn('#__secretary_subjects', 's'))
-					->where('s.business = ' . (int) $business['id'])
-					->where("(lower(s.lastname) LIKE " . $searchValue . ") OR (lower(s.firstname) LIKE " . $searchValue . ") 
-							OR (concat(s.firstname,' ',s.lastname) LIKE " . $searchValue . ')')
-					->order('s.lastname ASC');
-				$db->setQuery($query, 0, 50);
-				$results = $db->loadObjectList();
-
-				foreach ($results as $result)
-				{
-					if (
-						$user->authorise('core.show', 'com_secretary.subject.' . $result->id)
-						|| $user->authorise('core.show.other', 'com_secretary.subject')
-					)
-					{
-						$json[$i]["connections"] = \Secretary\Helpers\Connections::getConnectionsSubjectData($result->id);
-
-						$json[$i]["id"] = (int) $result->id;
-						$json[$i]["value"] = \Secretary\Utilities::cleaner($result->firstname, true) . ' ' . \Secretary\Utilities::cleaner($result->lastname, true);
-						$json[$i]["street"] = \Secretary\Utilities::cleaner($result->street, true);
-						$json[$i]["zip"] = $result->zip;
-						$json[$i]["location"] = \Secretary\Utilities::cleaner($result->location, true);
-						$json[$i]["phone"] = $result->phone;
-						$json[$i]["email"] = $result->email;
-						$json[$i]["gender"] = $result->gender;
-						$i++;
-					}
-
-					if ($i > 9)
-					{
-						break;
-					}
-				}
-
-				break;
-
-			case 'users':
-				$query = $db->getQuery(true);
-				$query->select('id,name,username')
-					->from('#__users')
-					->where(' ( name LIKE ' . $searchValue . ') OR (username LIKE ' . $searchValue . ')')
-					->order('name ASC');
-				$db->setQuery($query, 0, 50);
-				$results = $db->loadObjectList();
-
-				foreach ($results as $result)
-				{
-					if (
-						$user->authorise('core.show', 'com_secretary.subject.' . $result->id)
-						|| $user->authorise('core.show.other', 'com_secretary.subject')
-					)
-					{
-						$json[$i]["id"] = $result->id;
-						$json[$i]["value"] = $result->username;
-						$json[$i]["street"] = $result->name;
-						$json[$i]["zip"] = NULL;
-						$json[$i]["location"] = NULL;
-						$json[$i]["phone"] = NULL;
-						$json[$i]["email"] = NULL;
-						$json[$i]["gender"] = NULL;
-						$i++;
-					}
-
-					if ($i > 9)
-					{
-						break;
-					}
-				}
-
-				break;
+			$json[] = array(
+				'connections' => \Secretary\Helpers\Connections::getConnectionsSubjectData($result->id),
+				'id'          => (int) $result->id,
+				'value'       => \Secretary\Utilities::cleaner($result->firstname, true) . ' ' . \Secretary\Utilities::cleaner($result->lastname, true),
+				'street'      => \Secretary\Utilities::cleaner($result->street, true),
+				'zip'         => $result->zip,
+				'location'    => \Secretary\Utilities::cleaner($result->location, true),
+				'phone'       => $result->phone,
+				'email'       => $result->email,
+				'gender'      => $result->gender,
+			);
 		}
 
 		flush();
