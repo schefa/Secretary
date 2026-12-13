@@ -8,7 +8,7 @@
 defined('_JEXEC') or die;
 
 
-class SecretaryControllerSubject extends \Joomla\CMS\MVC\Controller\FormController
+class SecretaryControllerSubject extends Secretary\Controller\Form
 {
 
 	protected $app;

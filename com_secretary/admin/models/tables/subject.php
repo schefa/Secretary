@@ -9,6 +9,7 @@ defined('_JEXEC') or die;
 
 class SecretaryTableSubject extends \Joomla\CMS\Table\Table
 {
+	use \Secretary\TableAssets;
 
 	/**
 	 * Class constructor

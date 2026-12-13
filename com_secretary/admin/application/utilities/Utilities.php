@@ -36,6 +36,42 @@ class Utilities
     }
 
     /**
+     * Puts back what was typed where only cleaner() changed it.
+     *
+     * After a failed save Joomla keeps the filtered data for the edit form, and
+     * the cleaner filter has HTML-encoded it by then: the form showed
+     * "M&uuml;ller", and saving it again stored "M&amp;uuml;ller". Every value
+     * of $kept that is cleaner() of the typed value becomes the typed value
+     * again; everything else stays as kept.
+     *
+     * @param array $kept  the data Joomla kept for the edit form
+     * @param array $typed the posted form data
+     *
+     * @return array
+     */
+    public static function restoreTyped(array $kept, array $typed)
+    {
+        foreach ($kept as $name => $value)
+        {
+            if (!array_key_exists($name, $typed))
+            {
+                continue;
+            }
+
+            if (is_array($value) && is_array($typed[$name]))
+            {
+                $kept[$name] = self::restoreTyped($value, $typed[$name]);
+            }
+            elseif (is_string($value) && is_string($typed[$name]) && $value === self::cleaner($typed[$name]))
+            {
+                $kept[$name] = $typed[$name];
+            }
+        }
+
+        return $kept;
+    }
+
+    /**
      * Get the gender by a shortcut
      */
     public static function getGender($genderkey = false)

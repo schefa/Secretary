@@ -8,7 +8,7 @@
 		<field name="business" type="hidden" filter="intval" />
 		<field name="ordering" type="hidden" filter="intval" />
 		<field name="title" type="text" class="fullwidth" label="COM_SECRETARY_TITLE" filter="Secretary\Utilities::cleaner" required="true" />
-		<field name="text" class="form-control" type="editor" buttons="false" height="200" filter="JComponentHelper::filterText" label="COM_SECRETARY_TIMES_TEXT" description="" />
+		<field name="text" class="form-control" type="editor" buttons="false" height="200" filter="\Joomla\CMS\Component\ComponentHelper::filterText" label="COM_SECRETARY_TIMES_TEXT" description="" />
 		<field name="fields" type="textarea" label="COM_SECRETARY_FIELDS" />
 		<field name="contacts" type="textarea" label="COM_SECRETARY_TEAM" />
 		<field name="features" type="hidden" />

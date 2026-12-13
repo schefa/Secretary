@@ -3,7 +3,7 @@
 	<fieldset addfieldpath="/administrator/components/com_secretary/models/fields">
 		<field id="id" name="id" type="hidden" class="inputbox" label="" size="10" readonly="true" />
 		<field name="title" type="text" class="fullwidth" label="COM_SECRETARY_TITLE" filter="Secretary\Utilities::cleaner" />
-		<field name="text" class="form-control" type="editor" buttons="false" height="200" filter="JComponentHelper::filterText" label="COM_SECRETARY_TIMES_TEXT" description="" />
+		<field name="text" class="form-control" type="editor" buttons="false" height="200" filter="\Joomla\CMS\Component\ComponentHelper::filterText" label="COM_SECRETARY_TIMES_TEXT" description="" />
 		<field name="catid" type="categories" class="inputbox" extension="times" label="COM_SECRETARY_CATEGORY" filter="intval" />
 		<field name="created" type="calendar" default="NOW" label="COM_SECRETARY_TIMES_CREATEDDATE" class="form-control" />
 		<field name="startDate" format="%Y-%m-%d %H:%M:%S" type="calendar" default="NOW" label="COM_SECRETARY_TIMES_STARTDATE" class="form-control" />
