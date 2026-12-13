@@ -47,6 +47,8 @@ class SecretaryControllerDocuments extends Secretary\Controller\Admin
 
 	public function updateProducts()
 	{
+		\Joomla\CMS\Session\Session::checkToken() or jexit(\Joomla\CMS\Language\Text::_('JINVALID_TOKEN'));
+
 		if (!\Secretary\Joomla::getUser()->authorise('core.delete', 'com_secretary.product'))
 		{
 			throw new Exception(\Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSION_FAILED'), 100);
@@ -54,7 +56,7 @@ class SecretaryControllerDocuments extends Secretary\Controller\Admin
             return false;
 		}
 
-		$pks = $this->app->input->get('cid', array(), 'array');
+		$pks = $this->app->input->post->get('cid', array(), 'int');
 
 		if (empty($pks))
 		{
@@ -72,6 +74,8 @@ class SecretaryControllerDocuments extends Secretary\Controller\Admin
 
 	public function updateRepetitions()
 	{
+		\Joomla\CMS\Session\Session::checkToken() or jexit(\Joomla\CMS\Language\Text::_('JINVALID_TOKEN'));
+
 		$user = \Secretary\Joomla::getUser();
 		
         if (!$user->authorise('core.create', 'com_secretary.document') || !$user->authorise('core.create', 'com_secretary.time'))
@@ -81,7 +85,7 @@ class SecretaryControllerDocuments extends Secretary\Controller\Admin
             return false;
 		}
 
-		$pks = $this->app->input->get('cid', array(), 'array');
+		$pks = $this->app->input->post->get('cid', array(), 'int');
 
 		if (!empty($pks))
 		{
@@ -98,6 +102,8 @@ class SecretaryControllerDocuments extends Secretary\Controller\Admin
 
 	public function deleteRepetitions()
 	{
+		\Joomla\CMS\Session\Session::checkToken() or jexit(\Joomla\CMS\Language\Text::_('JINVALID_TOKEN'));
+
 		if (!\Secretary\Joomla::getUser()->authorise('core.delete', 'com_secretary.time'))
 		{
 			throw new \RuntimeException(\Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSION_FAILED'), 100);
@@ -105,7 +111,7 @@ class SecretaryControllerDocuments extends Secretary\Controller\Admin
             return false;
 		}
 
-		$pks = $this->app->input->get('cid', array(), 'array');
+		$pks = $this->app->input->post->get('cid', array(), 'int');
 
 		if (!empty($pks))
 		{

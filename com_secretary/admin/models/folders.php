@@ -94,7 +94,7 @@ class SecretaryModelFolders extends \Joomla\CMS\MVC\Model\ListModel
 		$query->select('ua.name AS editor');
 		$query->join('LEFT', $db->qn('#__users', 'ua') . ' ON ua.id = a.checked_out');
 
-		$query->where('a.business = ' . $db->escape($this->business['id']));
+		$query->where('a.business = ' . (int) $this->business['id']);
 
 		$query->where('a.extension = ' . $db->quote($this->extension));
 		$query->where($db->qn('extension') . ' != ' . $db->quote('system'));

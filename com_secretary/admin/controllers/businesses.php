@@ -55,7 +55,7 @@ class SecretaryControllerBusinesses extends Secretary\Controller\Admin
 				throw new Exception(\Joomla\CMS\Language\Text::_('COM_SECRETARY_NO_ITEM_SELECTED'));
 			}
 
-			\Joomla\Utilities\ArrayHelper::toInteger($pks);
+			$pks = \Secretary\Database::ids($pks);
 
 			// Pop off the first element.
 			$id = array_shift($pks);

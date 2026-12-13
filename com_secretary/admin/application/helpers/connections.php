@@ -131,7 +131,7 @@ class Connections
             $query = $db->getQuery(true);
             $query->select("id,CONCAT(firstname,' ',lastname) as fullname")
                 ->from($db->qn('#__secretary_subjects'))
-                ->where("id =" . $db->escape($item->two));
+                ->where("id =" . (int) $item->two);
 
             $db->setQuery($query);
             $subject = $db->loadObject();
@@ -166,12 +166,19 @@ class Connections
 		{
             $ids[] = $contact->two;
         }
+        $ids = \Secretary\Database::ids($ids);
+
+        if (empty($ids))
+        {
+            return false;
+        }
+
         $ids = implode(",", $ids);
 
         $db = \Secretary\Database::getDBO();
         $query = $db->getQuery(true);
         $query->delete('#__secretary_connections');
-        $query->where('extension = ' . $db->quote($this->extension) . ' AND (( one = ' . (int) $this->one . ' AND two in (' . $db->escape($ids) . ')) OR ( one in (' . $db->escape($ids) . ') AND two = ' . $this->one . '))');
+        $query->where('extension = ' . $db->quote($this->extension) . ' AND (( one = ' . (int) $this->one . ' AND two in (' . $ids . ')) OR ( one in (' . $ids . ') AND two = ' . (int) $this->one . '))');
 
         $db->setQuery($query);
         $db->execute();

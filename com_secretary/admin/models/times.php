@@ -56,7 +56,7 @@ class SecretaryModelTimes extends \Joomla\CMS\MVC\Model\ListModel
 		$published = $this->app->getUserStateFromRequest($this->context . '.filter.state', 'filter_published', '', 'string');
 		$this->setState('filter.state', $published);
 
-		$categoryId = $this->app->getUserStateFromRequest($this->context . '.filter.category', 'filter_category');
+		$categoryId = $this->app->getUserStateFromRequest($this->context . '.filter.category', 'filter_category', 0, 'int');
 		$this->setState('filter.category', $categoryId);
 
 		$search = $this->app->getUserStateFromRequest($this->context . '.filter.search', 'filter_search');
@@ -173,8 +173,10 @@ class SecretaryModelTimes extends \Joomla\CMS\MVC\Model\ListModel
 				$where1[] = ' AND ';
 				$where2[] = ' AND ';
             }
-			$where1[] = ' time.catid IN (' . $categoryId . ')';
-			$where2[] = ' time.catid IN (' . $categoryId . ')';
+			// Cast here as well: a session saved before the int filter still
+			// holds whatever was posted.
+			$where1[] = ' time.catid = ' . (int) $categoryId;
+			$where2[] = ' time.catid = ' . (int) $categoryId;
 		}
 
 		if (!empty($this->extension))

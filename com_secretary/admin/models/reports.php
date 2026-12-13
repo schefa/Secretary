@@ -412,6 +412,7 @@ class SecretaryModelReports extends \Joomla\CMS\MVC\Model\ItemModel
 	{
 		$db		= \Secretary\Database::getDBO();
 		$query	= $db->getQuery(true);
+		$guv	= \Secretary\Database::ids($guv);
 
 		if (!empty($guv))
 		{
@@ -452,9 +453,8 @@ class SecretaryModelReports extends \Joomla\CMS\MVC\Model\ItemModel
 				$query->where('a.business = ' . (int) $business['id']);
 				$query->where('c.extension = ' . $db->quote("documents"));
 
-				\Joomla\Utilities\ArrayHelper::toInteger($guv);
 				$guv = implode(',', $guv);
-				$query->where(' (a.catid IN (' . $db->escape($guv) . ') OR c.parent_id IN (' . $db->escape($guv) . '))');
+				$query->where(' (a.catid IN (' . $guv . ') OR c.parent_id IN (' . $guv . '))');
 
 				if ($start_date = $this->getState('reports_start_date'))
 				{

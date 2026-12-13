@@ -28,16 +28,23 @@ abstract class Access
 
     public static function getActions($section = 'component', $id = null)
     {
-        if (!isset(self::$actions[$section]))
-		{
-            if (isset($section))
-            {
-                $section = \Secretary\Application::getSingularSection($section);
-            }
+        $section = isset($section) ? \Secretary\Application::getSingularSection($section) : null;
 
+        // The section's own asset (com_secretary.document), or the item's
+        // (com_secretary.document.5). This used to read com_secretary.document.
+        // with a trailing dot: no such asset exists, so Joomla fell back to the
+        // component and every section-level permission was ignored here.
+        $assetName = (empty($section) || $section === 'component') ? 'com_secretary' : 'com_secretary.' . $section;
+
+        if ((int) $id > 0 && $assetName !== 'com_secretary')
+        {
+            $assetName .= '.' . (int) $id;
+        }
+
+        if (!isset(self::$actions[$assetName]))
+		{
             $user = Joomla::getUser();
             $result = new \Joomla\CMS\Object\CMSObject;
-            $id = (!empty($id)) ? ('.' . $id) : '';
             $permissions = [
                 // Views guard their display with canDo->get('core.show'); without
                 // it in this list the value stays null and the view throws.
@@ -54,10 +61,7 @@ abstract class Access
 
             foreach ($permissions as $actionName)
 			{
-                $permission = $user->authorise(
-                    $actionName,
-                    'com_secretary.' . $section . '.' . $id
-                );
+                $permission = $user->authorise($actionName, $assetName);
 
                 $result->set($actionName, $permission);
 
@@ -67,10 +71,10 @@ abstract class Access
                 }
             }
 
-            self::$actions[$section] = $result;
+            self::$actions[$assetName] = $result;
         }
 
-        return self::$actions[$section];
+        return self::$actions[$assetName];
     }
 
     /**
@@ -108,9 +112,20 @@ abstract class Access
         }
 
 
+        // Show on the section comes first, as in the list views and canSee().
+        if (!$user->authorise('core.show', 'com_secretary' . $section))
+        {
+            return false;
+        }
+
+        // Both sides cast: created_by is a string from the database, and
+        // User::$id is a string after User::load() but an integer after
+        // bind(). Compared strictly, the owner matched only by chance: the
+        // contact and time views pass an integer and never matched a
+        // session user.
         if (
             $id > 0 && ($created_by > 0)
-            && (($created_by === $user->id || $user->authorise('core.show.other', 'com_secretary' . $section . '.' . $id) || $user->authorise('core.show.other', 'com_secretary' . $section)))
+            && (((int) $created_by === (int) $user->id || $user->authorise('core.show.other', 'com_secretary' . $section . '.' . $id) || $user->authorise('core.show.other', 'com_secretary' . $section)))
         )
 		{
             return true;
@@ -121,6 +136,133 @@ abstract class Access
         }
         
         return false;
+    }
+
+    /**
+     * Whether the current user may see one item of a section.
+     *
+     * The rule of the list views, for code that hands out single items by id
+     * (AJAX load and search, e-mail): Show on the section, and then the item is
+     * the user's own, the user may edit the section, or holds Show other on the
+     * section or on the item. A document is also the user's own when it is
+     * addressed to the user's contact. Show alone is not enough: every item
+     * inherits it from the section, so a customer meant to see their own
+     * documents would see everyone's.
+     *
+     * @param   string        $section  Section, singular or plural ('document', 'subjects')
+     * @param   object|array  $item     id, created_by and, for documents, subjectid
+     *
+     * @return  boolean
+     */
+    public static function canSee($section, $item)
+    {
+        $section = \Secretary\Application::getSingularSection($section);
+        $item    = (object) $item;
+        $id      = (int) ($item->id ?? 0);
+        $user    = Joomla::getUser();
+
+        if (empty($section) || $id < 1)
+        {
+            return false;
+        }
+
+        $asset = 'com_secretary.' . $section;
+
+        if (!$user->authorise('core.show', $asset))
+        {
+            return false;
+        }
+
+        if (
+            $user->authorise('core.show.other', $asset)
+            || $user->authorise('core.show.other', $asset . '.' . $id)
+            || $user->authorise('core.edit', $asset)
+        )
+        {
+            return true;
+        }
+
+        $userId = (int) $user->id;
+
+        if ($userId < 1)
+        {
+            return false;
+        }
+
+        if (isset($item->created_by) && (int) $item->created_by === $userId)
+        {
+            return true;
+        }
+
+        if ($section === 'document' && !empty($item->subjectid))
+        {
+            $contactId = (int) \Secretary\Database::getQuery('subjects', $userId, 'created_by', 'id', 'loadResult');
+
+            return $contactId > 0 && $contactId === (int) $item->subjectid;
+        }
+
+        return false;
+    }
+
+    /**
+     * Runs a search query and keeps the rows canSee() lets the current user
+     * see, up to $limit of them.
+     *
+     * The query is read in batches, so a customer's own items are still found
+     * when newer items of others match the same term, without loading every
+     * match at once. The query must select the columns canSee() reads (id,
+     * created_by and, for documents, subjectid).
+     *
+     * @param   \Joomla\Database\QueryInterface  $query     Search query, ordered
+     * @param   string                           $section   Section of the rows
+     * @param   integer                          $limit     Most rows to return
+     * @param   string|null                      $distinct  Column whose value must not repeat in the result
+     *
+     * @return  object[]
+     */
+    public static function loadVisible($query, $section, $limit = 10, $distinct = null)
+    {
+        $db     = \Secretary\Database::getDBO();
+        $rows   = array();
+        $seen   = array();
+        $batch  = 100;
+        $offset = 0;
+
+        do
+        {
+            $db->setQuery($query, $offset, $batch);
+            $results = $db->loadObjectList();
+
+            foreach ($results as $result)
+            {
+                if ($distinct !== null && isset($seen[(string) $result->$distinct]))
+                {
+                    continue;
+                }
+
+                if (!self::canSee($section, $result))
+                {
+                    continue;
+                }
+
+                if ($distinct !== null)
+                {
+                    $seen[(string) $result->$distinct] = true;
+                }
+
+                $rows[] = $result;
+
+                if (count($rows) >= $limit)
+                {
+                    return $rows;
+                }
+            }
+
+            $offset += $batch;
+        }
+        while (count($results) === $batch);
+
+        return $rows;
     }
 
     public static function edit($section = '', $id = '', $created_by = '')

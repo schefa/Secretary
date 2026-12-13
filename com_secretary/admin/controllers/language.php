@@ -29,7 +29,7 @@ class SecretaryControllerLanguage extends \Joomla\CMS\MVC\Controller\FormControl
 		\Joomla\CMS\Session\Session::checkToken() or jexit(\Joomla\CMS\Language\Text::_('JINVALID_TOKEN'));
 
 		$data = $this->app->input->get('jform', '', 'array');
-		$filter_language = $this->app->input->getVar('filter_language');
+		$filter_language = $this->app->input->getCmd('filter_language');
 
 		$model = $this->getModel('language');
 		$model->save($data);

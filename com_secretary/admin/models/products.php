@@ -67,7 +67,7 @@ class SecretaryModelProducts extends \Joomla\CMS\MVC\Model\ListModel
         $search = $this->getUserStateFromRequest($this->context . '.filter.search', 'filter_search');
         $this->setState('filter.search', $search);
 
-        $year = $this->getUserStateFromRequest($this->context . '.filter.year', 'filter_year', date('Y'));
+        $year = $this->getUserStateFromRequest($this->context . '.filter.year', 'filter_year', (int) date('Y'), 'int');
         $this->setState('filter.year', $year);
     }
 
@@ -114,7 +114,9 @@ class SecretaryModelProducts extends \Joomla\CMS\MVC\Model\ListModel
         
         if (!empty($year))
 		{
-            $query->where($db->qn('a.year') . '=' . $year);
+            // Cast here as well: a session saved before the int filter still
+            // holds whatever was posted.
+            $query->where($db->qn('a.year') . '=' . (int) $year);
         }
 
         if ($this->catId > 0)

@@ -40,7 +40,14 @@ abstract class Products
 	public static function updateProducts($documents_pks)
 	{
 		$result = array();
-		$ids = implode(',', $documents_pks);
+		$ids = \Secretary\Database::ids($documents_pks);
+
+		// Without ids every document is processed; ids that are all invalid
+		// must not fall through to that.
+		if (!empty($documents_pks) && empty($ids))
+		{
+			return $result;
+		}
 
 		$db = \Secretary\Database::getDBO();
 		$query = $db->getQuery(true);
@@ -49,7 +56,7 @@ abstract class Products
 
 		if (!empty($ids))
 		{
-			$query->where($db->qn('id') . ' IN (' . $ids . ')');
+			$query->whereIn($db->qn('id'), $ids);
 		}
 
 		$db->setQuery($query);
@@ -218,7 +225,7 @@ abstract class Products
                     }
 				}
 
-				$dQuery->where("id=" . $db->escape($product->id));
+				$dQuery->where("id=" . (int) $product->id);
 				$db->setQuery($dQuery);
 				$db->execute();
 			}
@@ -310,11 +317,11 @@ abstract class Products
 			$query->set($db->qn("business") . '=' . intval($business['id']));
 			$query->set($db->qn("entity") . '=' . $db->quote($product['entity']));
 			$query->set($db->qn("nr") . '=' . $db->quote($product['pno']));
-			$query->set($db->qn("taxRate") . '=' . $db->escape($product['taxRate']));
+			$query->set($db->qn("taxRate") . '=' . (float) $product['taxRate']);
 			$query->set($db->qn("history") . '=' . $db->quote(json_encode($oldhistory)));
 			$query->set($db->qn("items") . '=' . $db->quote(json_encode($oldItems)));
-			$query->set($db->qn("total") . '=' . $db->escape($total));
-			$query->set($db->qn("totalBought") . '=' . $db->escape($totalBought));
+			$query->set($db->qn("total") . '=' . (float) $total);
+			$query->set($db->qn("totalBought") . '=' . (float) $totalBought);
 
 			if ($product_usage == 1)
 			{
@@ -325,7 +332,7 @@ abstract class Products
 
 				if (!empty($product['quantity']) || ($product['quantity'] != 0))
 				{
-					$query->set($db->qn("quantity") . '=' . $db->qn("quantity") . " + " . $db->escape($product['quantity']));
+					$query->set($db->qn("quantity") . '=' . $db->qn("quantity") . " + " . (float) $product['quantity']);
 				}
 			}
             elseif ($product_usage == 2)
@@ -337,11 +344,11 @@ abstract class Products
 
 				if (!empty($product['quantity']) || ($product['quantity'] != 0))
 				{
-					$query->set($db->qn("quantityBought") . '=' . $db->qn("quantityBought") . " + " . $db->escape($product['quantity']));
+					$query->set($db->qn("quantityBought") . '=' . $db->qn("quantityBought") . " + " . (float) $product['quantity']);
                 }
 			}
 
-			$query->where("id=" . $db->escape($item->id));
+			$query->where("id=" . (int) $item->id);
 			$db->setQuery($query);
 			$return = $db->execute();
 
@@ -422,7 +429,6 @@ abstract class Products
 	 */
 	public static function search($search, $pUsage = 1)
 	{
-		$i = 0;
 		$json = array();
 
 		if (!isset($search) || strlen($search) <= 2)
@@ -431,50 +437,32 @@ abstract class Products
 		}
 
 		$business = \Secretary\Application::company();
-		$user = \Secretary\Joomla::getUser();
 		$db = \Secretary\Database::getDBO();
 		$searchValue = $db->quote('%' . str_replace("%", "", \Secretary\Utilities::cleaner($search)) . '%');
 
 		$query = $db->getQuery(true);
-		$query->select($db->qn(array("id", "nr", "title", "description", "taxRate", "priceSale", "priceCost", "total", "quantity")));
+		$query->select($db->qn(array("id", "nr", "title", "description", "taxRate", "priceSale", "priceCost", "total", "quantity", "created_by")));
 		$query->from($db->qn("#__secretary_products"));
 		$query->where($db->qn("business") . '=' . intval($business['id']));
-		$query->where('( title LIKE ' . $searchValue . ') OR ( description LIKE ' . $searchValue . ')');
+		// Parenthesised as a whole, or the business condition bound only to
+		// the title match.
+		$query->where('(title LIKE ' . $searchValue . ' OR description LIKE ' . $searchValue . ')');
 		$query->order('CHAR_LENGTH(history) DESC');
-		
-        try
-		{
-			$db->setQuery($query, 0, 50);
-			$results = $db->loadObjectList();
-		}
-        catch (\Exception $e)
-		{
-			throw new \Exception($e->getMessage());
-			exit;
-		}
 
-		foreach ($results as $result)
+		// Filtered per item like the products list: the purchase price is
+		// part of the answer.
+		foreach (\Secretary\Helpers\Access::loadVisible($query, 'product') as $result)
 		{
-			if (
-				$user->authorise('core.show', 'com_secretary.product.' . $result->id)
-				|| $user->authorise('core.show.other', 'com_secretary.product')
-			)
-			{
-				$json[$i]["id"] = $result->id;
-				$json[$i]["value"] = \Secretary\Utilities::cleaner($result->title, true);
-				$json[$i]["description"] = \Secretary\Utilities::cleaner($result->description, true);
-				$json[$i]["pno"] = $result->nr;
-				$json[$i]["taxRate"] = $result->taxRate;
+			$price = ($pUsage == 2) ? $result->priceCost : $result->priceSale;
 
-				$price = ($pUsage == 2) ? $result->priceCost : $result->priceSale;
-				$json[$i]["price"] = round(floatval($price), 2);
-				$i++;
-			}
-
-			if ($i > 9)
-			{
-				break;
-			}
+			$json[] = array(
+				'id'          => $result->id,
+				'value'       => \Secretary\Utilities::cleaner($result->title, true),
+				'description' => \Secretary\Utilities::cleaner($result->description, true),
+				'pno'         => $result->nr,
+				'taxRate'     => $result->taxRate,
+				'price'       => round(floatval($price), 2),
+			);
 		}
 
 		flush();

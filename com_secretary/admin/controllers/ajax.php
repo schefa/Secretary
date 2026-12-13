@@ -60,7 +60,6 @@ class SecretaryControllerAjax extends \Joomla\CMS\MVC\Controller\FormController
 	 */
 	public function load()
 	{
-		$user = \Secretary\Joomla::getUser();
 		$table = $this->input->getVar('table');
 		$id = $this->input->getInt('id');
 		$document_id = $this->input->getInt('document_id');
@@ -78,11 +77,30 @@ class SecretaryControllerAjax extends \Joomla\CMS\MVC\Controller\FormController
 		{
 			$data = Secretary\Database::getQuery($table, $id);
 
-			if ($table === 'templates' && ($document_id > 0 && $user->authorise('core.show', 'com_secretary.document.' . $document_id)))
+			// Show on the section is inherited by every document, so a
+			// customer meant to see their own documents needs the item rule
+			// of the list view, or this hands out anyone's document by id.
+			if ($table === 'documents' && !(!empty($data) && \Secretary\Helpers\Access::canSee('document', $data)))
 			{
-				$document = $this->getModel('Document')->getItem($document_id);
-				$data->title = \Secretary\Helpers\Templates::transformText($data->title, array('subject' => $document->subjectid), $document->templateInfoFields);
-				$data->text = \Secretary\Helpers\Templates::transformText($data->text, array('subject' => $document->subjectid), $document->templateInfoFields);
+				$data = null;
+			}
+
+			if ($table === 'templates' && !empty($data) && $document_id > 0)
+			{
+				// The placeholders are filled from the document and its
+				// contact, so the same rule applies to that document.
+				$documentRow = Secretary\Database::getQuery('documents', $document_id);
+
+				if (empty($documentRow) || !\Secretary\Helpers\Access::canSee('document', $documentRow))
+				{
+					$data = null;
+				}
+				else
+				{
+					$document = $this->getModel('Document')->getItem($document_id);
+					$data->title = \Secretary\Helpers\Templates::transformText($data->title, array('subject' => $document->subjectid), $document->templateInfoFields);
+					$data->text = \Secretary\Helpers\Templates::transformText($data->text, array('subject' => $document->subjectid), $document->templateInfoFields);
+				}
             }
 
 			if (!empty($data))
@@ -343,18 +361,23 @@ class SecretaryControllerAjax extends \Joomla\CMS\MVC\Controller\FormController
 					$return = \Secretary\Helpers\Products::search($term, $pUsage);
 					break;
 				case 'subjects':
-					$source = $this->input->getVar('source');
 					$id = $this->input->getInt('id');
 					
                     if (!empty($term))
 					{
-						$return = \Secretary\Helpers\Subjects::getSubjects($term, $source);
+						$return = \Secretary\Helpers\Subjects::getSubjects($term);
 					}
-                    elseif (is_numeric($id) && $id > 0)
+                    elseif ($id > 0)
 					{
 						$model = $this->getModel('Subject');
 						$subject = $model->getItem($id);
-						$return = json_encode($subject);
+
+						// Same rule as the contacts list: Show alone would hand
+						// out any contact's address by id.
+						if (!empty($subject->id) && \Secretary\Helpers\Access::canSee('subject', $subject))
+						{
+							$return = json_encode($subject);
+						}
 					}
 					break;
 			}
@@ -418,16 +441,20 @@ class SecretaryControllerAjax extends \Joomla\CMS\MVC\Controller\FormController
 		{
 			$db = Secretary\Database::getDBO();
 			$db->setQuery("SELECT " . $db->qn("closeTask") . " FROM " . $db->qn("#__secretary_status") . "
-                    WHERE id = (SELECT state FROM " . $db->qn("#__secretary_" . $db->escape($view)) . " WHERE id = " . $db->escape($id) . ") ");
+                    WHERE id = (SELECT state FROM " . $db->qn("#__secretary_" . $db->escape($view)) . " WHERE id = " . (int) $id . ") ");
 			$closeTask = $db->loadResult();
 
-			$query = $db->getQuery(true);
-			$query->update($db->quoteName('#__secretary_' . $db->escape($view)))
-				->set($db->quoteName('state') . ' = ' . $db->escape($closeTask))
-				->where($db->quoteName('id') . ' = ' . $db->escape($id));
+			// No status row for the current state: leave the item as it is.
+			if ($closeTask !== null)
+			{
+				$query = $db->getQuery(true);
+				$query->update($db->quoteName('#__secretary_' . $db->escape($view)))
+					->set($db->quoteName('state') . ' = ' . (int) $closeTask)
+					->where($db->quoteName('id') . ' = ' . (int) $id);
 
-			$db->setQuery($query);
-			$db->execute();
+				$db->setQuery($query);
+				$db->execute();
+			}
 
 			// Item
 			$new = \Secretary\Database::getQuery($view, $id, 'id', '*', 'loadObject', true);

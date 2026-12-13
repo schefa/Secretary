@@ -47,6 +47,11 @@
                     $.ajax({
                         url: "index.php?option=com_secretary&task=ajax.search&section=subjects&id=" + subjectid,
                         success: function (data) {
+                            // Empty when the contact is not visible to this user.
+                            if (!data) {
+                                insertRow("?");
+                                return;
+                            }
                             chosenSubject = JSON.parse(data);
                             chosenSubject.fullname = (chosenSubject.firstname + " " + chosenSubject.lastname).trim();
                             insertRow(chosenSubject.fullname);

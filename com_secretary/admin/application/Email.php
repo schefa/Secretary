@@ -77,7 +77,7 @@ class Email
 				$query = $db->getQuery(true);
 				$query->update($db->quoteName("#__secretary_documents"));
 				$query->set($db->quoteName("fields") . "=" . $db->quote($fields));
-				$query->where($db->quoteName("id") . "=" . $db->escape($data['id']));
+				$query->where($db->quoteName("id") . "=" . (int) $data['id']);
 				$db->setQuery($query);
 				$db->execute();
 

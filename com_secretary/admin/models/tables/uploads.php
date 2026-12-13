@@ -63,7 +63,7 @@ class SecretaryTableUploads extends \Joomla\CMS\Table\Table
 		$db			= \Secretary\Database::getDBO();
 		$query		= $db->getQuery(true);
 		$fields		= array($db->qn('upload') . " = ''");
-		$conditions	= array($db->qn('id') . ' = ' . $db->escape($itemID), $db->qn('upload') . ' = ' . $db->escape($uploadID));
+		$conditions	= array($db->qn('id') . ' = ' . (int) $itemID, $db->qn('upload') . ' = ' . (int) $uploadID);
 		$query->update($db->qn('#__secretary_' . $extension))->set($fields)->where($conditions);
 		$db->setQuery($query);
 		$result = $db->execute();

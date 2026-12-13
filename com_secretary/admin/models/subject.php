@@ -31,8 +31,10 @@ class SecretaryModelSubject extends \Joomla\CMS\MVC\Model\AdminModel
 		
         if ($this->app->isClient('site'))
 		{
+			// MenuItem::$params is protected since Joomla 4, and Joomla 6
+			// refuses the access; there is no active item without a menu link.
 			$menu = $this->app->getMenu()->getActive();
-			$pk = (int) $menu->params->get('userprofile');
+			$pk = $menu ? (int) $menu->getParams()->get('userprofile') : 0;
 			
             if ($pk > 0)
 			{
@@ -355,7 +357,7 @@ class SecretaryModelSubject extends \Joomla\CMS\MVC\Model\AdminModel
 		$query->update("#__users");
 		$query->set('name=' . $db->quote($fullname));
 		$query->set('email=' . $db->quote($data['email']));
-		$query->where('id=' . $db->escape($userId));
+		$query->where('id=' . (int) $userId);
 
 		try
 		{

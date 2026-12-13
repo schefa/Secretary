@@ -24,7 +24,7 @@ class SecretaryControllerDashboard extends Secretary\Controller\Admin
 			$model = $this->getModel('Dashboard');
 
 			// Make sure the item ids are integers
-			\Joomla\Utilities\ArrayHelper::toInteger($cid);
+			$cid = \Secretary\Database::ids($cid);
 
 			// Remove the items.
 			if ($model->delete($cid))

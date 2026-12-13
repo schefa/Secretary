@@ -23,15 +23,9 @@ class Batch
 			throw new \RuntimeException(\Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSION_FAILED'), 100);
 		}
 
-		// Sanitize user ids.
-		$pks = array_unique($pks);
-		\Joomla\Utilities\ArrayHelper::toInteger($pks);
-
-		// Remove any values of zero.
-		if (array_search(0, $pks, true))
-		{
-			unset($pks[array_search(0, $pks, true)]);
-		}
+		// The helpers below put these ids into SQL as they are. time.batch
+		// hands over the posted cid unfiltered.
+		$pks = \Secretary\Database::ids($pks);
 
 		if (empty($pks))
 		{
@@ -149,7 +143,7 @@ class Batch
 				$query = $db->getQuery(true);
 				$query->select('*')
 					->from('#__secretary_tasks')
-					->where('id=' . $db->escape($task_id));
+					->where('id=' . (int) $task_id);
 				$db->setQuery($query);
 				$object = $db->loadObject();
 
