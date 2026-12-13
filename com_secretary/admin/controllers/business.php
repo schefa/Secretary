@@ -8,7 +8,7 @@
 defined('_JEXEC') or die;
 
 
-class SecretaryControllerBusiness extends \Joomla\CMS\MVC\Controller\FormController
+class SecretaryControllerBusiness extends Secretary\Controller\Form
 {
 
 	public function __construct()
