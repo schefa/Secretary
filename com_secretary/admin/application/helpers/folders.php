@@ -12,7 +12,6 @@ defined('_JEXEC') or die;
 class Folders
 {
 
-	private static $_lastNr = array();
 	protected static $subCategoryIds = array();
 
 	/**
@@ -72,39 +71,6 @@ class Folders
 		}
 
 		return self::$subCategoryIds[$parent_id];
-	}
-
-	/**
-	 * Counts the total amount of entries to get the latest number
-	 * 
-	 * @param string $table name of the Secretary table
-	 * @param int $catid 
-	 * 
-	 * @return number total entries in category
-	 */
-	public static function countCategoryEntries($table, $catid)
-	{
-		// only secretary table
-		if (!in_array($table, \Secretary\Database::$secretary_tables))
-		{
-			throw new \Exception('Query failure: ' . $table);
-		}
-
-		if (!isset(self::$_lastNr[$catid]))
-		{
-			$business = \Secretary\Application::company();
-			$db = \Secretary\Database::getDBO();
-			$query = $db->getQuery(true)
-				->select('COUNT(*)')
-				->from($db->qn('#__secretary_' . $db->escape($table)))
-				->where($db->qn('business') . "=" . intval($business['id']))
-				->where($db->qn('catid') . "=" . intval($catid));
-			$db->setQuery($query);
-			$result = $db->loadResult();
-			self::$_lastNr[$catid] = $result;
-		}
-		
-        return (int) self::$_lastNr[$catid];
 	}
 
 	/**

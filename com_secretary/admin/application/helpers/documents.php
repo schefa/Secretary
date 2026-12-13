@@ -72,7 +72,11 @@ class Documents
 	}
 
 	/**
-	 * Method to check if the document nr is already taken 
+	 * Method to check if the document nr is already taken
+	 *
+	 * @return array|string|false empty when the number is free; when taken, the
+	 *                            taken numbers within 5 of a plain number, or
+	 *                            just the number when it has text (RE-12)
 	 */
 	public static function getDoubleCategoryNumber($nr_to_check, $catid, $id = false)
 	{
@@ -97,6 +101,12 @@ class Documents
 
 			if (!empty($NrExists))
 			{
+				// Neighbours exist only for plain numbers; "RE-12" + 5 is a TypeError
+				if (!is_numeric($nr_to_check))
+				{
+					return array($nr_to_check);
+				}
+
 				$up = $nr_to_check + 5;
 				$down = $nr_to_check - 5;
 
