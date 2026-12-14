@@ -30,11 +30,37 @@ class SecretaryControllerTime extends Secretary\Controller\Form
 		return Secretary\Model::create($name, $prefix, $config);
 	}
 
+	/**
+	 * A task goes into a project the user may edit: Create on times alone
+	 * would add tasks to anyone's project. The project is the posted one on
+	 * save (and save2copy), the one in the URL on add.
+	 *
+	 * {@inheritDoc}
+	 * @see \Secretary\Controller\Form::allowAdd()
+	 */
+	protected function allowAdd($data = array())
+	{
+		if (!parent::allowAdd($data))
+		{
+			return false;
+		}
+
+		if ($this->extension == 'tasks')
+		{
+			return \Secretary\Helpers\Access::allowEditProject((int) ($data['projectID'] ?? $this->pid));
+		}
+
+		return true;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 * @see \Secretary\Controller\Form::allowEdit()
+	 */
 	protected function allowEdit($data = array(), $key = 'id')
 	{
 		if ($this->extension == 'tasks')
 		{
-			// A task has no owner of its own: Edit Own goes by its project's.
 			$recordId = (int) ($data[$key] ?? 0);
 
 			if ($recordId < 1)
@@ -42,19 +68,24 @@ class SecretaryControllerTime extends Secretary\Controller\Form
 				return \Secretary\Joomla::getUser()->authorise('core.edit', 'com_secretary.time');
 			}
 
-			$task = \Secretary\Database::getQuery('tasks', $recordId, 'id', 'id,projectID', 'loadObject', true);
-
-			if (empty($task))
+			if (!\Secretary\Helpers\Access::allowEditTask($recordId))
 			{
 				return false;
 			}
 
-			$ownerId = (int) \Secretary\Database::getQuery('times', (int) $task->projectID, 'id', 'created_by', 'loadResult', true);
+			// Saving can move the task to another project, which then has to
+			// be one the user may edit as well.
+			$projectID = (int) \Secretary\Database::getQuery('tasks', $recordId, 'id', 'projectID', 'loadResult', true);
 
-			return \Secretary\Helpers\Access::canEditRecord('task', $recordId, $ownerId, 'time');
+			if (isset($data['projectID']) && (int) $data['projectID'] !== $projectID)
+			{
+				return \Secretary\Helpers\Access::allowEditProject((int) $data['projectID']);
+			}
+
+			return true;
 		}
 
-		return \Secretary\Helpers\Access::allowEdit('time', $data, $key);
+		return parent::allowEdit($data, $key);
 	}
 
 	protected function getRedirectToItemAppend($recordId = null, $urlVar = 'id')

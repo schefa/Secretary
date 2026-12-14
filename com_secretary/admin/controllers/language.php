@@ -39,6 +39,8 @@ class SecretaryControllerLanguage extends \Joomla\CMS\MVC\Controller\FormControl
 
 	public function share()
 	{
+		\Joomla\CMS\Session\Session::checkToken() or jexit(\Joomla\CMS\Language\Text::_('JINVALID_TOKEN'));
+
 		$lang = \Joomla\CMS\Factory::getLanguage();
 
 		$filter_language = $this->app->getUserStateFromRequest('com_secretary.filter_language', 'filter_language', $lang->getName(), 'string');

@@ -131,7 +131,6 @@ class SecretaryControllerAjax extends \Joomla\CMS\MVC\Controller\FormController
 		}
 
 		$section = Secretary\Application::getSingularSection($table);
-		$canDo = \Secretary\Helpers\Access::getActions($section);
 
 		if (!in_array($table, self::$_secretaryTables))
 		{
@@ -139,7 +138,10 @@ class SecretaryControllerAjax extends \Joomla\CMS\MVC\Controller\FormController
 			$this->app->close();
 		}
 
-		if (!empty($data) && $canDo->get('core.edit'))
+		// The rule of the edit form for this record, not Edit on the section:
+		// that ignores a deny on the record and refuses Edit Own on the
+		// user's own records.
+		if (!empty($data) && $itemID > 0 && \Secretary\Helpers\Access::allowEdit($section, array('id' => $itemID)))
 		{
 			$oldFields = Secretary\Database::getQuery($table, $itemID, 'id', 'fields', 'loadResult');
 
@@ -179,7 +181,6 @@ class SecretaryControllerAjax extends \Joomla\CMS\MVC\Controller\FormController
 		$itemID = $this->app->input->getInt('id');
 		$value = $this->app->input->get('value', '', 'float');
 		$extension = $this->app->input->getCmd('extension');
-		$canDo = \Secretary\Helpers\Access::getActions('time');
 
 		// The progress bar only exists on tasks; without this check a user with
 		// core.edit on 'time' could redirect the UPDATE at any #__secretary_<extension> table.
@@ -190,7 +191,8 @@ class SecretaryControllerAjax extends \Joomla\CMS\MVC\Controller\FormController
             return;
 		}
 
-		if ($canDo->get('core.edit') && isset($extension) && isset($itemID) && isset($value))
+		// The rule of the task form for this task, not Edit on the section.
+		if ($itemID > 0 && \Secretary\Helpers\Access::allowEditTask($itemID))
 		{
 			// Update Progress
 			$db = \Secretary\Database::getDBO();
@@ -455,7 +457,7 @@ class SecretaryControllerAjax extends \Joomla\CMS\MVC\Controller\FormController
 		$singleView = \Secretary\Application::getSingularSection($view);
 		$new = \Secretary\Database::getQuery($view, $id);
 
-		if (empty($new))
+		if (empty($new) || !\Secretary\Helpers\Access::inActiveBusiness($singleView, $new))
 		{
 			$this->app->close();
 		}
@@ -500,7 +502,11 @@ class SecretaryControllerAjax extends \Joomla\CMS\MVC\Controller\FormController
 	}
 
 	/**
-	 * Test on runtime if document number is available 
+	 * Test on runtime if document number is available.
+	 *
+	 * For the document form only: the answer names numbers of documents the
+	 * user may not see, so it goes to users who may create documents (or edit
+	 * the given one), and only for a document category of the active business.
 	 */
 	public function checkDocumentNumber()
 	{
@@ -508,7 +514,14 @@ class SecretaryControllerAjax extends \Joomla\CMS\MVC\Controller\FormController
 		$catid = $this->input->getInt('catid');
 		$id = $this->input->getInt('id');
 
-		if (!empty($nr) && !empty($catid))
+		$folder = (!empty($catid)) ? \Secretary\Database::getQuery('folders', $catid, 'id', 'id,business,extension') : null;
+		$allowed = !empty($folder) && $folder->extension === 'documents'
+			&& \Secretary\Helpers\Access::inActiveBusiness('folder', $folder)
+			&& ($id > 0
+				? \Secretary\Helpers\Access::allowEdit('document', array('id' => $id))
+				: \Secretary\Joomla::getUser()->authorise('core.create', 'com_secretary.document'));
+
+		if ($allowed && !empty($nr))
 		{
 			$usedNr = \Secretary\Helpers\Documents::getDoubleCategoryNumber($nr, (int) $catid, $id);
 			

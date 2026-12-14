@@ -22,13 +22,6 @@ class SecretaryControllerBusiness extends Secretary\Controller\Form
 		return Secretary\Model::create($name, $prefix, $config);
 	}
 
-	protected function allowEdit($data = array(), $key = 'id')
-	{
-		$return = \Secretary\Helpers\Access::allowEdit('business', $data, $key);
-		
-        return $return;
-	}
-
 	public function csample()
 	{
 		\Joomla\CMS\Session\Session::checkToken('get') or die(\Joomla\CMS\Language\Text::_('JINVALID_TOKEN'));

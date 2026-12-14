@@ -19,6 +19,18 @@ abstract class Access
     private static $actions = array();
     private static $missing = array();
 
+    /**
+     * Sections whose lists show the records of the active business only,
+     * with their tables. Times, locations and templates are listed for every
+     * business, so they are not here.
+     */
+    private static $businessSections = array(
+        'document' => 'documents',
+        'folder'   => 'folders',
+        'product'  => 'products',
+        'subject'  => 'subjects',
+    );
+
     public static function checkAdmin()
     {
         $result = \Secretary\Joomla::getUser()->get('isRoot');
@@ -101,9 +113,83 @@ abstract class Access
         }
     }
 
+    /**
+     * Whether a record belongs to the active business, for the sections whose
+     * lists show only that business: a record the list leaves out is out of
+     * reach by id as well. Only a Super User can switch the active business,
+     * and the rule holds for Super Users too. Records of other sections, and
+     * new records (no id yet), pass.
+     *
+     * @param   string        $section  Section, singular or plural ('document', 'subjects')
+     * @param   object|array  $record   A row from the database: its id, and its business if
+     *                                  the row has it (it is looked up otherwise)
+     *
+     * @return  boolean
+     */
+    public static function inActiveBusiness($section, $record)
+    {
+        $section = \Secretary\Application::getSingularSection($section);
+
+        if (!isset(self::$businessSections[$section]))
+        {
+            return true;
+        }
+
+        $record = (object) $record;
+        $id     = (int) ($record->id ?? 0);
+
+        if ($id < 1)
+        {
+            return true;
+        }
+
+        $business = property_exists($record, 'business')
+            ? $record->business
+            : \Secretary\Database::getQuery(self::$businessSections[$section], $id, 'id', 'business', 'loadResult');
+        $company  = \Secretary\Application::company();
+
+        return !empty($company['id']) && $business !== null && (int) $business === (int) $company['id'];
+    }
+
+    /**
+     * The ids of the active business among the given ones, for actions on
+     * rows picked in a list (see inActiveBusiness()).
+     *
+     * @param   string  $section  Section, singular or plural
+     * @param   mixed   $ids      Row ids as posted
+     *
+     * @return  integer[]
+     */
+    public static function idsInActiveBusiness($section, $ids)
+    {
+        $section = \Secretary\Application::getSingularSection($section);
+        $ids     = \Secretary\Database::ids($ids);
+
+        if (empty($ids) || !isset(self::$businessSections[$section]))
+        {
+            return $ids;
+        }
+
+        $company = \Secretary\Application::company();
+        $db      = \Secretary\Database::getDBO();
+        $query   = $db->getQuery(true)
+            ->select($db->qn('id'))
+            ->from($db->qn('#__secretary_' . self::$businessSections[$section]))
+            ->whereIn($db->qn('id'), $ids)
+            ->where($db->qn('business') . ' = ' . (int) ($company['id'] ?? 0));
+
+        return array_map('intval', $db->setQuery($query)->loadColumn());
+    }
+
     public static function show($section, $id = 0, $created_by = '')
     {
         $user = \Secretary\Joomla::getUser();
+
+        if ($id > 0 && !self::inActiveBusiness($section, array('id' => $id)))
+        {
+            return false;
+        }
+
         $section = (!empty($section)) ? ('.' . $section) : '';
 
         if (\Secretary\Helpers\Access::checkAdmin())
@@ -161,7 +247,7 @@ abstract class Access
         $id      = (int) ($item->id ?? 0);
         $user    = Joomla::getUser();
 
-        if (empty($section) || $id < 1)
+        if (empty($section) || $id < 1 || !self::inActiveBusiness($section, $item))
         {
             return false;
         }
@@ -269,6 +355,12 @@ abstract class Access
     {
         $test = false;
         $user = \Secretary\Joomla::getUser();
+
+        if ((int) $id > 0 && !self::inActiveBusiness($section, array('id' => (int) $id)))
+        {
+            return false;
+        }
+
         $section = (!empty($section)) ? ('.' . $section) : '';
 
         // Edit
@@ -339,10 +431,11 @@ abstract class Access
      * controllers' allowEdit().
      *
      * Edit on the record's asset, or Edit Own on it for a record the user
-     * created. The owner is read from the database: $data is the posted form
-     * on save, and a posted created_by would make anyone's record the user's
-     * own. There is no fallback to Edit on the component, which would undo a
-     * deny on the section.
+     * created, of the active business (see inActiveBusiness()). The owner is
+     * read from the database: $data is the posted form on save, and a posted
+     * created_by would make anyone's record the user's own. There is no
+     * fallback to Edit on the component, which would undo a deny on the
+     * section.
      *
      * @param   string  $section  Singular section ('document')
      * @param   array   $data     Request data with the record id
@@ -362,12 +455,55 @@ abstract class Access
 
         $record = \Secretary\Database::getQuery($table, $recordId, 'id', '*', 'loadObject', true);
 
-        if (empty($record))
+        if (empty($record) || !self::inActiveBusiness($section, $record))
         {
             return false;
         }
 
         return self::canEditRecord($section, $recordId, (int) ($record->created_by ?? 0));
+    }
+
+    /**
+     * Whether the current user may edit a project, and so put tasks into it:
+     * Edit on the project, or Edit Own on a project the user created.
+     *
+     * @param   integer  $projectId  Id of the project (a times row)
+     *
+     * @return  boolean
+     */
+    public static function allowEditProject($projectId)
+    {
+        $project = \Secretary\Database::getQuery('times', (int) $projectId, 'id', 'id,extension,created_by', 'loadObject', true);
+
+        if (empty($project) || $project->extension !== 'projects')
+        {
+            return false;
+        }
+
+        return self::canEditRecord('time', (int) $project->id, (int) $project->created_by);
+    }
+
+    /**
+     * Whether the current user may edit a task. A task has no owner of its
+     * own: Edit Own goes by its project's, and Edit by the task's asset or
+     * else the times section.
+     *
+     * @param   integer  $taskId  Id of the task
+     *
+     * @return  boolean
+     */
+    public static function allowEditTask($taskId)
+    {
+        $task = \Secretary\Database::getQuery('tasks', (int) $taskId, 'id', 'id,projectID', 'loadObject', true);
+
+        if (empty($task))
+        {
+            return false;
+        }
+
+        $ownerId = (int) \Secretary\Database::getQuery('times', (int) $task->projectID, 'id', 'created_by', 'loadResult', true);
+
+        return self::canEditRecord('task', (int) $task->id, $ownerId, 'time');
     }
 
     /**
@@ -421,6 +557,31 @@ abstract class Access
     }
 
     /**
+     * Whether the current user may change the state or the ordering of a
+     * record, for the models' canEditState(): Edit State on the record's
+     * asset (see recordAsset()), for a record of the active business. Joomla
+     * asks the component, past any rule set on the section.
+     *
+     * @param   object  $record  The row, as the model loaded it
+     * @param   string  $view    Section, singular or plural
+     *
+     * @return  boolean
+     */
+    public static function canEditState($record, $view)
+    {
+        if (!self::inActiveBusiness($view, $record))
+        {
+            return false;
+        }
+
+        $section = \Secretary\Application::getSingularSection($view);
+        $id      = (int) ($record->id ?? 0);
+        $asset   = ($id > 0) ? self::recordAsset($section, $id) : 'com_secretary.' . $section;
+
+        return \Secretary\Joomla::getUser()->authorise('core.edit.state', $asset);
+    }
+
+    /**
      * Test if user can delete a record
      * 
      * @param object $record
@@ -430,7 +591,12 @@ abstract class Access
     public static function canDelete($record, $view)
     {
         $user = \Secretary\Joomla::getUser();
-        
+
+        if (!self::inActiveBusiness($view, $record))
+        {
+            return false;
+        }
+
         if (!empty($record->id))
 		{
             return $user->authorise('core.delete', 'com_secretary.' . $view . '.' . (int) $record->id);

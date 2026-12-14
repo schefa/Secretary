@@ -37,17 +37,6 @@ class SecretaryControllerLocation extends Secretary\Controller\Form
 
 	/**
 	 * {@inheritDoc}
-	 * @see \Joomla\CMS\MVC\Controller\FormController::allowEdit()
-	 */
-	protected function allowEdit($data = array(), $key = 'id')
-	{
-		$return = \Secretary\Helpers\Access::allowEdit('location', $data, $key);
-		
-        return $return;
-	}
-
-	/**
-	 * {@inheritDoc}
 	 * @see \Joomla\CMS\MVC\Controller\FormController::getRedirectToItemAppend()
 	 */
 	protected function getRedirectToItemAppend($recordId = null, $urlVar = 'id')

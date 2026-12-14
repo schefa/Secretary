@@ -54,6 +54,18 @@ class SecretaryModelFolder extends \Joomla\CMS\MVC\Model\AdminModel
 	}
 
 	/**
+	 * Folders are the one list with an ordering column, which the inherited
+	 * folders.saveorder task changes through this check.
+	 *
+	 * {@inheritDoc}
+	 * @see \Joomla\CMS\MVC\Model\AdminModel::canEditState()
+	 */
+	protected function canEditState($record)
+	{
+		return \Secretary\Helpers\Access::canEditState($record, 'folder');
+	}
+
+	/**
 	 * {@inheritDoc}
 	 * @see \Joomla\CMS\MVC\Model\BaseDatabaseModel::getTable()
 	 */

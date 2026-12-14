@@ -34,7 +34,8 @@ class Controller
             throw new Exception('Query failure: ' . $table);
         }
 
-        $ids = Database::ids($ids);
+        $section = Application::getSingularSection($table);
+        $ids     = Helpers\Access::idsInActiveBusiness($section, $ids);
 
         if (empty($ids))
 		{
@@ -44,7 +45,6 @@ class Controller
         $db      = Database::getDBO();
         $user    = Joomla::getUser();
         $userId  = (int) $user->id;
-        $section = Application::getSingularSection($table);
         $asset   = empty($section) ? 'com_secretary' : 'com_secretary.' . $section;
 
         $query = $db->getQuery(true);

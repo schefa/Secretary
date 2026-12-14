@@ -34,30 +34,6 @@ class SecretaryControllerFolders extends Secretary\Controller\Admin
         return $model;
 	}
 
-	public function rebuild()
-	{
-		\Joomla\CMS\Session\Session::checkToken() or jexit(\Joomla\CMS\Language\Text::_('JINVALID_TOKEN'));
-
-		$this->setRedirect(\Joomla\CMS\Router\Route::_($this->redirect_url, false));
-
-		$model = $this->getModel();
-
-		if ($model->rebuild())
-		{
-			// Rebuild succeeded.
-			$this->setMessage(\Joomla\CMS\Language\Text::_('COM_SECRETARY_CATEGORIES_REBUILD_SUCCESS'));
-			
-            return true;
-		}
-        else
-		{
-			// Rebuild failed.
-			$this->setMessage(\Joomla\CMS\Language\Text::_('COM_SECRETARY_CATEGORIES_REBUILD_FAILURE'));
-			
-            return false;
-		}
-	}
-
 	public function postDeleteUrl()
 	{
 		$this->setRedirect(\Joomla\CMS\Router\Route::_($this->redirect_url, false));

@@ -24,8 +24,9 @@ class Batch
 		}
 
 		// The helpers below put these ids into SQL as they are. time.batch
-		// hands over the posted cid unfiltered.
-		$pks = \Secretary\Database::ids($pks);
+		// hands over the posted cid unfiltered. Rows of another business are
+		// left out, as in the list they were picked from.
+		$pks = Access::idsInActiveBusiness($section, $pks);
 
 		if (empty($pks))
 		{

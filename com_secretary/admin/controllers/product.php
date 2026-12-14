@@ -27,13 +27,6 @@ class SecretaryControllerProduct extends Secretary\Controller\Form
 		return Secretary\Model::create($name, $prefix, $config);
 	}
 
-	protected function allowEdit($data = array(), $key = 'id')
-	{
-		$return = \Secretary\Helpers\Access::allowEdit('product', $data, $key);
-		
-        return $return;
-	}
-
 	protected function getRedirectToItemAppend($recordId = null, $urlVar = 'id')
 	{
 		$append = parent::getRedirectToItemAppend($recordId);
