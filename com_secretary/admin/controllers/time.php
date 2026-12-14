@@ -34,12 +34,27 @@ class SecretaryControllerTime extends Secretary\Controller\Form
 	{
 		if ($this->extension == 'tasks')
 		{
-			return \Secretary\Joomla::getUser()->authorise('core.edit.own', 'com_secretary.time');
+			// A task has no owner of its own: Edit Own goes by its project's.
+			$recordId = (int) ($data[$key] ?? 0);
+
+			if ($recordId < 1)
+			{
+				return \Secretary\Joomla::getUser()->authorise('core.edit', 'com_secretary.time');
+			}
+
+			$task = \Secretary\Database::getQuery('tasks', $recordId, 'id', 'id,projectID', 'loadObject', true);
+
+			if (empty($task))
+			{
+				return false;
+			}
+
+			$ownerId = (int) \Secretary\Database::getQuery('times', (int) $task->projectID, 'id', 'created_by', 'loadResult', true);
+
+			return \Secretary\Helpers\Access::canEditRecord('task', $recordId, $ownerId, 'time');
 		}
-        else
-		{
-            return \Secretary\Helpers\Access::allowEdit('time', $data, $key);
-		}
+
+		return \Secretary\Helpers\Access::allowEdit('time', $data, $key);
 	}
 
 	protected function getRedirectToItemAppend($recordId = null, $urlVar = 'id')
@@ -91,56 +106,46 @@ class SecretaryControllerTime extends Secretary\Controller\Form
 
 	public function save($key = null, $urlVar = null)
 	{
+		$saved = parent::save($key, $urlVar);
 
-		parent::save($key, $urlVar);
-
-		$task = $this->getTask();
-
-		// The save2copy task needs to be handled slightly differently.
-		if ($task == 'save2copy')
+		// A copy of a project gets the project's tasks. Not after a failed
+		// save, when there is no copy to put them in.
+		if ($saved && $this->getTask() == 'save2copy' && $this->extension == 'projects')
 		{
-			$projectID = $this->input->getInt('id');
+			$this->copyTasks($this->input->getInt('id'));
+		}
 
-			$db = \Secretary\Database::getDBO();
-			$query = $db->getQuery(true);
-			$query->select('*')
-				->from($db->quoteName('#__secretary_tasks'))
-				->where($db->quoteName('projectID') . ' = ' . (int) $projectID);
+		return $saved;
+	}
 
-			$db->setQuery($query);
-			$items = $db->loadObjectList();
+	/**
+	 * Copies the tasks of a project into the copy just saved, if the user may
+	 * edit that project: the id comes from the request.
+	 *
+	 * @param   integer  $projectID  Project the form was a copy of
+	 */
+	private function copyTasks($projectID)
+	{
+		$ids   = (array) $this->app->getUserState($this->option . '.edit.' . $this->context . '.id');
+		$newId = (int) end($ids);
 
-			$newId = 0;
+		if ($projectID < 1 || $newId < 1 || $newId === (int) $projectID || !$this->allowEdit(array('id' => $projectID)))
+		{
+			return;
+		}
 
-			$db->setQuery('SELECT id FROM #__secretary_times ORDER BY id DESC LIMIT 0,1');
-			$newId = $db->loadResult();
+		$db = \Secretary\Database::getDBO();
+		$query = $db->getQuery(true)
+			->select('*')
+			->from($db->quoteName('#__secretary_tasks'))
+			->where($db->quoteName('projectID') . ' = ' . (int) $projectID);
 
-			if ($newId > 0)
-			{
-				foreach ($items as $item)
-				{
-					$profile = new stdClass;
-					$profile->projectID = $newId;
-					$profile->business = $db->escape($item->business);
-					$profile->parentID = $db->escape($item->parentID);
-					$profile->level = $db->escape($item->level);
-					$profile->state = $db->escape($item->state);
-					$profile->ordering = $db->escape($item->ordering);
-					$profile->title = $db->escape($item->title);
-					$profile->progress = $db->escape($item->progress);
-					$profile->contacts = $db->escape($item->contacts);
-					$profile->startDate = $db->escape($item->startDate);
-					$profile->endDate = $db->escape($item->endDate);
-					$profile->calctime = $db->escape($item->calctime);
-					$profile->totaltime = $db->escape($item->totaltime);
-					$profile->text = $db->escape($item->text);
-					$profile->fields = $db->escape($item->fields);
-					$profile->upload = $db->escape($item->upload);
-
-					// Insert the object into the user profile table.
-					$result = $db->insertObject('#__secretary_tasks', $profile);
-				}
-			}
+		foreach ($db->setQuery($query)->loadObjectList() as $task)
+		{
+			// insertObject() quotes the values itself.
+			unset($task->id, $task->asset_id);
+			$task->projectID = $newId;
+			$db->insertObject('#__secretary_tasks', $task);
 		}
 	}
 

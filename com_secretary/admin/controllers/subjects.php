@@ -34,6 +34,17 @@ class SecretaryControllerSubjects extends Secretary\Controller\Admin
 
 	public function importUsers()
 	{
+		\Joomla\CMS\Session\Session::checkToken() or jexit(\Joomla\CMS\Language\Text::_('JINVALID_TOKEN'));
+
+		// Turns every Joomla user into a contact: the rights the contacts list
+		// asks before it shows the button.
+		$user = \Secretary\Joomla::getUser();
+
+		if (!$user->authorise('core.create', 'com_secretary.subject') || !$user->authorise('core.edit', 'com_secretary.subject'))
+		{
+			throw new \RuntimeException(\Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSION_FAILED'), 403);
+		}
+
 		$msg = \Secretary\Helpers\Subjects::importUsers();
 		$this->setMessage($msg);
 		$this->setRedirect(\Joomla\CMS\Router\Route::_($this->redirect_url, false));

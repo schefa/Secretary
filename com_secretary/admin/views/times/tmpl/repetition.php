@@ -61,7 +61,10 @@ $endDate	= strtotime( date('Y-m-d') );
 </div>
 
 <div class="secretary-modal-bottom">
-	<a href="<?php echo Secretary\Route::create(false, array( 'task'=>'times.updateRepetitions', 'catid'=>$this->categoryId ) );?>" class="btn btn-default"><i class="fa fa-refresh"></i>&nbsp;<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_REPETITION_UPDATE');?></a>
+	<form action="<?php echo Secretary\Route::create(false, array( 'task'=>'times.updateRepetitions', 'catid'=>$this->categoryId ) );?>" method="post">
+		<button type="submit" class="btn btn-default"><i class="fa fa-refresh"></i>&nbsp;<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_REPETITION_UPDATE');?></button>
+		<?php echo \Joomla\CMS\HTML\HTMLHelper::_('form.token'); ?>
+	</form>
 </div>
 
 <?php } ?>

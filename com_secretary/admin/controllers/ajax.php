@@ -216,72 +216,100 @@ class SecretaryControllerAjax extends \Joomla\CMS\MVC\Controller\FormController
 
 		$extension = 'tasks';
 		$user = \Secretary\Joomla::getUser();
-		$userContactId = \Secretary\Database::getQuery('subjects', $user->id, 'created_by', 'id', 'loadResult');
-		$action = $this->app->input->getVar('action');
+		$action = $this->app->input->getCmd('action');
 		$itemID = $this->app->input->getInt('itemID');
 		$projectID = $this->app->input->getInt('pid');
+		$business = \Secretary\Application::company();
 
-		if ($user->guest)
+		if ($user->guest || !in_array($action, array('start', 'stop'), true))
 		{
-			return false;
+			$this->app->close();
 		}
 
-		if (isset($action) && isset($itemID) && isset($projectID))
+		// The timer is for the task's team: the user's contact must be one of
+		// its members, and the task one of this project's that the user may see.
+		$db = \Secretary\Database::getDBO();
+		$task = $db->setQuery(
+			$db->getQuery(true)
+				->select($db->qn(array('id', 'contacts', 'totaltime')))
+				->from($db->qn('#__secretary_tasks'))
+				->where($db->qn('id') . ' = ' . (int) $itemID)
+				->where($db->qn('projectID') . ' = ' . (int) $projectID)
+				->where($db->qn('business') . ' = ' . (int) $business['id'])
+		)->loadObject();
+
+		$userContactId = (int) \Secretary\Database::getQuery('subjects', $user->id, 'created_by', 'id', 'loadResult');
+		$teamMembers = (!empty($task)) ? (array) json_decode((string) $task->contacts, true) : array();
+		$isMember = false;
+
+		foreach ($teamMembers as $member)
 		{
-			if ($action == 'stop')
+			if (is_array($member) && $userContactId > 0 && (int) ($member['id'] ?? 0) === $userContactId)
 			{
-				// Calculate Time Between last Start and Now
-				$projectTimer = \Secretary\Helpers\Times::getProjectStatus($itemID, $projectID);
-				$worktime = time() - strtotime($projectTimer->created);
+				$isMember = true;
+			}
+		}
 
-				// Get Ready to Update the Project Task
-				$thatProjectTask = Secretary\Database::getQuery('tasks', $itemID, 'id', 'contacts,totaltime');
-				$teamMembers = json_decode($thatProjectTask->contacts, true);
+		if (!$isMember || !$user->authorise('core.show', 'com_secretary.time'))
+		{
+			$this->app->close();
+		}
 
-				// Holen des Users aus der Kontakttabelle
-				// Update Team Members Worktime
-				$new = array();
-				
-                foreach ($teamMembers as $idx => $member)
+		if ($action == 'stop')
+		{
+			// Only a running timer stops: without a start, the time since 1970
+			// would be booked.
+			$projectTimer = \Secretary\Helpers\Times::getProjectStatus($itemID, $projectID);
+
+			if ($projectTimer->action !== 'start' || empty($projectTimer->created))
+			{
+				$this->app->close();
+			}
+
+			$worktime = max(0, time() - strtotime($projectTimer->created));
+
+			// Update Team Members Worktime
+			$new = array();
+
+			foreach ($teamMembers as $idx => $member)
+			{
+				foreach ($member as $key => $val)
 				{
-					foreach ($member as $key => $val)
+					$new[$idx][$key] = $val;
+
+					if ($new[$idx]['id'] == $userContactId)
 					{
-						$new[$idx][$key] = $val;
-						
-                        if ($new[$idx]['id'] == $userContactId)
+						if ($key == 'time')
 						{
-							if ($key == 'time')
-							{
-								$new[$idx][$key] = $val + $worktime;
-                            }
-                            else
-							{
-								$new[$idx]['time'] = $worktime;
-                            }
+							$new[$idx][$key] = $val + $worktime;
 						}
-                    }
-				}
-
-				$teamMembers = json_encode($new, JSON_NUMERIC_CHECK);
-				$totaltime = $worktime + $thatProjectTask->totaltime;
-
-				// Update Total Time
-				$db = \Secretary\Database::getDBO();
-				$fields = array($db->qn('totaltime') . '=' . intval($totaltime), $db->qn('contacts') . '=' . $db->quote($teamMembers));
-				$conditions = array($db->qn('id') . '=' . intval($itemID), $db->qn('projectID') . '=' . intval($projectID));
-				$result = $this->_update($extension, $fields, $conditions);
-				
-                if ($result)
-				{
-					echo \Secretary\Helpers\Times::secondsToWorktime($totaltime);
-				}
-                else
-				{
-					echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FAILURE');
+						else
+						{
+							$new[$idx]['time'] = $worktime;
+						}
+					}
 				}
 			}
-			\Secretary\Helpers\Activity::set($extension, $action, $projectID, $itemID, $user->id);
+
+			$teamMembers = json_encode($new, JSON_NUMERIC_CHECK);
+			$totaltime = $worktime + $task->totaltime;
+
+			// Update Total Time
+			$fields = array($db->qn('totaltime') . '=' . intval($totaltime), $db->qn('contacts') . '=' . $db->quote($teamMembers));
+			$conditions = array($db->qn('id') . '=' . intval($itemID), $db->qn('projectID') . '=' . intval($projectID));
+			$result = $this->_update($extension, $fields, $conditions);
+
+			if ($result)
+			{
+				echo \Secretary\Helpers\Times::secondsToWorktime($totaltime);
+			}
+			else
+			{
+				echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FAILURE');
+			}
 		}
+
+		\Secretary\Helpers\Activity::set($extension, $action, $projectID, $itemID, $user->id);
 		$this->app->close();
 	}
 
@@ -414,28 +442,30 @@ class SecretaryControllerAjax extends \Joomla\CMS\MVC\Controller\FormController
 		\Joomla\CMS\Session\Session::checkToken() or jexit(\Joomla\CMS\Language\Text::_('JINVALID_TOKEN'));
 
 		$id = $this->input->post->getInt('id');
-		$view = $this->input->post->get('section', '', 'RAW');
-		$singleView = \Secretary\Application::getSingularSection($view);
+		$view = $this->input->post->getCmd('section');
 		$user = \Secretary\Joomla::getUser();
 
-		if (!(\Secretary\Helpers\Access::getActions($view)))
+		// The lists with a status button. The section names the table, so any
+		// other value would change the state of any Secretary table.
+		if (!in_array($view, array('documents', 'folders', 'locations', 'subjects', 'templates'), true))
 		{
-			die;
+			$this->app->close();
 		}
 
+		$singleView = \Secretary\Application::getSingularSection($view);
 		$new = \Secretary\Database::getQuery($view, $id);
 
-		// ACL
-		$canChange = false;
+		if (empty($new))
+		{
+			$this->app->close();
+		}
 
-        if (isset($new->created_by) && ($user->id == $new->created_by && $user->authorise('core.edit.own', 'com_secretary.' . $singleView)) || $user->authorise('core.edit', 'com_secretary.' . $singleView))
-		{
-			$canChange = true;
-		}
-        else
-		{
-			$canChange = $user->authorise('core.edit.state', 'com_secretary.' . $singleView);
-		}
+		// The rule of the list buttons: Edit, Edit State, or Edit Own on an
+		// item of the user's, on the item's asset or else its section's.
+		$asset = \Secretary\Helpers\Access::recordAsset($singleView, $id);
+		$canChange = $user->authorise('core.edit', $asset)
+			|| $user->authorise('core.edit.state', $asset)
+			|| (isset($new->created_by) && $user->id > 0 && (int) $user->id === (int) $new->created_by && $user->authorise('core.edit.own', $asset));
 
 		if ($canChange)
 		{
@@ -464,7 +494,7 @@ class SecretaryControllerAjax extends \Joomla\CMS\MVC\Controller\FormController
 		$stateItem = \Secretary\Database::getQuery('status', $new->state, 'id', 'title AS status_title,icon,description AS tooltip,class');
 		$state = ['title' => $stateItem->status_title, 'class' => $stateItem->class, 'description' => $stateItem->tooltip, 'icon' => $stateItem->icon];
 
-		echo Secretary\HTML::_('status.state', $new, 0, 'documents', $canChange, $state);
+		echo Secretary\HTML::_('status.state', $new, 0, $view, $canChange, $state);
 
 		$this->app->close();
 	}

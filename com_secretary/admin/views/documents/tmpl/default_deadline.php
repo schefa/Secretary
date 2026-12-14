@@ -109,13 +109,13 @@ defined('_JEXEC') or die;
 
             <td class="center">
                 <?php $state = array('title' => $item->status_title,'class' => $item->class,'description' => $item->tooltip,'icon' => $item->icon ); ?>
-                <?php echo Secretary\HTML::_('status.state', $item, $i, 'documents.', $item->canChange, $state ); ?>
+                <?php echo Secretary\HTML::_('status.state', $item, $i, 'documents', $item->canChange, $state ); ?>
             </td>
 
             <td class="center secretary-deadline-td">
                 <?php if ($item->canChange)
                 {
-                    echo '<a href="index.php?option=com_secretary&task=documents.acquit&cid='.$item->id.'&catid='.$item->catid.'" class="hasTooltip secretary-deadline-status " data-original-title="'.\Joomla\CMS\Language\Text::_('COM_SECRETARY_PAIDUP_DESC').'">'. \Joomla\CMS\Language\Text::_('COM_SECRETARY_PAIDUP') .'</a>';
+                    echo '<a href="index.php?option=com_secretary&task=documents.acquit&cid='.$item->id.'&catid='.$item->catid.'&'.\Joomla\CMS\Session\Session::getFormToken().'=1" class="hasTooltip secretary-deadline-status " data-original-title="'.\Joomla\CMS\Language\Text::_('COM_SECRETARY_PAIDUP_DESC').'">'. \Joomla\CMS\Language\Text::_('COM_SECRETARY_PAIDUP') .'</a>';
                 }
                 ?>	
             </td>

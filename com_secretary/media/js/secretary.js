@@ -164,7 +164,15 @@ Secretary.printFields = function (fields) {
         Secretary.Ajax = {
             call: function (container, task, id) {
                 $(container).addClass("ui-autocomplete-loading");
-                $.getJSON("index.php?option=com_secretary&task=" + task + "&id=" + id, function (data) {
+                var url =
+                    "index.php?option=com_secretary&task=" +
+                    task +
+                    "&id=" +
+                    id +
+                    "&" +
+                    Joomla.getOptions("csrf.token") +
+                    "=1";
+                $.getJSON(url, function (data) {
                     $(container).removeClass("ui-autocomplete-loading");
                     $(container).replaceWith('<div class="btn btn-email-disable">' + data.msg + "</div>");
                 });

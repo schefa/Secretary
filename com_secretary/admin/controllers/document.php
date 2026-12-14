@@ -140,6 +140,8 @@ class SecretaryControllerDocument extends Secretary\Controller\Form
 	 */
 	public function email()
 	{
+		$this->checkAjaxToken();
+
 		$id = $this->app->input->getInt('id', 0);
 		
         if ($id > 0)
@@ -158,6 +160,8 @@ class SecretaryControllerDocument extends Secretary\Controller\Form
 	 */
 	public function testemail()
 	{
+		$this->checkAjaxToken();
+
 		$id = $this->app->input->getInt('id', 0);
 		
         if ($id > 0)
@@ -172,5 +176,19 @@ class SecretaryControllerDocument extends Secretary\Controller\Form
 			echo json_encode($sent);
 		}
 		$this->app->close();
+	}
+
+	/**
+	 * The e-mail buttons call these tasks with a GET request: without the
+	 * token, a link opened by a Super User would send mail on their behalf.
+	 * Answers in the JSON the buttons read.
+	 */
+	private function checkAjaxToken()
+	{
+		if (!\Joomla\CMS\Session\Session::checkToken('get'))
+		{
+			echo json_encode(array('msg' => \Joomla\CMS\Language\Text::_('JINVALID_TOKEN'), 'msgClass' => 'error', 'result' => false));
+			$this->app->close();
+		}
 	}
 }

@@ -27,6 +27,18 @@ class SecretaryControllerTemplate extends Secretary\Controller\Form
 		return Secretary\Model::create($name, $prefix, $config);
 	}
 
+	/**
+	 * Without this, FormController asks for Edit on the component, past any
+	 * rule set on the templates section or on the template.
+	 *
+	 * {@inheritDoc}
+	 * @see \Joomla\CMS\MVC\Controller\FormController::allowEdit()
+	 */
+	protected function allowEdit($data = array(), $key = 'id')
+	{
+		return \Secretary\Helpers\Access::allowEdit('template', $data, $key);
+	}
+
 	protected function getRedirectToItemAppend($recordId = null, $urlVar = 'id')
 	{
 		$append = parent::getRedirectToItemAppend($recordId);

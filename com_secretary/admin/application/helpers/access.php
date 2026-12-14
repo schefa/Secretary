@@ -334,42 +334,90 @@ abstract class Access
         return false;
     }
 
+    /**
+     * Whether the current user may edit a record of a section, for the
+     * controllers' allowEdit().
+     *
+     * Edit on the record's asset, or Edit Own on it for a record the user
+     * created. The owner is read from the database: $data is the posted form
+     * on save, and a posted created_by would make anyone's record the user's
+     * own. There is no fallback to Edit on the component, which would undo a
+     * deny on the section.
+     *
+     * @param   string  $section  Singular section ('document')
+     * @param   array   $data     Request data with the record id
+     * @param   string  $key      Name of the id in $data
+     *
+     * @return  boolean
+     */
     public static function allowEdit($section, $data = array(), $key = 'id')
     {
+        $recordId = (int) ($data[$key] ?? 0);
+        $table    = \Secretary\Application::$sections[$section] ?? null;
 
-        $recordId = (int) isset($data[$key]) ? $data[$key] : '';
-        $user = \Secretary\Joomla::getUser();
-        $asset = 'com_secretary.' . $section;
+        if ($recordId < 1 || empty($table))
+        {
+            return \Secretary\Joomla::getUser()->authorise('core.edit', 'com_secretary.' . $section);
+        }
+
+        $record = \Secretary\Database::getQuery($table, $recordId, 'id', '*', 'loadObject', true);
+
+        if (empty($record))
+        {
+            return false;
+        }
+
+        return self::canEditRecord($section, $recordId, (int) ($record->created_by ?? 0));
+    }
+
+    /**
+     * The asset to check a record's permissions on: its own, or its section's
+     * when it has none. Joomla would fall back to the component asset, past
+     * any rule set on the section.
+     *
+     * @param   string   $section   Singular section of the asset ('document', 'task')
+     * @param   integer  $recordId  Record id
+     * @param   string   $parent    Section that holds the record's asset, when it differs ('time' for tasks)
+     *
+     * @return  string
+     */
+    public static function recordAsset($section, $recordId, $parent = null)
+    {
+        $asset = 'com_secretary.' . $section . '.' . (int) $recordId;
+        $db    = \Secretary\Database::getDBO();
+
+        $exists = (int) $db->setQuery(
+            $db->getQuery(true)
+                ->select('COUNT(*)')
+                ->from($db->qn('#__assets'))
+                ->where($db->qn('name') . ' = ' . $db->quote($asset))
+        )->loadResult();
+
+        return $exists ? $asset : 'com_secretary.' . ($parent ?? $section);
+    }
+
+    /**
+     * Edit on the record's asset (see recordAsset()), or Edit Own on it with
+     * $ownerId being the current user.
+     *
+     * @param   string   $section   Singular section of the asset ('document', 'task')
+     * @param   integer  $recordId  Record id
+     * @param   integer  $ownerId   Who created the record, from the database
+     * @param   string   $parent    Section that holds the record's asset, when it differs ('time' for tasks)
+     *
+     * @return  boolean
+     */
+    public static function canEditRecord($section, $recordId, $ownerId, $parent = null)
+    {
+        $user  = \Secretary\Joomla::getUser();
+        $asset = self::recordAsset($section, $recordId, $parent);
 
         if ($user->authorise('core.edit', $asset))
-		{
+        {
             return true;
         }
 
-        if ($user->authorise('core.edit.own', $asset))
-		{
-            $ownerId = (int) isset($data['created_by']) ? $data['created_by'] : 0;
-
-            if (empty($ownerId) && $recordId)
-			{
-                $table = \Secretary\Application::$sections[$section];
-                $record = \Secretary\Database::getQuery($table, $recordId);
-
-                if (empty($record))
-                {
-                    return false;
-                }
-
-                $ownerId = (int) isset($record->created_by) ? $record->created_by : 0;
-            }
-
-            if ($ownerId == $user->id)
-            {
-                return true;
-            }
-        }
-
-        return $user->authorise('core.edit', 'com_secretary');
+        return $user->id > 0 && (int) $ownerId === (int) $user->id && $user->authorise('core.edit.own', $asset);
     }
 
     /**
