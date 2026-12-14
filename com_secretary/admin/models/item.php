@@ -251,8 +251,6 @@ class SecretaryModelItem extends \Joomla\CMS\MVC\Model\AdminModel
 
 					unset($data['id']);
 
-					$this->updateDownloadId();
-
 					$data['products_columns'] = $this->getAcceptedCols($data, 'products_columns', \Secretary\Helpers\Products::$selectedColumns);
 					$data['contacts_columns'] = $this->getAcceptedCols($data, 'contacts_columns', \Secretary\Helpers\Subjects::$selectedColumns);
 					$data['params'] = json_encode($data);
@@ -335,43 +333,6 @@ class SecretaryModelItem extends \Joomla\CMS\MVC\Model\AdminModel
 		$this->cleanCache();
 		
         return true;
-	}
-
-	/**
-	 * Method to update download id and enable joomla updater
-	 */
-	private function updateDownloadId($downloadID = 'schefa')
-	{
-		$hasValue = null;
-		$db = \Secretary\Database::getDBO();
-		$extra_query = "dlid=" . ($downloadID);
-
-		$query = $db->getQuery(true);
-		$query->select('name')
-			->from($db->qn('#__update_sites'))
-			->where($db->qn('name') . '=' . $db->quote('com_secretary'));
-		$db->setQuery($query);
-		$hasValue = $db->loadResult();
-
-		if (!empty($hasValue))
-		{
-			$query = $db->getQuery(true);
-			$query->update('#__update_sites');
-			$query->set('extra_query = ' . $db->quote($extra_query));
-			$query->where('name =' . $db->quote('com_secretary'));
-			$db->setQuery($query);
-			$db->execute();
-		}
-        else
-		{
-			$object = new stdClass;
-			$object->name = 'com_secretary';
-			$object->type = 'extension';
-			$object->enabled = 1;
-			$object->extra_query = $extra_query;
-			$object->location = 'https://raw.githubusercontent.com/schefa/Secretary/refs/heads/master/secretary.xml';
-			$result = $db->insertObject('#__update_sites', $object);
-		}
 	}
 
 	private function getAcceptedCols(&$data, $dataFieldName, $allCols, $standardIfEmpty = 'title')

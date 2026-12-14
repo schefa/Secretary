@@ -157,11 +157,11 @@ RewriteRule .* - [F]
 
 ## Referrer filtering for common media files. Replace with your own domain name.
 ## This blocks most common fingerprinting attacks ;)
-## Note: Change www\.schefa\.com with your own domain name, substituting the
-## dots with \.  i.e. use www\.schefa\.com for www.schefa.com
+## Note: Change www\.vonfio\.de with your own domain name, substituting the
+## dots with \.  i.e. use www\.vonfio\.de for vonfio.de
 # RewriteRule ^images/stories/([^/]+/)*([^/.]+\.)+(jp(e?g|2)?|png|gif|bmp|css|js|swf|ico)$ - [L]
 # RewriteCond %{HTTP_REFERER} .
-# RewriteCond %{HTTP_REFERER} !^https?://(www\.)?schefa\.com [NC]
+# RewriteCond %{HTTP_REFERER} !^https?://(www\.)?vonfio\.de [NC]
 # RewriteCond %{REQUEST_FILENAME} -f
 # RewriteRule \.(jp(e?g|2)?|png|gif|bmp|css|js|swf|ico)$ - [F]
 

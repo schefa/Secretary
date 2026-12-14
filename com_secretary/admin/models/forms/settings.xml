@@ -5,7 +5,6 @@
 		<field name="params" type="textarea" label="COM_SECRETARY_PARAMETER" />
 		<field name="rules" type="textarea" label="COM_SECRETARY_PARAMETER" />
 		<field name="pdf" type="hidden" filter="integer" />
-		<field name="downloadID" class="fullwidth" type="text" label="COM_SECRETARY_AJOPSKLA" description="COM_SECRETARY_AJOPSKLA_DESC" />
 	</fieldset>
 	<fieldset>
 		<field name="activityCreated" type="radio" class="btn-group secretary-group-radio" default="1" label="COM_SECRETARY_SETTINGS_ACTIVITY_CREATED" description="COM_SECRETARY_SETTINGS_ACTIVITY_CREATED_DESC">
