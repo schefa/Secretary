@@ -190,7 +190,7 @@ if ( !extension_loaded ( "Calendar" ))
             ?>
         <hr class="secretary-main-area-right-hr" />
         <div class="row-fluid">
-            <h3><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_REPETITIONS'); ?><a href="<?php echo Secretary\Route::create(false, array( 'task'=>'times.updateRepetitions', 'catid'=>$this->categoryId ) );?>" class="btn headline-sidebar-button"><i class="fa fa-refresh"></i>&nbsp;<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_REPETITION_UPDATE');?></a></h3>
+            <h3><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_REPETITIONS'); ?><a onclick="Joomla.submitbutton('times.updateRepetitions')" class="btn headline-sidebar-button"><i class="fa fa-refresh"></i>&nbsp;<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_REPETITION_UPDATE');?></a></h3>
             <div class="documents-sidebar-repetitions">
                <?php echo \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_REPETITION_WAIT_FOR_CREATION', count($this->checkRep ?? [])); ?>
                <a data-joomla-dialog='{"popupType": "iframe", "src": "<?php echo Secretary\Route::create('times', array('layout'=>'repetition','tmpl'=>'component')); ?>"}' ><i class="fa fa-share-square-o"></i> <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_MORE_INFORMATION'); ?></a>

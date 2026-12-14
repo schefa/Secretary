@@ -33,6 +33,8 @@ class SecretaryControllerDocuments extends Secretary\Controller\Admin
 
 	public function acquit()
 	{
+		\Joomla\CMS\Session\Session::checkToken('get') or jexit(\Joomla\CMS\Language\Text::_('JINVALID_TOKEN'));
+
 		if (!\Secretary\Joomla::getUser()->authorise('core.edit', 'com_secretary.document'))
 		{
 			throw new \RuntimeException(\Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSION_FAILED'), 100);

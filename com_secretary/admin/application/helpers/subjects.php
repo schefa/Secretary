@@ -280,51 +280,34 @@ class Subjects
 
 	public static function searchLocations($term, $field)
 	{
-
-		$i = 0;
 		$json = array();
 
-		if (!isset($term) || !isset($field))
+		if (!isset($term) || !in_array($field, array('zip', 'location'), true))
 		{
-			exit;
+			return json_encode($json);
 		}
 
 		$business = \Secretary\Application::company();
-		$user = \Secretary\Joomla::getUser();
 		$db = \Secretary\Database::getDBO();
 		$searchValue = $db->quote('%' . htmlentities($term, ENT_QUOTES) . '%');
 
-		$query = $db->getQuery(true);
-		$query->select("zip,location")
-			->from($db->qn("#__secretary_subjects"))
-			->group($db->qn($db->escape($field)))
-			->where($db->qn($db->escape($field)) . ' LIKE ' . $searchValue);
-		$db->setQuery($query, 0, 50);
-		
-        try
-		{
-			$results = $db->loadObjectList();
-		}
-        catch (\Exception $e)
-		{
-			throw new \Exception($e->getMessage());
-			exit;
-		}
+		// The values are parts of contacts' addresses: only contacts of this
+		// business that the user may see, as in the contact search.
+		$query = $db->getQuery(true)
+			->select($db->qn(array('id', 'created_by', 'zip', 'location')))
+			->from($db->qn('#__secretary_subjects'))
+			->where($db->qn('business') . ' = ' . (int) $business['id'])
+			->where($db->qn($field) . ' LIKE ' . $searchValue)
+			->order($db->qn($field) . ', ' . $db->qn('id'));
 
-		foreach ($results as $result)
+		foreach (\Secretary\Helpers\Access::loadVisible($query, 'subject', 10, $field) as $result)
 		{
-			$json[$i]["value"] = \Secretary\Utilities::cleaner($result->$field, true);
-			$json[$i]["zip"] = \Secretary\Utilities::cleaner($result->zip, true);
-			$json[$i]["location"] = \Secretary\Utilities::cleaner($result->location, true);
-			
-            if ($i > 9)
-			{
-				break;
-			}
-			$i++;
+			$json[] = array(
+				'value'    => \Secretary\Utilities::cleaner($result->$field, true),
+				'zip'      => \Secretary\Utilities::cleaner($result->zip, true),
+				'location' => \Secretary\Utilities::cleaner($result->location, true),
+			);
 		}
-
-		flush();
 
 		return json_encode($json);
 	}

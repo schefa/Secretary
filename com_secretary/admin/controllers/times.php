@@ -36,7 +36,8 @@ class SecretaryControllerTimes extends Secretary\Controller\Admin
 	{
 		\Joomla\CMS\Session\Session::checkToken() or die(\Joomla\CMS\Language\Text::_('JINVALID_TOKEN'));
 
-		$canDo = \Secretary\Helpers\Access::getActions($this->view);
+		// Times, whatever list the request names.
+		$canDo = \Secretary\Helpers\Access::getActions('time');
 		$order = $this->app->input->get('order', array(), 'array');
 		$msg = \Joomla\CMS\Language\Text::_('COM_SECRETARY_ORDERING_SAVED_FAILED');
 
@@ -102,6 +103,7 @@ class SecretaryControllerTimes extends Secretary\Controller\Admin
 
 	public function updateRepetitions()
 	{
+		\Joomla\CMS\Session\Session::checkToken() or jexit(\Joomla\CMS\Language\Text::_('JINVALID_TOKEN'));
 
 		if (!\Secretary\Joomla::getUser()->authorise('core.create', 'com_secretary.time'))
 		{
