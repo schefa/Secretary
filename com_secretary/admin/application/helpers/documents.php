@@ -28,7 +28,13 @@ class Documents
 			$user = \Secretary\Joomla::getUser();
 
 			// Item
-			$item = \Secretary\Database::getQuery('documents', $pk, 'id', 'created_by,total,created');
+			$item = \Secretary\Database::getQuery('documents', $pk, 'id', 'id,business,created_by,total,created');
+
+			if (empty($item) || !Access::inActiveBusiness('document', $item))
+			{
+				return false;
+			}
+
 			// ACL
 			$canChange = false;
 			

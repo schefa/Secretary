@@ -13,9 +13,40 @@ use Joomla\CMS\MVC\Controller\FormController;
 
 /**
  * Base of Secretary's edit controllers.
+ *
+ * FormController's own access checks ask the component, past any rule set on
+ * Secretary's sections. Here they ask the controller's section (its context:
+ * document, subject, ...) and, for editing, the record.
  */
 class Form extends FormController
 {
+	/**
+	 * Create on the section.
+	 *
+	 * {@inheritDoc}
+	 * @see \Joomla\CMS\MVC\Controller\FormController::allowAdd()
+	 */
+	protected function allowAdd($data = array())
+	{
+		$section = \Secretary\Application::getSingularSection($this->context);
+
+		return !empty($section) && \Secretary\Joomla::getUser()->authorise('core.create', 'com_secretary.' . $section);
+	}
+
+	/**
+	 * Edit on the record, or Edit Own on a record of the user's; see
+	 * \Secretary\Helpers\Access::allowEdit().
+	 *
+	 * {@inheritDoc}
+	 * @see \Joomla\CMS\MVC\Controller\FormController::allowEdit()
+	 */
+	protected function allowEdit($data = array(), $key = 'id')
+	{
+		$section = \Secretary\Application::getSingularSection($this->context);
+
+		return !empty($section) && \Secretary\Helpers\Access::allowEdit($section, $data, $key);
+	}
+
 	/**
 	 * After a failed save, the edit form shows what was typed.
 	 *

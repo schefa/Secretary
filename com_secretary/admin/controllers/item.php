@@ -31,6 +31,27 @@ class SecretaryControllerItem extends Secretary\Controller\Form
 		return Secretary\Model::create($name, $prefix, $config);
 	}
 
+	/**
+	 * Items (status, fields, settings, uploads, ...) are configuration: their
+	 * view and model are for core.admin only, and so is the controller.
+	 *
+	 * {@inheritDoc}
+	 * @see \Secretary\Controller\Form::allowAdd()
+	 */
+	protected function allowAdd($data = array())
+	{
+		return \Secretary\Joomla::getUser()->authorise('core.admin', 'com_secretary');
+	}
+
+	/**
+	 * {@inheritDoc}
+	 * @see \Secretary\Controller\Form::allowEdit()
+	 */
+	protected function allowEdit($data = array(), $key = 'id')
+	{
+		return \Secretary\Joomla::getUser()->authorise('core.admin', 'com_secretary');
+	}
+
 	protected function getRedirectToItemAppend($recordId = null, $urlVar = 'id')
 	{
 		$append = parent::getRedirectToItemAppend($recordId);
