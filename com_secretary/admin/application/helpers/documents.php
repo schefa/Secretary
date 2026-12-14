@@ -15,6 +15,62 @@ class Documents
 {
 
 	/**
+	 * A document's PDF, from its template, as the PDF view shows it and as
+	 * the e-mail attaches it. Rendered on demand: a stored copy would miss
+	 * every later change and every document not saved through the form.
+	 *
+	 * @param   object   $item    Document as SecretaryModelDocument::getItem() gives it
+	 * @param   boolean  $return  Return the PDF instead of sending it to the browser
+	 *
+	 * @return  string|null  The PDF with $return
+	 *
+	 * @throws  \RuntimeException  404 when the document has no template
+	 */
+	public static function pdf($item, $return = false)
+	{
+		$template = Templates::getTemplate((int) $item->template);
+
+		if (empty($template))
+		{
+			throw new \RuntimeException(\Joomla\CMS\Language\Text::_('COM_SECRETARY_EMAIL_NOTEMPLATE'), 404);
+		}
+
+		$contact = array('subject' => $item->subjectid);
+		$html    = Templates::transformText($template->text, $contact, $item->templateInfoFields);
+		$header  = Templates::transformText($template->header, $contact, $item->templateInfoFields);
+		$footer  = Templates::transformText($template->footer, $contact, $item->templateInfoFields);
+
+		$config = array(
+			'title'   => $item->document_title . '_' . $item->createdEntry,
+			'dpi'     => $template->dpi,
+			'format'  => $template->format,
+			'header'  => $header,
+			'footer'  => $footer,
+			'margins' => $template->margins,
+			'return'  => $return,
+		);
+
+		return \Secretary\PDF::getInstance()->execute($html, $template->css, $config);
+	}
+
+	/**
+	 * File name of a document's PDF as an e-mail attachment: its title and
+	 * number ("invoice-2026-17.pdf"), the title alone without a number.
+	 *
+	 * @param   object  $item  Document as SecretaryModelDocument::getItem() gives it
+	 *
+	 * @return  string
+	 */
+	public static function pdfFileName($item)
+	{
+		$nr = trim((string) $item->nr);
+		$nr = ($nr === '0') ? '' : $nr;
+		$name = \Joomla\CMS\Filter\OutputFilter::stringURLSafe(trim($item->document_title . ' ' . $nr));
+
+		return ($name !== '' ? $name : 'document') . '.pdf';
+	}
+
+	/**
 	 * Method to acquit an invoice after due date
 	 * 
 	 * @param int $pk document id 
@@ -70,7 +126,7 @@ class Documents
 			}
             else
 			{
-				throw new \RuntimeException(\Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSION_FAILED'), 1);
+				throw new \RuntimeException(\Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSION_FAILED'), 403);
 			}
 		}
 		

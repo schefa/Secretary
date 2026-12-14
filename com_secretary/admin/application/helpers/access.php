@@ -18,18 +18,40 @@ abstract class Access
     private static $storedAssetRules = array();
     private static $actions = array();
     private static $missing = array();
+    private static $userContacts = array();
 
     /**
-     * Sections whose lists show the records of the active business only,
-     * with their tables. Times, locations and templates are listed for every
-     * business, so they are not here.
+     * Sections whose records belong to one business, with their tables: their
+     * lists show the records of the active business only. Times are events
+     * and projects; tasks carry the business of their project. Locations and
+     * templates are shared by every business, so they are not here.
      */
     private static $businessSections = array(
         'document' => 'documents',
         'folder'   => 'folders',
         'product'  => 'products',
         'subject'  => 'subjects',
+        'task'     => 'tasks',
+        'time'     => 'times',
     );
+
+    /**
+     * The key of $businessSections for a section, singular or plural. Tasks
+     * are no section of their own (their rights are the times section's), so
+     * Application::getSingularSection() does not know them.
+     *
+     * @param   string  $section  Section ('document', 'subjects', 'tasks')
+     *
+     * @return  string|null  null for a section that is not business-scoped
+     */
+    private static function businessSection($section)
+    {
+        $section  = (string) $section;
+        $singular = \Secretary\Application::getSingularSection($section)
+            ?? (($section === 'tasks') ? 'task' : $section);
+
+        return isset(self::$businessSections[$singular]) ? $singular : null;
+    }
 
     public static function checkAdmin()
     {
@@ -120,7 +142,7 @@ abstract class Access
      * and the rule holds for Super Users too. Records of other sections, and
      * new records (no id yet), pass.
      *
-     * @param   string        $section  Section, singular or plural ('document', 'subjects')
+     * @param   string        $section  Section, singular or plural ('document', 'subjects', 'task')
      * @param   object|array  $record   A row from the database: its id, and its business if
      *                                  the row has it (it is looked up otherwise)
      *
@@ -128,9 +150,9 @@ abstract class Access
      */
     public static function inActiveBusiness($section, $record)
     {
-        $section = \Secretary\Application::getSingularSection($section);
+        $section = self::businessSection($section);
 
-        if (!isset(self::$businessSections[$section]))
+        if ($section === null)
         {
             return true;
         }
@@ -155,17 +177,17 @@ abstract class Access
      * The ids of the active business among the given ones, for actions on
      * rows picked in a list (see inActiveBusiness()).
      *
-     * @param   string  $section  Section, singular or plural
+     * @param   string  $section  Section, singular or plural ('times', 'tasks')
      * @param   mixed   $ids      Row ids as posted
      *
-     * @return  integer[]
+     * @return  integer[]  Not in the order of $ids
      */
     public static function idsInActiveBusiness($section, $ids)
     {
-        $section = \Secretary\Application::getSingularSection($section);
+        $section = self::businessSection($section);
         $ids     = \Secretary\Database::ids($ids);
 
-        if (empty($ids) || !isset(self::$businessSections[$section]))
+        if (empty($ids) || $section === null)
         {
             return $ids;
         }
@@ -181,47 +203,56 @@ abstract class Access
         return array_map('intval', $db->setQuery($query)->loadColumn());
     }
 
+    /**
+     * Whether the current user may see a record's single view: Show on the
+     * section, and then the record is the user's own or the user holds Show
+     * other on it or on the section. A record without an owner (created_by
+     * 0, or none passed) is nobody's own.
+     *
+     * @param   string   $section     Singular section ('business')
+     * @param   integer  $id          Record id, 0 for none
+     * @param   mixed    $created_by  The record's owner from the database
+     *
+     * @return  boolean
+     */
     public static function show($section, $id = 0, $created_by = '')
     {
         $user = \Secretary\Joomla::getUser();
+        $id   = (int) $id;
 
         if ($id > 0 && !self::inActiveBusiness($section, array('id' => $id)))
         {
             return false;
         }
 
-        $section = (!empty($section)) ? ('.' . $section) : '';
-
         if (\Secretary\Helpers\Access::checkAdmin())
         {
             return true;
         }
 
+        $asset = 'com_secretary' . ((!empty($section)) ? ('.' . $section) : '');
 
         // Show on the section comes first, as in the list views and canSee().
-        if (!$user->authorise('core.show', 'com_secretary' . $section))
+        if (!$user->authorise('core.show', $asset))
         {
             return false;
         }
+
+        if ($id < 1 || empty($section))
+        {
+            return true;
+        }
+
+        $recordAsset = self::recordAsset($section, $id);
 
         // Both sides cast: created_by is a string from the database, and
         // User::$id is a string after User::load() but an integer after
         // bind(). Compared strictly, the owner matched only by chance: the
         // contact and time views pass an integer and never matched a
-        // session user.
-        if (
-            $id > 0 && ($created_by > 0)
-            && (((int) $created_by === (int) $user->id || $user->authorise('core.show.other', 'com_secretary' . $section . '.' . $id) || $user->authorise('core.show.other', 'com_secretary' . $section)))
-        )
-		{
-            return true;
-        }
-        elseif ($id < 1 && $user->authorise('core.show', 'com_secretary' . $section))
-		{
-            return true;
-        }
-        
-        return false;
+        // session user. An owner of 0 is nobody's.
+        return ((int) $created_by > 0 && (int) $created_by === (int) $user->id)
+            || $user->authorise('core.show.other', $recordAsset)
+            || $user->authorise('core.show.other', $asset);
     }
 
     /**
@@ -282,12 +313,130 @@ abstract class Access
 
         if ($section === 'document' && !empty($item->subjectid))
         {
-            $contactId = (int) \Secretary\Database::getQuery('subjects', $userId, 'created_by', 'id', 'loadResult');
+            $contactId = self::userContactId();
 
             return $contactId > 0 && $contactId === (int) $item->subjectid;
         }
 
         return false;
+    }
+
+    /**
+     * The current user's own contact: the first contact of the active
+     * business that the user created (the user import creates it with the
+     * user as its creator). A document addressed to it is the user's own,
+     * see canSee().
+     *
+     * @return  integer  Contact id, 0 if the user has none
+     */
+    public static function userContactId()
+    {
+        $userId  = (int) Joomla::getUser()->id;
+        $company = \Secretary\Application::company();
+
+        if ($userId < 1 || empty($company['id']))
+        {
+            return 0;
+        }
+
+        $key = $userId . ':' . (int) $company['id'];
+
+        if (!isset(self::$userContacts[$key]))
+        {
+            $db = \Secretary\Database::getDBO();
+            $query = $db->getQuery(true)
+                ->select($db->qn('id'))
+                ->from($db->qn('#__secretary_subjects'))
+                ->where($db->qn('created_by') . ' = ' . $userId)
+                ->where($db->qn('business') . ' = ' . (int) $company['id'])
+                ->order($db->qn('id') . ' ASC');
+
+            self::$userContacts[$key] = (int) $db->setQuery($query, 0, 1)->loadResult();
+        }
+
+        return self::$userContacts[$key];
+    }
+
+    /**
+     * Ids of a section's items whose own asset grants the current user an
+     * action. Only assets with a rule for that action can grant more than
+     * the section does.
+     *
+     * @param   string  $section  Singular section ('document')
+     * @param   string  $action   Action ('core.show.other')
+     *
+     * @return  integer[]
+     */
+    public static function itemsGranting($section, $action)
+    {
+        $db     = \Secretary\Database::getDBO();
+        $user   = Joomla::getUser();
+        $prefix = 'com_secretary.' . $section . '.';
+        $query  = $db->getQuery(true)
+            ->select($db->qn('name'))
+            ->from($db->qn('#__assets'))
+            ->where($db->qn('name') . ' LIKE ' . $db->quote($db->escape($prefix, true) . '%', false))
+            ->where($db->qn('rules') . ' LIKE ' . $db->quote('%' . $db->escape(json_encode($action), true) . '%', false));
+
+        $ids = array();
+
+        foreach ($db->setQuery($query)->loadColumn() as $name)
+        {
+            $id = substr($name, strlen($prefix));
+
+            if (ctype_digit($id) && $user->authorise($action, $name))
+            {
+                $ids[] = (int) $id;
+            }
+        }
+
+        return $ids;
+    }
+
+    /**
+     * SQL condition that keeps the rows of a list that canSee() lets the
+     * current user see, so that the pagination counts what the list shows.
+     * The list still checks each row with canSee().
+     *
+     * @param   string  $section  Singular section ('document')
+     * @param   string  $alias    Alias of the section's table in the query
+     *
+     * @return  string|null  null when the user may see every row
+     */
+    public static function visibleCondition($section, $alias = 'a')
+    {
+        $user  = Joomla::getUser();
+        $asset = 'com_secretary.' . $section;
+        $db    = \Secretary\Database::getDBO();
+
+        if (!$user->authorise('core.show', $asset))
+        {
+            return '0 = 1';
+        }
+
+        if ($user->authorise('core.show.other', $asset) || $user->authorise('core.edit', $asset))
+        {
+            return null;
+        }
+
+        $visible = array();
+
+        if ((int) $user->id > 0)
+        {
+            $visible[] = $db->qn($alias . '.created_by') . ' = ' . (int) $user->id;
+
+            if ($section === 'document' && ($contactId = self::userContactId()) > 0)
+            {
+                $visible[] = $db->qn($alias . '.subjectid') . ' = ' . $contactId;
+            }
+        }
+
+        if ($granted = self::itemsGranting($section, 'core.show.other'))
+        {
+            $visible[] = $db->qn($alias . '.id') . ' IN (' . implode(',', $granted) . ')';
+        }
+
+        return empty($visible) ? '0 = 1' : '(' . implode(' OR ', $visible) . ')';
     }
 
     /**
@@ -409,21 +558,9 @@ abstract class Access
             return true;
         }
 
-        if ($layout != 'edit')
-		{
-            if (false !== self::show($section, $item->id, $item->created_by))
-			{
-                return true;
-            }
-            $subjectUserId = \Secretary\Database::getQuery('subjects', $item->subjectid, 'id', 'created_by', 'loadResult');
-            
-            if (false !== self::show($section, $item->id, $subjectUserId))
-			{
-                return true;
-            }
-        }
-
-        return false;
+        // Seeing it is the rule of the list and of every other way to a
+        // document (see canSee()).
+        return $layout != 'edit' && self::canSee($section, $item);
     }
 
     /**
@@ -465,7 +602,8 @@ abstract class Access
 
     /**
      * Whether the current user may edit a project, and so put tasks into it:
-     * Edit on the project, or Edit Own on a project the user created.
+     * Edit on the project, or Edit Own on a project the user created, of the
+     * active business.
      *
      * @param   integer  $projectId  Id of the project (a times row)
      *
@@ -473,9 +611,9 @@ abstract class Access
      */
     public static function allowEditProject($projectId)
     {
-        $project = \Secretary\Database::getQuery('times', (int) $projectId, 'id', 'id,extension,created_by', 'loadObject', true);
+        $project = \Secretary\Database::getQuery('times', (int) $projectId, 'id', 'id,business,extension,created_by', 'loadObject', true);
 
-        if (empty($project) || $project->extension !== 'projects')
+        if (empty($project) || $project->extension !== 'projects' || !self::inActiveBusiness('time', $project))
         {
             return false;
         }
@@ -484,9 +622,9 @@ abstract class Access
     }
 
     /**
-     * Whether the current user may edit a task. A task has no owner of its
-     * own: Edit Own goes by its project's, and Edit by the task's asset or
-     * else the times section.
+     * Whether the current user may edit a task of the active business. A
+     * task has no owner of its own: Edit Own goes by its project's, and Edit
+     * by the task's asset or else the times section.
      *
      * @param   integer  $taskId  Id of the task
      *
@@ -494,9 +632,9 @@ abstract class Access
      */
     public static function allowEditTask($taskId)
     {
-        $task = \Secretary\Database::getQuery('tasks', (int) $taskId, 'id', 'id,projectID', 'loadObject', true);
+        $task = \Secretary\Database::getQuery('tasks', (int) $taskId, 'id', 'id,business,projectID', 'loadObject', true);
 
-        if (empty($task))
+        if (empty($task) || !self::inActiveBusiness('task', $task))
         {
             return false;
         }
@@ -504,6 +642,42 @@ abstract class Access
         $ownerId = (int) \Secretary\Database::getQuery('times', (int) $task->projectID, 'id', 'created_by', 'loadResult', true);
 
         return self::canEditRecord('task', (int) $task->id, $ownerId, 'time');
+    }
+
+    /**
+     * Whether the current user may see a task's single view or, with $edit,
+     * its edit form.
+     *
+     * A task has no owner, so show() and edit() would take every task for
+     * the user's own. It goes with its project instead: the single view is
+     * for whoever may see the project (show()), the edit form follows the
+     * task controller (allowEditTask(), or allowEditProject() for a new task
+     * of that project).
+     *
+     * @param   object   $task  The task as the model loaded it: id, business, projectID
+     * @param   boolean  $edit  The edit form instead of the single view
+     *
+     * @return  boolean
+     */
+    public static function showTask($task, $edit = false)
+    {
+        $id        = (int) ($task->id ?? 0);
+        $projectId = (int) ($task->projectID ?? 0);
+
+        if ($edit)
+        {
+            return \Secretary\Joomla::getUser()->authorise('core.show', 'com_secretary.time')
+                && (($id > 0) ? self::allowEditTask($id) : self::allowEditProject($projectId));
+        }
+
+        if ($id < 1 || !self::inActiveBusiness('task', $task))
+        {
+            return false;
+        }
+
+        $project = \Secretary\Database::getQuery('times', $projectId, 'id', 'id,created_by', 'loadObject', true);
+
+        return !empty($project) && self::show('time', $projectId, (int) $project->created_by);
     }
 
     /**
@@ -693,83 +867,17 @@ abstract class Access
             return false;
         }
 
-        $db = \Secretary\Database::getDBO();
-
         $sections = \Secretary\Application::$sections;
         unset($sections['system']);
         unset($sections['item']);
-        
-        foreach ($sections as $singular => $plural)
+
+        foreach (array_keys($sections) as $singular)
 		{
-            $test = FALSE;
-
-            if ($singular == 'component')
-            {
-                $assetName = 'com_secretary';
-            }
-            else
-            {
-                $assetName = 'com_secretary.' . $singular;
-            }
-
-            // Check if has entry in assets 
-            $query = $db->getQuery(true);
-            $db->setQuery('SELECT name FROM #__assets WHERE name = ' . $db->quote($assetName));
-            $test = $db->loadResult();
-
-            if (!$test)
-			{
-                // Get Asset if exists
-                $asset = \Joomla\CMS\Table\Table::getInstance('Asset');
-                $asset->loadByName($assetName);
-
-                $asset_id = $asset->id;
-                $asset->name = $assetName;
-                $asset->title = \Joomla\CMS\Language\Text::_('COM_SECRETARY_' . strtoupper($plural));
-                $asset->rules = '{}';
-                $asset->store();
-
-                // parent id
-                if (!($asset_id > 0))
-				{
-                    \Secretary\Helpers\Access::setParentIdAssets($assetName, $singular);
-                }
-            }
+            \Secretary\Assets::sectionId($singular);
         }
 
         // Set Rules for secretary_settings
         \Secretary\Helpers\Access::updateSecretaryRules();
-    }
-
-    /**
-     * Method to store parent_id and level in assets table
-     * 
-     * @param string $assetName
-     * @param string $section
-     * @return boolean
-     */
-    public static function setParentIdAssets($assetName, $section)
-    {
-        if (!\Secretary\Joomla::getUser()->authorise('core.admin', 'com_secretary'))
-        {
-            return false;
-        }
-
-        $db = \Secretary\Database::getDBO();
-        $db->setQuery('SELECT id FROM #__assets WHERE name LIKE "com_secretary"');
-        $parentAssetId = $db->loadResult();
-        $asset = \Joomla\CMS\Table\Table::getInstance('Asset');
-        $asset->loadByName($assetName);
-        $asset->parent_id = ($section == 'component') ? 1 : $parentAssetId;
-        $asset->level = ($section == 'component') ? 1 : 2;
-        
-        if (!$asset->store())
-		{
-            return false;
-        }
-        $asset->reset();
-        
-        return true;
     }
 
     /**

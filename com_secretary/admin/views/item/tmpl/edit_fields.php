@@ -7,7 +7,8 @@
 
 defined('_JEXEC') or die;
 
-$values = json_decode($this->item->values,true);
+// A new field has no values yet
+$values = json_decode((string) $this->item->values, true);
 
 ?>
 

@@ -53,6 +53,14 @@ class SecretaryViewDocument extends \Joomla\CMS\MVC\View\HtmlView
 
 		$this->state	= $this->get('State');
 		$this->item		= $this->get('Item');
+
+		// A missing record (deleted, or a stale link): its form would be
+		// built from nothing and end in a fatal error.
+		if (empty($this->item))
+		{
+			throw new \Exception(\Joomla\CMS\Language\Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+		}
+
 		$this->form		= $this->get('Form');
 		$this->canDo	= \Secretary\Helpers\Access::getActions($this->view);
 		$this->business	= \Secretary\Application::company();
@@ -67,17 +75,8 @@ class SecretaryViewDocument extends \Joomla\CMS\MVC\View\HtmlView
 		}
         elseif ($layout != "edit")
 		{
-			$subjectUserId = Secretary\Database::getQuery('subjects', $this->item->subjectid, 'id', 'created_by', 'loadResult');
-			
-            if (false !== \Secretary\Helpers\Access::show($this->view, $this->item->id, $this->item->created_by))
-			{
-				$show = true;
-			}
-			
-            if (false !== \Secretary\Helpers\Access::show($this->view, $this->item->id, $subjectUserId))
-			{
-				$show = true;
-			}
+			// The rule of the documents list (see Access::canSee()).
+			$show = \Secretary\Helpers\Access::canSee('document', $this->item);
 		}
 
 		if (!$show)

@@ -8,7 +8,7 @@
 defined('_JEXEC') or die;
 
 \Joomla\CMS\Form\FormHelper::addFieldPath(SECRETARY_ADMIN_PATH.'/models/fields');
-$modules = \Joomla\CMS\Form\FormHelper::loadFieldType('SecretarySections', false)->getModulesArray();
+$sections = \Joomla\CMS\Form\FormHelper::loadFieldType('SecretarySections', false);
 
 ?>
 
@@ -39,7 +39,7 @@ else
 	<?php
 	if (isset($this->item->extension))
 	{
-		echo $modules[$this->item->extension];
+		echo $this->escape($sections->getModuleName($this->item->extension));
 	}
     else
     {
@@ -48,21 +48,15 @@ else
 	?>
     </div>
 </div>
+<?php if (!empty($this->item->id))
+{
+    // A new file here belongs to no record: a record's own form attaches one
+    ?>
 <div class="control-group">
     <div class="control-label"><?php echo $this->form->getLabel('itemID'); ?></div>
-    <div class="controls">
-	<?php
-	if ($this->item->extension > 0)
-	{
-		echo $this->item->itemID;
-	}
-    else
-    {
-		echo $this->form->getInput('itemID');
-    }
-	?>
-    </div>
+    <div class="controls"><?php echo (int) $this->item->itemID; ?></div>
 </div>
+<?php } ?>
 <div class="control-group">
     <div class="control-label"><?php echo $this->form->getLabel('description'); ?></div>
     <div class="controls"><?php echo $this->form->getInput('description'); ?></div>

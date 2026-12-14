@@ -39,13 +39,20 @@ class SecretaryViewDocument extends \Joomla\CMS\MVC\View\HtmlView
 
 		$this->state	= $this->get('State');
 		$this->item		= $this->get('Item');
+
+		// A missing record (deleted, or a stale link).
+		if (empty($this->item))
+		{
+			throw new \Exception(\Joomla\CMS\Language\Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+		}
+
 		$this->form		= $this->get('Form');
 		$this->canDo	= \Secretary\Helpers\Access::getActions($section);
 
 		// Permission
 		if (!\Secretary\Helpers\Access::documentExportAllowed($this->item, $layout))
 		{
-			throw new Exception(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 500);
+			throw new Exception(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 403);
 		}
 
 		// Check for errors.

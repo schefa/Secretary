@@ -197,7 +197,7 @@ class SecretaryModelSubject extends \Joomla\CMS\MVC\Model\AdminModel
 			self::$_item[$pk] = $item;
 		}
 
-		return self::$_item[$pk];
+		return self::$_item[$pk] ?? false;
 	}
 
 	/**
@@ -230,7 +230,7 @@ class SecretaryModelSubject extends \Joomla\CMS\MVC\Model\AdminModel
 
 		if (!$show)
 		{
-			throw new Exception(\Joomla\CMS\Language\Text::_('JLIB_APPLICATION_ERROR_EDITSTATE_NOT_PERMITTED'));
+			throw new Exception(\Joomla\CMS\Language\Text::_('JLIB_APPLICATION_ERROR_EDITSTATE_NOT_PERMITTED'), 403);
 		}
 
 		// Allow an exception to be thrown.
@@ -418,9 +418,9 @@ class SecretaryModelSubject extends \Joomla\CMS\MVC\Model\AdminModel
 	 */
 	public function batch($commands, $pks, $contexts)
 	{
-		\Secretary\Helpers\Batch::batch('subjects', $commands, $pks, $contexts);
+		$done = \Secretary\Helpers\Batch::batch($this, 'subjects', $commands, $pks);
 		$this->cleanCache();
-		
-        return true;
+
+		return $done;
 	}
 }

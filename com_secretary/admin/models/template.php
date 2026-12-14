@@ -135,7 +135,7 @@ class SecretaryModelTemplate extends \Joomla\CMS\MVC\Model\AdminModel
 			self::$_item[$pk] = $item;
 		}
 
-		return self::$_item[$pk];
+		return self::$_item[$pk] ?? false;
 	}
 
 	/**
@@ -155,7 +155,7 @@ class SecretaryModelTemplate extends \Joomla\CMS\MVC\Model\AdminModel
 		{
 			if (!$user->authorise('core.create', 'com_secretary.template') || ($pk > 0 && !$user->authorise('core.edit.own', 'com_secretary.template.' . $pk)))
 			{
-				throw new Exception(\Joomla\CMS\Language\Text::_('JLIB_APPLICATION_ERROR_EDITSTATE_NOT_PERMITTED'));
+				throw new Exception(\Joomla\CMS\Language\Text::_('JLIB_APPLICATION_ERROR_EDITSTATE_NOT_PERMITTED'), 403);
 			}
 		}
 
@@ -223,6 +223,13 @@ class SecretaryModelTemplate extends \Joomla\CMS\MVC\Model\AdminModel
 			$data['extension'] = $this->extension;
 		}
 
+		// Templates are shared by all businesses: the column (without a
+		// default) only records where one was created.
+		if (empty($data['id']))
+		{
+			$data['business'] = (int) \Secretary\Application::company()['id'];
+		}
+
 		$data['fields']	= isset($data['fields']) ? \Secretary\Helpers\Items::saveFields($data['fields']) : FALSE;
 
 		$margins = "";
@@ -248,9 +255,9 @@ class SecretaryModelTemplate extends \Joomla\CMS\MVC\Model\AdminModel
 	 */
 	public function batch($commands, $pks, $contexts)
 	{
-		\Secretary\Helpers\Batch::batch('templates', $commands, $pks, $contexts);
+		$done = \Secretary\Helpers\Batch::batch($this, 'templates', $commands, $pks);
 		$this->cleanCache();
-		
-        return true;
+
+		return $done;
 	}
 }

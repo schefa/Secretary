@@ -76,17 +76,17 @@ if (!empty($this->item->subject[6]))
     
     <div class="control-group">	
         <div class="control-label"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_ATTACHMENT');?></div>
-        <?php 
-        $path = SECRETARY_ADMIN_PATH.'/uploads/'.$this->business['id'].'/emails/';
-		$filename = strtolower($this->item->document_title) .'-'.$this->item->createdEntry.'.pdf';
-		
-        if (\Joomla\Filesystem\File::exists($path . $filename))
+        <?php
+        // Rendered when the e-mail is sent; the preview shows it as it is now.
+        if (!empty(\Secretary\Helpers\Templates::getTemplate((int) $this->item->template)))
         {
-			echo '<div class="btn-group">';
-			echo '<a class="btn btn-default" data-joomla-dialog=\'{"popupType": "iframe", "src": "'. \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&view=item&task=openFile&format=pdf&document='.$this->item->createdEntry.'&catid='.$this->item->catid.'&tmpl=component').'"}\'>'.$filename.'</a>';
-			echo '<a class="btn btn-default " target="_parent" href="'. \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&view=item&task=openFile&format=pdf&download=1&document='.  $this->item->createdEntry.'&catid='.$this->item->catid.'&tmpl=component').'"><i class="fa fa-download"></i></a>';
-			echo '</div>';
-			    
+            ?>
+            <a class="btn btn-default" data-joomla-dialog='{"popupType": "iframe", "src": "<?php echo Secretary\Route::create('document', array('format' => 'pdf', 'id' => $this->item->id)); ?>"}'><img src="<?php echo SECRETARY_MEDIA_PATH; ?>/images/pdf-20.png" />&nbsp;<?php echo htmlspecialchars(\Secretary\Helpers\Documents::pdfFileName($this->item), ENT_QUOTES, 'UTF-8'); ?></a>
+            <?php
+        }
+        else
+        {
+            echo '<div class="text-danger">' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_EMAIL_NOTEMPLATE') . '</div>';
         }
 		?>
     </div>

@@ -71,6 +71,20 @@ class SecretaryTableSubject extends \Joomla\CMS\Table\Table
 		$business = Secretary\Application::company();
 		$data['business'] = (isset($this->business)) ? $this->business : (int) $business['id'];
 
+		// Columns without a default in the schema, for a new contact stored
+		// from a name and e-mail address only (the event sign-up): strict SQL
+		// mode refuses the row without them.
+		if (empty($this->id))
+		{
+			foreach (array('gender' => 0, 'firstname' => '', 'street' => '', 'zip' => '', 'location' => '') as $column => $default)
+			{
+				if (!isset($data[$column]))
+				{
+					$data[$column] = $default;
+				}
+			}
+		}
+
 		// Data Fields
 		$data['fields']	= (isset($data['fields'])) ? \Secretary\Helpers\Items::saveFields($data['fields']) : FALSE;
 
@@ -120,12 +134,11 @@ class SecretaryTableSubject extends \Joomla\CMS\Table\Table
 	 * {@inheritDoc}
 	 * @see \Joomla\CMS\Table\Table::_getAssetParentId()
 	 */
-	protected function _getAssetParentId(\Joomla\CMS\Table\Table $table = null, $id = null)
+	protected function _getAssetParentId(?\Joomla\CMS\Table\Table $table = null, $id = null)
 	{
-		$asset = self::getInstance('Asset');
-		$asset->loadByName('com_secretary.subject');
-		
-        return $asset->id;
+		// Created in its place if missing, never null: Joomla would file the
+		// asset at the top of the tree.
+		return \Secretary\Assets::sectionId('subject');
 	}
 
 	/**

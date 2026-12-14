@@ -88,9 +88,11 @@ class SecretaryInstall
             return false;
 		}
 
-		// Create an array of queries from the sql file
-		//$queries = JDatabaseDriver::splitSql($buffer); // Joomla 3.x+
-		$queries = \Joomla\Database\DatabaseDriver::splitSql($buffer);
+		// Create an array of queries from the sql file. Joomla's installer runs
+		// the same files first (<update><schemas>); a statement marked
+		// CAN FAIL (adding a column that may exist) may fail here as there.
+		$marker = '/** CAN FAIL **/';
+		$queries = \Joomla\CMS\Installer\Installer::splitSql($buffer);
 
 		$update_count = 0;
 		
@@ -103,14 +105,23 @@ class SecretaryInstall
 				
                 if ($query != '' && $query[0] != '#')
 				{
-					$db->setQuery($query);
-					
-                    if (!$db->execute())
+					$canFail = strtoupper(substr($query, -strlen($marker) - 1)) === $marker . ';';
+					$query = $canFail ? substr($query, 0, -strlen($marker) - 1) . ';' : $query;
+
+					try
 					{
-						\Joomla\CMS\Log\Log::add(\Joomla\CMS\Language\Text::sprintf('JLIB_INSTALLER_ERROR_SQL_ERROR', $db->stderr(true)), \Joomla\CMS\Log\Log::WARNING, 'jerror');
-						
-                        return false;
-                    }
+						$db->setQuery($query)->execute();
+					}
+					catch (\RuntimeException $e)
+					{
+						if (!$canFail)
+						{
+							\Joomla\CMS\Log\Log::add(\Joomla\CMS\Language\Text::sprintf('JLIB_INSTALLER_ERROR_SQL_ERROR', $e->getMessage()), \Joomla\CMS\Log\Log::WARNING, 'jerror');
+
+							return false;
+						}
+					}
+
 					$update_count++;
 				}
             }

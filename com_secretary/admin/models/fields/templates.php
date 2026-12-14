@@ -14,40 +14,55 @@ class JFormFieldTemplates extends \Joomla\CMS\Form\Field\ListField
 {
 
 	protected $type = 'templates';
+
+	/**
+	 * Templates per section filter, see getOptions().
+	 *
+	 * @var array
+	 */
 	protected static $_items = array();
 
+	/**
+	 * Templates are shared by all businesses (like locations): every one is
+	 * offered, whichever business is active.
+	 *
+	 * @param   string[]  $only  Sections whose templates to offer; all if empty
+	 *
+	 * @return  object[]  Options
+	 */
 	public function getOptions($only = array())
 	{
 
 		$html = array();
+		$extension = $this->element ? (string) $this->element['extension'] : '';
+		$key = $extension . '|' . implode(',', (array) $only);
 
-		if (empty(self::$_items))
+		// One list per filter: the category form asks for the e-mail
+		// templates of every section and then for the templates of its own.
+		if (!isset(self::$_items[$key]))
 		{
-			$extension = $this->element ? (string) $this->element['extension'] : NULL;
-			$business = Secretary\Application::company();
+			self::$_items[$key] = array();
 
 			$db = \Secretary\Database::getDBO();
 			$query = $db->getQuery(true)
 				->select("id,title")
 				->from($db->quoteName('#__secretary_templates'))
-				->where($db->qn('business') . ' = ' . intval($business['id']));
+				->order('id ASC');
 
 			if (!empty($only))
 			{
-				$query->where('extension LIKE (' . $db->quote(implode('","', $only)) . ')');
+				$query->where($db->quoteName('extension') . ' IN (' . implode(',', array_map(array($db, 'quote'), (array) $only)) . ')');
 			}
 
-			$query->order('id ASC');
-
-			if (!empty($extension))
+			if ($extension !== '')
 			{
 				$query->where($db->quoteName('extension') . '=' . $db->quote($extension));
 			}
-			
+
             try
 			{
 				$db->setQuery($query);
-				self::$_items = $db->loadObjectList();
+				self::$_items[$key] = $db->loadObjectList();
 			}
             catch (Exception $e)
 			{
@@ -55,7 +70,7 @@ class JFormFieldTemplates extends \Joomla\CMS\Form\Field\ListField
 			}
 		}
 
-		$items = self::$_items;
+		$items = self::$_items[$key];
 
 		$html[] = \Joomla\CMS\HTML\HTMLHelper::_('select.option', 0, \Joomla\CMS\Language\Text::_("COM_SECRETARY_NONE"));
 		

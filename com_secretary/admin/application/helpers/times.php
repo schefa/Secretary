@@ -210,6 +210,10 @@ class Times
 			$query->whereIn($db->qn('r.id'), $repetitionIds);
 		}
 
+		// Repetitions of records of the active business only, as in their lists.
+		$business = \Secretary\Application::company();
+		$query->where($db->qn('item.business') . ' = ' . (int) ($business['id'] ?? 0));
+
 		$query->where($db->qn("r.extension") . " =" . $db->quote($extension));
 		// <= look after past entries that have not been updated
 		// Note : we need a while( date < nextDate) and increase nextDate with intervall from ...entries_repetition
@@ -219,6 +223,53 @@ class Times
 		$db->setQuery($query);
 		
         return $db->loadObjectList();
+	}
+
+	/**
+	 * The ids among $ids of repetitions of $extension ('documents', 'times')
+	 * whose record is in the active business, for actions on repetitions
+	 * picked in a popup (see getLookAfterRepetitions()).
+	 *
+	 * @param   string  $extension  Table of the repeated records
+	 * @param   mixed   $ids        Repetition ids as posted
+	 *
+	 * @return  integer[]
+	 */
+	public static function repetitionIdsInActiveBusiness($extension, $ids)
+	{
+		$ids = \Secretary\Database::ids($ids);
+
+		if (empty($ids) || !in_array($extension, array('documents', 'times'), true))
+		{
+			return array();
+		}
+
+		$business = \Secretary\Application::company();
+		$db = \Secretary\Database::getDBO();
+		$query = $db->getQuery(true)
+			->select($db->qn('r.id'))
+			->from($db->qn('#__secretary_repetition', 'r'))
+			->innerJoin($db->qn('#__secretary_' . $extension, 'item') . ' ON ' . $db->qn('item.id') . ' = ' . $db->qn('r.time_id'))
+			->whereIn($db->qn('r.id'), $ids)
+			->where($db->qn('r.extension') . ' = ' . $db->quote($extension))
+			->where($db->qn('item.business') . ' = ' . (int) ($business['id'] ?? 0));
+
+		return array_map('intval', $db->setQuery($query)->loadColumn());
+	}
+
+	/**
+	 * The projects of the active business, for the lists to pick one from.
+	 *
+	 * @return  object[]  id and title
+	 */
+	public static function getProjects()
+	{
+		$business = \Secretary\Application::company();
+
+		return \Secretary\Database::getObjectList('times', array('id', 'title'), array(
+			'extension = ' . \Secretary\Database::getDBO()->quote('projects'),
+			'business = ' . (int) ($business['id'] ?? 0),
+		));
 	}
 
 	public static function saveRepetition($extension, $id, $created, $repetition, $zyklus = false)
@@ -311,6 +362,14 @@ class Times
         return true;
 	}
 
+	/**
+	 * Creates the due copies of repeated records, up to today.
+	 *
+	 * @param   string  $extension  'documents' or 'times'
+	 * @param   array   $ids        Repetition ids; all due ones without
+	 *
+	 * @return  array  The message and its type ('warning' when a copy failed)
+	 */
 	public static function updateRepetitions($extension, $ids = array())
 	{
 		// Naive Loesung
@@ -326,6 +385,7 @@ class Times
 		$user = \Secretary\Joomla::getUser();
 
 		$msgResult = array();
+		$failed = array();
 		// Jedes einzeln betrachten und in ihr das intervall so lang durchspielen bis Jetziges Datum erreicht ist, vorausgesetzt es bleibt unter endTime
 		foreach ($results as $result)
 		{
@@ -364,7 +424,7 @@ class Times
 						$data['createdEntry'] = $result->nextTime;
 						$data['created'] = date('Y-m-d', $result->nextTime);
 						$data['created_by'] = $user->id;
-						$msgResult[] = $data['nr'];
+						$entry = $data['nr'];
 						break;
 
 					case 'times':
@@ -374,17 +434,20 @@ class Times
 						$data['startDate'] = date('Y-m-d H:i:s', $result->nextTime);
 						$data['endDate'] = date('Y-m-d H:i:s', $nextEndTime);
 						$nextEndTime = strtotime($result->int_in_words, $nextEndTime);
+						$entry = $data['title'] . ' (' . date(\Joomla\CMS\Language\Text::_('DATE_FORMAT_LC4'), $result->nextTime) . ')';
 						break;
 				}
 
-				try
+				// A copy that cannot be saved (its number is taken, say) stops
+				// this repetition at its date, so that it stays due instead of
+				// skipping the period.
+				if (!$table->save($data))
 				{
-					$table->save($data);
+					$failed[] = htmlspecialchars($entry, ENT_QUOTES, 'UTF-8') . ': ' . $table->getError();
+					break;
 				}
-                catch (Exception $e)
-				{
-					throw new Exception($e->getMessage());
-				}
+
+				$msgResult[] = htmlspecialchars($entry, ENT_QUOTES, 'UTF-8');
 
 				// $newId = $table->id();
 				$result->startTime = $result->nextTime;
@@ -396,16 +459,24 @@ class Times
 			self::saveRepetition($extension, $result->time_id, date('Y-m-d', $result->startTime), false, $result->int_in_words);
 		}
 
+		// Only documents have numbers to look after
+		$saved = ($extension == 'times') ? 'COM_SECRETARY_REPETITION_SAVED_TIMES' : 'COM_SECRETARY_REPETITION_SAVED';
+
 		if (empty($msgResult))
 		{
-			$msg = \Joomla\CMS\Language\Text::sprintf("COM_SECRETARY_REPETITION_SAVED", 0) . '<br>' . \Joomla\CMS\Language\Text::_("COM_SECRETARY_REPETITION_NON");
+			$msg = \Joomla\CMS\Language\Text::sprintf($saved, 0) . '<br>' . \Joomla\CMS\Language\Text::_("COM_SECRETARY_REPETITION_NON");
 		}
         else
 		{
-			$msg = \Joomla\CMS\Language\Text::sprintf("COM_SECRETARY_REPETITION_SAVED", count($msgResult ?? [])) . '<br>' . implode("<br>", $msgResult);
+			$msg = \Joomla\CMS\Language\Text::sprintf($saved, count($msgResult)) . '<br>' . implode("<br>", $msgResult);
 		}
-		
-        return $msg;
+
+		if (!empty($failed))
+		{
+			$msg .= '<br>' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_REPETITION_NOT_SAVED') . '<br>' . implode('<br>', $failed);
+		}
+
+        return array($msg, empty($failed) ? 'message' : 'warning');
 	}
 
 	public static function getTimeColor($fieldss)
@@ -504,6 +575,66 @@ class Times
 		}
 	}
 
+	/**
+	 * Copies tasks into a project. Each copy is stored through the task table,
+	 * so that it gets an asset of its own with the original's rules, as a task
+	 * saved in its form does. A copy's parent is the copy of its parent, or
+	 * none when its parent is not among the tasks copied.
+	 *
+	 * @param   object[]  $tasks      Rows of #__secretary_tasks
+	 * @param   integer   $projectID  The project the copies go into
+	 *
+	 * @return  string[]  The errors of copies that could not be stored
+	 */
+	public static function copyTasks(array $tasks, $projectID)
+	{
+		$db     = \Secretary\Database::getDBO();
+		$copies = array();
+		$errors = array();
+
+		foreach ($tasks as $task)
+		{
+			$copy = \Joomla\CMS\Table\Table::getInstance('Task', 'SecretaryTable');
+
+			foreach (get_object_vars($task) as $column => $value)
+			{
+				if ($column !== 'id' && $column !== 'asset_id')
+				{
+					$copy->$column = $value;
+				}
+			}
+
+			$copy->projectID = (int) $projectID;
+			$copy->setRules(\Secretary\Assets::ownRules('com_secretary.task.' . (int) $task->id));
+
+			if (!$copy->store())
+			{
+				$errors[] = $copy->getError();
+
+				continue;
+			}
+
+			$copies[(int) $task->id] = (int) $copy->id;
+		}
+
+		foreach ($tasks as $task)
+		{
+			$parentID = (int) $task->parentID;
+
+			if ($parentID > 0 && isset($copies[(int) $task->id]))
+			{
+				$db->setQuery(
+					$db->getQuery(true)
+						->update($db->quoteName('#__secretary_tasks'))
+						->set($db->quoteName('parentID') . ' = ' . (int) ($copies[$parentID] ?? 0))
+						->where($db->quoteName('id') . ' = ' . $copies[(int) $task->id])
+				)->execute();
+			}
+		}
+
+		return $errors;
+	}
+
 	protected static $getProjectTasks = array();
 	public static function getProjectTasks($pid, $parentID = 0)
 	{
@@ -557,124 +688,321 @@ class Times
         return self::$getProjectTasks[$pid];
 	}
 
+	/**
+	 * Whether the current user can sign up for an event: the rule of the
+	 * form in the event's single view, which subscription() enforces.
+	 *
+	 * Only events take sign-ups, and only with a number of places
+	 * (maxContacts) set. The user must see the event (active business, Show)
+	 * and hold its access level, must not be signed up with their own contact
+	 * yet, and a place must be left.
+	 *
+	 * @param   object  $event  Row of #__secretary_times
+	 *
+	 * @return  string  'open', or why not: 'none' (no sign-up for this item),
+	 *                  'denied', 'attending' or 'full'
+	 */
+	public static function subscriptionState($event)
+	{
+		if (empty($event->id) || ($event->extension ?? '') !== 'events' || (int) ($event->maxContacts ?? 0) < 1)
+		{
+			return 'none';
+		}
+
+		$levels = array_map('intval', \Secretary\Joomla::getUser()->getAuthorisedViewLevels());
+
+		if (!Access::show('time', (int) $event->id, (int) $event->created_by) || !in_array((int) $event->access, $levels, true))
+		{
+			return 'denied';
+		}
+
+		$attendees = self::attendeeIds($event->contacts);
+		$contactId = Access::userContactId();
+
+		if ($contactId > 0 && in_array($contactId, $attendees, true))
+		{
+			return 'attending';
+		}
+
+		return (count($attendees) < (int) $event->maxContacts) ? 'open' : 'full';
+	}
+
+	/**
+	 * The attendees of an event that still exist as contacts, as its single
+	 * view lists and counts them.
+	 *
+	 * @param   string|null  $contacts  The event's contacts column (JSON)
+	 *
+	 * @return  integer[]
+	 */
+	protected static function attendeeIds($contacts)
+	{
+		$ids = array();
+
+		foreach ((json_decode($contacts ?? '', true) ?: array()) as $contact)
+		{
+			if (is_array($contact) && (int) ($contact['id'] ?? 0) > 0)
+			{
+				$ids[] = (int) $contact['id'];
+			}
+		}
+
+		if (empty($ids))
+		{
+			return array();
+		}
+
+		$db = \Secretary\Database::getDBO();
+		$query = $db->getQuery(true)
+			->select($db->qn('id'))
+			->from($db->qn('#__secretary_subjects'))
+			->where($db->qn('id') . ' IN (' . implode(',', array_unique($ids)) . ')');
+
+		return array_map('intval', $db->setQuery($query)->loadColumn());
+	}
+
+	/**
+	 * Signs the current user up for an event (task time.subscription).
+	 *
+	 * The event comes from the form of its single view, under the rule of
+	 * subscriptionState(). A user with a contact of their own (see
+	 * Access::userContactId()) signs up with it. Anyone else signs up with the
+	 * name and e-mail address typed into the form, from which a contact is
+	 * created; a logged-in user owns it, so the next sign-up finds it.
+	 *
+	 * @return  array  [message, message type, the event to go back to or
+	 *                 null if it cannot be shown]
+	 */
 	public static function subscription()
 	{
-
 		\Joomla\CMS\Table\Table::addIncludePath(SECRETARY_ADMIN_PATH . '/models/tables');
 
-		$app = \Secretary\Joomla::getApplication();
+		$input = \Secretary\Joomla::getApplication()->input;
+		$id    = (int) \Secretary\Security::encryptor('open', $input->getString('id'));
+		$event = \Joomla\CMS\Table\Table::getInstance('Time', 'SecretaryTable');
 
-		$extension = $app->input->getCmd('extension');
-		
-        if (empty($extension))
+		if ($id < 1 || !$event->load($id) || !Access::show('time', (int) $event->id, (int) $event->created_by))
 		{
-			return \Joomla\CMS\Language\Text::_('COM_SECRETARY_NOT_FOUND') . ': ' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_EVENT');
+			return array(\Joomla\CMS\Language\Text::_('COM_SECRETARY_NOT_FOUND') . ': ' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_EVENT'), 'error', null);
 		}
 
-		$id = $app->input->getString('id');
-		$id = \Secretary\Security::encryptor('open', $id);
+		$refused = self::subscriptionRefused(self::subscriptionState($event), $event);
 
-		$section = ($extension == 'tasks') ? 'Task' : 'Time';
-		$event = \Joomla\CMS\Table\Table::getInstance($section, "SecretaryTable");
-
-		if ($id > 0)
+		if ($refused !== null)
 		{
-			$event->load($id);
-		}
-        else
-		{
-            return \Joomla\CMS\Language\Text::_('COM_SECRETARY_NOT_FOUND') . ': ' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_EVENT');
+			return $refused;
 		}
 
-		$cid = $app->input->getString('cid');
-		
-        if (!empty($cid))
+		$created   = false;
+		$contactId = Access::userContactId();
+
+		if ($contactId < 1)
 		{
-			$contactid = \Secretary\Security::encryptor('open', $cid);
-			$contact = \Secretary\Database::getQuery('subjects', $contactid);
-			
-            if (empty($contact->id))
+			$name  = self::splitName($input->getString('cname', ''));
+			$email = trim($input->getString('cemail', ''));
+
+			if (!filter_var($email, FILTER_VALIDATE_EMAIL))
 			{
-				return \Joomla\CMS\Language\Text::_('COM_SECRETARY_NOT_FOUND') . ': ' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECT');
-            }
+				return array(\Joomla\CMS\Language\Text::_('COM_SECRETARY_EMAIL_INVALID'), 'warning', $event);
+			}
+
+			$contactId = self::findAttendee($event, $name, $email);
+
+			if ($contactId < 1)
+			{
+				$contactId = self::createAttendee($event, $name, $email);
+
+				if (is_string($contactId))
+				{
+					return array($contactId, 'warning', $event);
+				}
+				$created = true;
+			}
 		}
-        else
+
+		if (self::addAttendee($event, $contactId))
 		{
-			// Kontakt neu erstellen
-
-			// Name
-			$cname = $app->input->getString('cname');
-			$contactName = \Secretary\Utilities::cleaner($cname);
-			$cleanname = explode(" ", trim($contactName));
-			$lastname = trim(array_pop($cleanname));
-			$firstname = trim(str_replace($lastname, '', $cname));
-
-			// Email
-			$cemail = $app->input->getString('cemail');
-			$contactEmail = \Secretary\Utilities::cleaner($cemail);
-			
-            if (!filter_var($contactEmail, FILTER_VALIDATE_EMAIL))
-			{
-				return \Joomla\CMS\Language\Text::_('COM_SECRETARY_EMAIL_INVALID');
-            }
-
-			// Data
-			$data = array('id' => 0, 'business' => $event->business, 'firstname' => $firstname, 'lastname' => $lastname, 'email' => $contactEmail);
-
-			$subjectTable = \Joomla\CMS\Table\Table::getInstance("Subject", "SecretaryTable");
-
-			$subjectTable->prepareStore($data);
-			
-            if (!$subjectTable->bind($data))
-			{
-                return $subjectTable->getError();
-            }
-			
-            if (!$subjectTable->check())
-			{
-                        return $subjectTable->getError();
-            }
-			
-            if (!$subjectTable->store($data))
-			{
-                        return $subjectTable->getError();
-            }
-
-			$contactid = (int) $subjectTable->id;
+			return self::subscriptionRefused('attending', $event);
 		}
 
-		// Anmelden auf Event
-		$input = array($contactid => array('id' => $contactid, 'note' => ''));
-		
-        if ($oldContacts = json_decode($event->contacts, true))
+		// The last place went to someone else meanwhile: a contact made for
+		// this sign-up has no other use.
+		if ($created)
 		{
-			foreach ($oldContacts as $oldContact)
+			\Joomla\CMS\Table\Table::getInstance('Subject', 'SecretaryTable')->delete($contactId);
+		}
+
+		return self::subscriptionRefused('full', $event);
+	}
+
+	/**
+	 * Adds a contact to an event's attendees while a place is left.
+	 *
+	 * Compare and set on the contacts column: a sign-up (or an edit of the
+	 * event) that came in between is kept, and the places are counted again.
+	 * Each retry follows a change by someone else, so it ends; the bound only
+	 * guards against an endless stream of edits.
+	 *
+	 * @param   \Joomla\CMS\Table\Table  $event      The event, reloaded on a conflict
+	 * @param   integer                  $contactId  The contact
+	 *
+	 * @return  boolean  Whether the contact attends; false if no place is left
+	 */
+	protected static function addAttendee($event, $contactId)
+	{
+		$db = \Secretary\Database::getDBO();
+
+		for ($try = 0; $try < 20; $try++)
+		{
+			$attendees = self::attendeeIds($event->contacts);
+
+			if (in_array($contactId, $attendees, true))
 			{
-				$input[$oldContact['id']] = $oldContact;
-            }
+				return true;
+			}
+
+			if (count($attendees) >= (int) $event->maxContacts)
+			{
+				return false;
+			}
+
+			$contacts = json_decode($event->contacts ?? '', true) ?: array();
+			$contacts[] = array('id' => $contactId, 'note' => '');
+
+			$query = $db->getQuery(true)
+				->update($db->qn($event->getTableName()))
+				->set($db->qn('contacts') . ' = ' . $db->quote(json_encode(array_values($contacts), JSON_NUMERIC_CHECK)))
+				->where($db->qn('id') . ' = ' . (int) $event->id)
+				->where(($event->contacts === null) ? $db->qn('contacts') . ' IS NULL' : $db->qn('contacts') . ' = ' . $db->quote($event->contacts));
+			$db->setQuery($query)->execute();
+
+			if ($db->getAffectedRows() > 0)
+			{
+				return true;
+			}
+
+			$event->load($event->id);
 		}
 
-		$input = array_values($input);
-		$event->contacts = json_encode($input, JSON_NUMERIC_CHECK);
+		return false;
+	}
 
-		// Update
-		$db = \Secretary\Database::getDbo();
-		$query = $db->getQuery(true);
-		$query->update($db->quoteName('#__secretary_' . $db->escape($section) . 's'))
-			->set('contacts = ' . $db->quote($event->contacts))
-			->where('id = ' . $event->id);
-
-		try
+	/**
+	 * The answer of subscription() for a state of subscriptionState() other
+	 * than 'open'; 'attending' is the success.
+	 *
+	 * @param   string  $state  State
+	 * @param   object  $event  The event
+	 *
+	 * @return  array|null  [message, type, event], null for 'open'
+	 */
+	protected static function subscriptionRefused($state, $event)
+	{
+		switch ($state)
 		{
-			$db->setQuery($query);
-			$result = $db->execute();
-		}
-        catch (\Exception $ex)
-		{
-            return $ex->getMessage();
+			case 'open':
+				return null;
+
+			case 'attending':
+				return array(\Joomla\CMS\Language\Text::_('COM_SECRETARY_TIME_SUBSCRIPTION_SUCCESS'), 'message', $event);
+
+			case 'full':
+				$reason = \Joomla\CMS\Language\Text::_('COM_SECRETARY_TIME_ENOUGH_ATTENDEES');
+				break;
+
+			default:
+				$reason = \Joomla\CMS\Language\Text::_('COM_SECRETARY_TIME_JOIN_BUT_NO_PERMISSION');
+				break;
 		}
 
-		return \Joomla\CMS\Language\Text::_('COM_SECRETARY_TIME_SUBSCRIPTION_SUCCESS');
+		return array(\Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_TIME_JOIN_EVENT_NOT_POSSIBLE_BECAUSE', $reason), 'warning', $event);
+	}
+
+	/**
+	 * A name typed into the sign-up form as stored in a contact: the last
+	 * word is the last name, the words before it the first name, both
+	 * encoded as the contact form's filter does.
+	 *
+	 * @param   string  $name  Full name
+	 *
+	 * @return  string[]  [first name, last name]
+	 */
+	protected static function splitName($name)
+	{
+		$words    = preg_split('/\s+/', trim($name), -1, PREG_SPLIT_NO_EMPTY);
+		$lastname = (string) array_pop($words);
+
+		return array(\Secretary\Utilities::cleaner(implode(' ', $words)), \Secretary\Utilities::cleaner($lastname));
+	}
+
+	/**
+	 * The existing contact a sign-up from the form stands for: one of the
+	 * event's business with exactly the typed name and e-mail address, so that
+	 * signing up again, or for someone already entered, adds no duplicate.
+	 *
+	 * Only the full match counts. The event's page lists its attendees by
+	 * name, so a match on the address alone would show a visitor the name
+	 * stored for any address; with the name compared as typed (case and all),
+	 * the page shows nothing the visitor did not type.
+	 *
+	 * @param   object    $event  The event
+	 * @param   string[]  $name   [first name, last name] from splitName()
+	 * @param   string    $email  E-mail address
+	 *
+	 * @return  integer  The contact's id, 0 if there is none
+	 */
+	protected static function findAttendee($event, array $name, $email)
+	{
+		$db = \Secretary\Database::getDBO();
+		$query = $db->getQuery(true)
+			->select($db->qn(array('id', 'firstname', 'lastname', 'email')))
+			->from($db->qn('#__secretary_subjects'))
+			->where($db->qn('business') . ' = ' . (int) $event->business)
+			->where('LOWER(' . $db->qn('email') . ') = ' . $db->quote(mb_strtolower($email)))
+			->order($db->qn('id') . ' ASC');
+
+		foreach ($db->setQuery($query)->loadObjectList() as $contact)
+		{
+			if ($contact->firstname === $name[0] && $contact->lastname === $name[1]
+				&& mb_strtolower(trim((string) $contact->email)) === mb_strtolower($email))
+			{
+				return (int) $contact->id;
+			}
+		}
+
+		return 0;
+	}
+
+	/**
+	 * Creates the contact of a sign-up from the name and e-mail address typed
+	 * into the form, in the event's business; owned by the user if logged in.
+	 *
+	 * @param   object    $event  The event
+	 * @param   string[]  $name   [first name, last name] from splitName()
+	 * @param   string    $email  E-mail address, valid
+	 *
+	 * @return  integer|string  The contact's id, or the error
+	 */
+	protected static function createAttendee($event, array $name, $email)
+	{
+		$data = array(
+			'id'         => 0,
+			'business'   => (int) $event->business,
+			'firstname'  => $name[0],
+			'lastname'   => $name[1],
+			'email'      => $email,
+			'created_by' => (int) \Secretary\Joomla::getUser()->id,
+		);
+
+		$contact = \Joomla\CMS\Table\Table::getInstance('Subject', 'SecretaryTable');
+		$contact->prepareStore($data);
+
+		if (!$contact->bind($data) || !$contact->check() || !$contact->store())
+		{
+			return $contact->getError();
+		}
+
+		return (int) $contact->id;
 	}
 
 	public static function getListScaleOptions()

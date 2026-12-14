@@ -100,7 +100,9 @@ class SecretaryControllerItem extends Secretary\Controller\Form
 			$item = $this->getUpload($id);
 			$file = (!empty($item->title)) ? \Secretary\Helpers\Uploads::safeUploadPath($item->business . '/' . $item->folder . '/' . $item->title) : false;
 
-			if ($file !== false && \Secretary\Helpers\Uploads::canShow($item))
+			$allowed = !empty($item->title) && \Secretary\Helpers\Uploads::canShow($item);
+
+			if ($allowed && $file !== false && is_file($file))
 			{
 				$filename = $item->title;
 
@@ -131,7 +133,7 @@ class SecretaryControllerItem extends Secretary\Controller\Form
 			}
             else
 			{
-				$this->setMessage(\Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSION_FAILED'), 'error');
+				$this->setMessage(\Joomla\CMS\Language\Text::_(($allowed || empty($item->title)) ? 'JGLOBAL_RESOURCE_NOT_FOUND' : 'COM_SECRETARY_PERMISSION_FAILED'), 'error');
 				$this->setRedirect(\Joomla\CMS\Router\Route::_('index.php?option=com_secretary&view=items&extension=uploads', false));
 			}
 		}
@@ -146,9 +148,11 @@ class SecretaryControllerItem extends Secretary\Controller\Form
 			$item = $this->getUpload($id);
 			$file = (!empty($item->title)) ? \Secretary\Helpers\Uploads::safeUploadPath($item->business . '/' . $item->folder . '/' . $item->title) : false;
 
-			if ($file === false || !\Secretary\Helpers\Uploads::canShow($item))
+			$allowed = !empty($item->title) && \Secretary\Helpers\Uploads::canShow($item);
+
+			if (!$allowed || $file === false || !is_file($file))
 			{
-				$this->setMessage(\Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSION_FAILED'), 'error');
+				$this->setMessage(\Joomla\CMS\Language\Text::_(($allowed || empty($item->title)) ? 'JGLOBAL_RESOURCE_NOT_FOUND' : 'COM_SECRETARY_PERMISSION_FAILED'), 'error');
 				$this->setRedirect(\Joomla\CMS\Router\Route::_('index.php?option=com_secretary&view=items&extension=uploads', false));
 
 				return;

@@ -36,7 +36,7 @@ class SecretaryControllerProducts extends Secretary\Controller\Admin
 
 		if (!\Secretary\Joomla::getUser()->authorise('core.create', 'com_secretary.document'))
 		{
-			throw new \RuntimeException(\Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSION_FAILED'), 100);
+			throw new \RuntimeException(\Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSION_FAILED'), 403);
 			
             return false;
 		}
@@ -53,7 +53,7 @@ class SecretaryControllerProducts extends Secretary\Controller\Admin
 	{
 		if (!\Secretary\Joomla::getUser()->authorise('core.create', 'com_secretary.document'))
 		{
-			throw new \RuntimeException(\Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSION_FAILED'), 100);
+			throw new \RuntimeException(\Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSION_FAILED'), 403);
 			
             return false;
 		}

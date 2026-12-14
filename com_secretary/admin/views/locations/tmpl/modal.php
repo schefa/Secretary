@@ -67,7 +67,7 @@ $listDirn  = $this->escape($this->state->get('list.direction'));
                 
                 </td>
                 
-                <td><?php echo $this->sectionIcons[$item->extension].' '.\Joomla\CMS\Language\Text::_('COM_SECRETARY_'.strtoupper($item->extension)); ?></td>
+                <td><?php echo $this->sections->getIcon($item->extension).' '.\Joomla\CMS\Language\Text::_('COM_SECRETARY_'.strtoupper($item->extension)); ?></td>
                 <td><?php echo $item->currency; ?></td>
                 <td><?php echo $item->category; ?></td>
                 

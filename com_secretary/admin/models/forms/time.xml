@@ -6,7 +6,8 @@
 		<field name="text" class="form-control" type="editor" buttons="false" height="200" filter="\Joomla\CMS\Component\ComponentHelper::filterText" label="COM_SECRETARY_TIMES_TEXT" description="" />
 		<field name="catid" type="categories" class="inputbox" extension="times" label="COM_SECRETARY_CATEGORY" filter="intval" />
 		<field name="created" type="calendar" default="NOW" label="COM_SECRETARY_TIMES_CREATEDDATE" class="form-control" />
-		<field name="startDate" format="%Y-%m-%d %H:%M:%S" type="calendar" default="NOW" label="COM_SECRETARY_TIMES_STARTDATE" class="form-control" />
+		<!-- No default: the form filter puts it in place of an empty value, and an emptied start date stays empty (see TableDates). loadFormData() fills in "now" for a new record. -->
+		<field name="startDate" format="%Y-%m-%d %H:%M:%S" type="calendar" default="" label="COM_SECRETARY_TIMES_STARTDATE" class="form-control" />
 		<field name="endDate" format="%Y-%m-%d %H:%M:%S" type="calendar" default="" label="COM_SECRETARY_TIMES_ENDDATE" class="form-control" />
 		<field name="upload" type="upload" label="COM_SECRETARY_ATTACHMENT" />
 		<field name="upload_title" type="text" filter="Secretary\Utilities::cleaner" />

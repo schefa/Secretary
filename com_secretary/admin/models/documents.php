@@ -140,7 +140,7 @@ class SecretaryModelDocuments extends \Joomla\CMS\MVC\Model\ListModel
         $query  = $db->getQuery(true);
 
         // Select 
-        $query->select('a.id,a.subject,a.subjectid,a.nr,a.created,
+        $query->select('a.id,a.business,a.subject,a.subjectid,a.nr,a.created,
                 a.paid,a.deadline,a.created_by,a.currency,a.upload,
 				a.createdEntry,a.subtotal,a.total,a.taxtotal,a.template,a.state,a.catid');
         $query->from($db->quoteName('#__secretary_documents', 'a'));
@@ -219,31 +219,17 @@ class SecretaryModelDocuments extends \Joomla\CMS\MVC\Model\ListModel
             $query->where($db->qn('a.currency') . '=' . $db->quote($this->currencyId));
         }
 
+        // Menu option "Documents written to the current user"
         if ($this->itemsFilter > 0)
 		{
-            $subjectId = Secretary\Database::getQuery('subjects', $this->user->id, 'created_by', 'id', 'loadResult');
-            $query->where($db->qn('a.subjectid') . '=' . intval($subjectId));
+            $query->where($db->qn('a.subjectid') . '=' . \Secretary\Helpers\Access::userContactId());
         }
 
-        // Contacts or Customers see documents created for them
-        $isAdmin = \Secretary\Helpers\Access::checkAdmin();
-        $userContact = ($this->user->id > 0) ? Secretary\Database::getQuery('subjects', $this->user->id, 'created_by') : (object) array('id' => -1);
-        
-        if (
-            !$isAdmin
-            && (!$this->user->authorise('core.show.other', 'com_secretary.document') && !$this->user->authorise('core.show', 'com_secretary.document'))
-            && (!empty($userContact) && $userContact->id > 0)
-        )
+        // The documents the user may see: their own, those addressed to their
+        // contact, and others' with Show other (see Access::canSee())
+        if (($visible = \Secretary\Helpers\Access::visibleCondition('document', 'a')) !== null)
 		{
-            $query->where($db->qn('a.subjectid') . '=' . intval($userContact->id));
-        }
-        elseif (
-            $this->user->authorise('core.show', 'com_secretary.document')
-            && !$this->user->authorise('core.show.other', 'com_secretary.document')
-        )
-		{
-            // show the user their own document if they're not allowed to view documents from others
-            $query->where($db->qn('a.created_by') . '=' . intval($this->user->id));
+            $query->where($visible);
         }
 
         // Filter by search in title
@@ -294,44 +280,20 @@ class SecretaryModelDocuments extends \Joomla\CMS\MVC\Model\ListModel
         $db        = \Secretary\Database::getDBO();
         $result = array();
 
-        $userContact    = ($this->user->id > 0) ? Secretary\Database::getQuery('subjects', $this->user->id, 'created_by') : (object) array('id' => -1);
         $maxAmount      = 1;
 
         foreach (self::$items as $item)
 		{
             // START Permission Check
-            $canSee = false;
-            $item->canChange = false;
-            $item->canCheckin = false;
-            $item->canEdit = false;
-            
-            if (
-                $this->user->id == $item->created_by
-                || $this->user->authorise('core.show.other', 'com_secretary.document')
-                || (!empty($userContact) && $userContact->id == $item->subjectid)
-            )
-			{
-                $canSee = true;
-                
-                if (($this->user->authorise('core.edit.own', 'com_secretary.document') && $this->user->id == $item->created_by)
-                    || $this->user->authorise('core.edit', 'com_secretary.document')
-                )
-				{
-                    $item->canEdit = true;
-                    $item->canChange    = true;
-                    $item->canCheckin = true;
-                }
-            }
-
-            if (!$canSee)
-            {
-            	$canSee = $this->user->authorise('core.show.other', 'com_secretary.document.' . $item->id);
-            }
-
-            if (!$canSee)
+            if (!\Secretary\Helpers\Access::canSee('document', $item))
             {
             	continue;
             }
+
+            $item->canEdit = ($this->user->authorise('core.edit.own', 'com_secretary.document') && $this->user->id == $item->created_by)
+                || $this->user->authorise('core.edit', 'com_secretary.document');
+            $item->canChange  = $item->canEdit;
+            $item->canCheckin = $item->canEdit;
             // END Permission Check
 
             // Folder title
@@ -383,45 +345,11 @@ class SecretaryModelDocuments extends \Joomla\CMS\MVC\Model\ListModel
 
         foreach ($items as $item)
 		{
-            // START Permission Check
-            $canSee = false;
-            $item->canChange = false;
-            $item->canCheckin = false;
-            $item->canEdit = false;
-            
-            if ($this->user->id == $item->created_by || ($this->user->authorise('core.show.other', 'com_secretary.document')))
-			{
-                $canSee = true;
-                $item->canEdit = true;
-                $item->canChange    = true;
-                $item->canCheckin = true;
-            }
-
-            if ($this->itemsFilter > 0)
-            {
-            	$canSee = true;
-            }
-
-            if (!$item->canCheckin)
-            {
-            	$item->canCheckin = $this->user->authorise('core.admin', 'com_secretary');
-            }
-            
-            if (!$item->canChange)
-            {
-            	$item->canChange = $this->user->authorise('core.edit.state', 'com_secretary.document');
-            }
-            
-            if (!$canSee)
-            {
-            	$canSee = $this->user->authorise('core.show.other', 'com_secretary.document.' . $item->id);
-            }
-
-            if (!$canSee)
+            // The rows of the list, see getItems()
+            if (!\Secretary\Helpers\Access::canSee('document', $item))
             {
             	continue;
             }
-            // END Permission Check
 
             // Summary report currency-dependant
             $currency_key = $item->currency . '_' . $item->state;

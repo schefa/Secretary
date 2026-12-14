@@ -357,7 +357,7 @@
             $.ajax({
                 url:
                     "index.php?option=com_secretary&task=ajax.checkDocumentNumber&nr=" +
-                    nr +
+                    encodeURIComponent(nr) +
                     "&catid=" +
                     catid +
                     "&id=" +

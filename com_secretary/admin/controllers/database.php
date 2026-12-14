@@ -30,7 +30,7 @@ class SecretaryControllerDatabase extends \Joomla\CMS\MVC\Controller\FormControl
 
 		if (!\Secretary\Joomla::getUser()->authorise('core.admin', 'com_secretary'))
 		{
-			throw new Exception(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 500);
+			throw new Exception(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 403);
 			
             return false;
 		}
@@ -116,7 +116,7 @@ class SecretaryControllerDatabase extends \Joomla\CMS\MVC\Controller\FormControl
 
 		if (!$user->authorise('core.admin', 'com_secretary'))
 		{
-			throw new Exception(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 500);
+			throw new Exception(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 403);
 			
             return false;
 		}

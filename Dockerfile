@@ -1,22 +1,30 @@
 # syntax=docker/dockerfile:1
 #
-# Single multi-stage Dockerfile for every image in this repo.
-# Build a specific image by selecting its stage with --target, e.g.
-#   docker build --target joomla --build-arg JOOMLA_VERSION=6.1.3 \
-#     -t joomla:6.1.3 .
-# The Joomla stages have no default version - `make build/joomla` owns it.
+# Single multi-stage Dockerfile for the two Joomla images of the local
+# development stack (deploy/compose.yml). Build one by selecting its stage
+# with --target, e.g.
+#   docker build --target joomla --build-arg JOOMLA_VERSION=6.2.2 \
+#     -t joomla:6.2.2 .
+# JOOMLA_VERSION has no default: it is set in .env, and `make build/*` and
+# deploy/compose.yml pass it on.
 #
 # Stages / targets:
-#   base           Joomla 6 on PHP 8.3, installation/ intact (joomla6 dev site)
-#   joomla         base + installer removed (tgc2, sfburg - already-provisioned sites)
+#   base     Joomla 6 on PHP 8.3, installation/ intact. Tagged
+#            joomla-base:<version>. Runs the blank site `joomla`
+#            (joomla.localhost), whose web installer is for trying a packaged
+#            zip, and is the image `make lint` and `make test` run in.
+#   joomla   base without installation/, plus mPDF and joomla-finalise-update.
+#            Tagged joomla:<version>, also the name of Docker Hub's official
+#            image (hence `pull_policy: build` in compose). Runs the dev site
+#            `dev` (joomla-dev.localhost) with Secretary bind-mounted.
 
 # ─────────────────────────────────────────────────────────────────────────────
-# joomla6 — Joomla 6 base
+# base - Joomla 6 with its web installer
 # ─────────────────────────────────────────────────────────────────────────────
 FROM php:8.3-apache AS base
 
 # Required - no default. The build fails fast without it. Dotted release
-# number (e.g. 6.1.3); it doubles as the image tag, see `make build/joomla`.
+# number (e.g. 6.2.2); it doubles as the image tag, see `make build/joomla`.
 ARG JOOMLA_VERSION
 
 RUN apt-get update && \
@@ -31,7 +39,7 @@ RUN apt-get update && \
 # Joomla's own update feed lists. downloads.joomla.org redirects to
 # update.joomla.org, which broke off the TLS connection on 2026-12-13 (and
 # answered 521 on 2026-10-21), failing every build.
-RUN : "${JOOMLA_VERSION:?required build arg, e.g. --build-arg JOOMLA_VERSION=6.1.3}" && \
+RUN : "${JOOMLA_VERSION:?required build arg, e.g. --build-arg JOOMLA_VERSION=6.2.2}" && \
     wget -O /tmp/joomla.tar.gz "https://github.com/joomla/joomla-cms/releases/download/${JOOMLA_VERSION}/Joomla_${JOOMLA_VERSION}-Stable-Full_Package.tar.gz" && \
     rm -rf /var/www/html/* && \
     tar -xzf /tmp/joomla.tar.gz -C /var/www/html && \
@@ -74,7 +82,7 @@ EXPOSE 80
 CMD ["apache2-foreground"]
 
 # ─────────────────────────────────────────────────────────────────────────────
-# joomla — joomla6 with the installer stripped out at build time
+# joomla - base without the installer, for the dev site
 # ─────────────────────────────────────────────────────────────────────────────
 FROM base AS joomla
 

@@ -64,18 +64,17 @@ class Locations
 			exit;
 		}
 
-		$business = \Secretary\Application::company();
 		$db = \Secretary\Database::getDBO();
 		$searchValue = $db->quote('%' . htmlentities($term, ENT_QUOTES) . '%');
 
 		$query = $db->getQuery(true);
 		$query->select($db->qn(array('id', 'title', 'zip', 'street', 'location', 'created_by')))
 			->from($db->qn("#__secretary_locations"))
-			->where($db->qn("business") . "=" . intval($business['id']))
 			->where($db->qn("extension") . "=" . $db->quote($extension))
 			->where($db->qn('title') . ' LIKE ' . $searchValue);
 
-		// Filtered per item like the locations list.
+		// Of all businesses, as locations are shared; filtered per item like
+		// the locations list.
 		foreach (\Secretary\Helpers\Access::loadVisible($query, 'location') as $result)
 		{
 			$json[] = array(

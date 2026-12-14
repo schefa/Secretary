@@ -349,7 +349,7 @@ class SecretaryModelDocument extends \Joomla\CMS\MVC\Model\AdminModel
 				}
 				$item->items = json_encode($products, true);
 			}
-            elseif (empty($item->items) && !empty($this->time_id))
+            elseif (empty($item->items) && !empty($this->time_id) && $this->canSeeProject($this->time_id))
 			{
 				$projectTitle = Secretary\Database::getQuery('times', $this->time_id, 'id', 'title', 'loadResult');
 				$item->title = $projectTitle;
@@ -413,7 +413,7 @@ class SecretaryModelDocument extends \Joomla\CMS\MVC\Model\AdminModel
 			self::$_item[$pk] = $item;
 		}
 
-		return self::$_item[$pk];
+		return self::$_item[$pk] ?? false;
 	}
 
 	/**
@@ -434,7 +434,7 @@ class SecretaryModelDocument extends \Joomla\CMS\MVC\Model\AdminModel
 		{
 			if (!$user->authorise('core.create', 'com_secretary.document') || ($pk > 0 && !$user->authorise('core.edit.own', 'com_secretary.document.' . $pk)))
 			{
-				throw new Exception(\Joomla\CMS\Language\Text::_('JLIB_APPLICATION_ERROR_EDITSTATE_NOT_PERMITTED'));
+				throw new Exception(\Joomla\CMS\Language\Text::_('JLIB_APPLICATION_ERROR_EDITSTATE_NOT_PERMITTED'), 403);
 			}
 		}
 
@@ -516,12 +516,6 @@ class SecretaryModelDocument extends \Joomla\CMS\MVC\Model\AdminModel
 		// Done // get new Id
 		$newID = (int) $table->id;
 
-		// Dokument als Email Anhang speichern
-		if (COM_SECRETARY_PDF && !empty($data['subject'][5]))
-		{
-			$this->_createPDF($data);
-		}
-
 		if (!empty($this->fileId))
 		{
 			// create document from file
@@ -546,42 +540,20 @@ class SecretaryModelDocument extends \Joomla\CMS\MVC\Model\AdminModel
 		return true;
 	}
 
-	private function _createPDF($data)
+	/**
+	 * Whether a new document may be filled from a project (tid): a project
+	 * the user may see in its single view, which is of the active business.
+	 *
+	 * @param   integer  $projectId  Id of the project
+	 *
+	 * @return  boolean
+	 */
+	private function canSeeProject($projectId)
 	{
+		$project = Secretary\Database::getQuery('times', (int) $projectId, 'id', 'id,extension,created_by', 'loadObject', true);
 
-		$defaultTemplate = \Secretary\Helpers\Templates::getTemplate($data['template']);
-
-		if (empty($defaultTemplate))
-		{
-			return false;
-		}
-
-		$templateInfoFields = \Secretary\Helpers\Templates::getTemplateInfoFields($data);
-		$templateInfoFields['fields'] = \Secretary\Helpers\Templates::getExtraFields($data['fields'], array('fields' => $this->getNewFields($data)));
-
-		$body = \Secretary\Helpers\Templates::transformText($defaultTemplate->text, array('subject' => $data['subjectid']), $templateInfoFields);
-		$header = \Secretary\Helpers\Templates::transformText($defaultTemplate->header, array('subject' => $data['subjectid']), $templateInfoFields);
-		$footer = \Secretary\Helpers\Templates::transformText($defaultTemplate->footer, array('subject' => $data['subjectid']), $templateInfoFields);
-
-		$filename = strtolower($templateInfoFields['document-title']) . '-' . $data['createdEntry'] . '.pdf';
-		$path = SECRETARY_ADMIN_PATH . '/uploads/' . $this->business['id'] . '/emails/';
-		//create folder if not exists
-		if (!\Joomla\Filesystem\Folder::exists($path))
-		{
-			\Joomla\Filesystem\Folder::create($path, 0755);
-		}
-
-		if (\Joomla\Filesystem\File::exists($path . $filename))
-		{
-			\Joomla\Filesystem\File::delete($path . $filename);
-		}
-
-		$config = array('title' => $templateInfoFields['document-title'], 'output' => array($path . $filename, 'F'), 'dpi' => $defaultTemplate->dpi, 'format' => $defaultTemplate->format, 'header' => $header, 'footer' => $footer, 'margins' => $defaultTemplate->margins);
-
-		// Get Strategy
-		require_once SECRETARY_ADMIN_PATH . '/application/pdf/pdf.php';
-		$pdf = Secretary\PDF::getInstance();
-		$pdf->execute($body, $defaultTemplate->css, $config);
+		return !empty($project) && $project->extension === 'projects'
+			&& \Secretary\Helpers\Access::show('time', (int) $project->id, (int) $project->created_by);
 	}
 
 	private function getNewFields(array $item)
@@ -618,10 +590,10 @@ class SecretaryModelDocument extends \Joomla\CMS\MVC\Model\AdminModel
 	 */
 	public function batch($commands, $pks, $contexts)
 	{
-		\Secretary\Helpers\Batch::batch('documents', $commands, $pks, $contexts);
+		$done = \Secretary\Helpers\Batch::batch($this, 'documents', $commands, $pks);
 		$this->cleanCache();
-		
-        return true;
+
+		return $done;
 	}
 
 	/**

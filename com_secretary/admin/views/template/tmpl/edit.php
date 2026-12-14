@@ -85,11 +85,6 @@ echo Secretary\HTML::_('datafields.item');
                             <?php echo $this->form->getInput('state'); ?>
                         </div>
                         
-                        <div class="col-md-2">
-                            <?php echo $this->form->getLabel('business'); ?>
-                            <?php echo $this->form->getInput('business'); ?>
-                        </div>
-                        
                         <div class="col-md-1">
                             <?php echo $this->form->getLabel('language'); ?>
                             <?php echo $this->form->getInput('language'); ?>

@@ -67,7 +67,7 @@ $locationTitle = Secretary\Database::getQuery('locations',$this->item->location,
                     if (!empty($this->item->upload))
                     {
                         $logoImage = Secretary\Database::getQuery('uploads', $this->item->upload, 'id');
-                        echo '<div class="upload-file fullwidth">'. \Secretary\Helpers\Uploads::getUploadFile($logoImage, '',200) .'</div>';
+                        echo '<div class="upload-file fullwidth">'. \Secretary\Helpers\Uploads::getUploadFile($logoImage, '', 200, TRUE) .'</div>';
                     } 
                     ?>
                     </div>

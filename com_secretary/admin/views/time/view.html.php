@@ -35,14 +35,27 @@ class SecretaryViewTime extends \Joomla\CMS\MVC\View\HtmlView
 		
 		$this->state	= $this->get('State');
 		$this->item		= $this->get('Item');
+
+		// A missing record (deleted, or a stale link): its form would be
+		// built from nothing and end in a fatal error.
+		if (empty($this->item))
+		{
+			throw new \Exception(\Joomla\CMS\Language\Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+		}
+
 		$this->form		= $this->get('Form');
 		$this->canDo	= \Secretary\Helpers\Access::getActions($this->view);
  
 		// Permission
 		$user = \Secretary\Joomla::getUser();
 		$show = false;
-		
-        if ( $this->layout == 'edit' && true === \Secretary\Helpers\Access::edit($this->view, $this->item->id, $this->item->created_by ) )
+
+        if ($this->extension == 'tasks')
+		{
+		    // Tasks have no owner: see showTask().
+		    $show = \Secretary\Helpers\Access::showTask($this->item, $this->layout == 'edit');
+		}
+        elseif ( $this->layout == 'edit' && true === \Secretary\Helpers\Access::edit($this->view, $this->item->id, $this->item->created_by ) )
 		{
 		    $show = true;
 		}
@@ -138,10 +151,6 @@ class SecretaryViewTime extends \Joomla\CMS\MVC\View\HtmlView
 		$app 	= \Secretary\Joomla::getApplication();
 		$layout	= $app->input->getCmd('layout');
 		
-		$user = \Secretary\Joomla::getUser();
-		$userContact = ($user->id > 0) ? Secretary\Database::getQuery('subjects',$user->id,'created_by') : (object) array('id'=>-1);
-		$this->userAttendee = false;
-		
 		if (!empty($this->item->contacts)) 
 		{
 			if ($c = json_decode($this->item->contacts))
@@ -169,11 +178,6 @@ class SecretaryViewTime extends \Joomla\CMS\MVC\View\HtmlView
 								$object->lastname = $subject->lastname;
 								$contacts[] =   $object;
                             }
-						}
-						
-                        if (is_object($userContact) && $object->id == $userContact->id)
-						{
-							$this->userAttendee = true;
 						}
 					}
 					unset($subject);

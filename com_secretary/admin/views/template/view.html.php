@@ -26,9 +26,24 @@ class SecretaryViewTemplate extends \Joomla\CMS\MVC\View\HtmlView
 		$jinput			= $app->input;
 		$this->view		= $jinput->getCmd('view');
 		$this->layout	= $jinput->getCmd('layout');
-		
+
+		// A template has its edit form only; its read-only view is the PDF
+		// preview (format=pdf). Any other layout does not exist.
+		if ($this->layout !== 'edit')
+		{
+			throw new \Exception(\Joomla\CMS\Language\Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+		}
+
 		$this->state	= $this->get('State');
 		$this->item		= $this->get('Item');
+
+		// A missing record (deleted, or a stale link): its form would be
+		// built from nothing and end in a fatal error.
+		if (empty($this->item))
+		{
+			throw new \Exception(\Joomla\CMS\Language\Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+		}
+
 		$this->form		= $this->get('Form');
 		$this->canDo	= \Secretary\Helpers\Access::getActions(); // \Secretary\Helpers\Access::getActions($this->view);
 		$this->extension=$this->item->extension;
@@ -43,17 +58,8 @@ class SecretaryViewTemplate extends \Joomla\CMS\MVC\View\HtmlView
 		
 		// Permission
 		$user = Secretary\Joomla::getUser();
-		$show = false;
-		
-        if ( $this->layout == 'edit' && true === \Secretary\Helpers\Access::edit($this->view, $this->item->id ) )
-		{
-		    $show = true;
-		}
-        elseif ($this->layout != 'edit' && true === \Secretary\Helpers\Access::show($this->view, $this->item->id ) )
-		{
-		    $show = true;
-		}
-		
+		$show = (true === \Secretary\Helpers\Access::edit($this->view, $this->item->id));
+
 		if ( !$show)
 		{
 		    echo '<div class="alert alert-danger">'. \Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR').'</div>'; return false;
@@ -63,16 +69,6 @@ class SecretaryViewTemplate extends \Joomla\CMS\MVC\View\HtmlView
 		    $app->enqueueMessage( implode("\n", $errors) , 'error');
 		    
             return false;
-		}
-		
-		
-		if (!empty($this->item->business))
-		{
-  			$this->business	= Secretary\Database::getQuery('businesses', $this->item->business,'id','*','loadAssoc');
-		}
-        else
-		{
-  			$this->business	= Secretary\Application::company();
 		}
 
         if (isset($this->item->checked_out))

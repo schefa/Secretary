@@ -24,7 +24,7 @@ class SecretaryTableSettings extends \Joomla\CMS\Table\Table
 	 * {@inheritDoc}
 	 * @see \Joomla\CMS\Table\Table::_getAssetParentId()
 	 */
-	protected function _getAssetParentId(\Joomla\CMS\Table\Table $table = null, $id = null)
+	protected function _getAssetParentId(?\Joomla\CMS\Table\Table $table = null, $id = null)
 	{
 		$asset = self::getInstance('Asset');
 		$asset->loadByName('com_secretary');

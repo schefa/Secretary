@@ -87,12 +87,11 @@ class SecretaryTableTime extends \Joomla\CMS\Table\Table
      * {@inheritDoc}
      * @see \Joomla\CMS\Table\Table::_getAssetParentId()
      */
-    protected function _getAssetParentId(\Joomla\CMS\Table\Table $table = null, $id = null)
+    protected function _getAssetParentId(?\Joomla\CMS\Table\Table $table = null, $id = null)
     {
-        $asset = self::getInstance('Asset');
-        $asset->loadByName('com_secretary.time');
-        
-        return $asset->id;
+        // Created in its place if missing, never null: Joomla would file the
+        // asset at the top of the tree.
+        return \Secretary\Assets::sectionId('time');
     }
 
     /**
@@ -107,16 +106,34 @@ class SecretaryTableTime extends \Joomla\CMS\Table\Table
 
         if ($this->extension == 'projects')
 		{
-            // Update Level of pk
-            $query = $this->_db->getQuery(true);
-            $query->delete('#__secretary_tasks')
-                ->where($this->_db->qn('projectID') . ' = ' . (int) $this->id);
-            $this->_db->setQuery($query);
+            // The project's tasks go with it, and so do their assets (their
+            // permissions), through the asset table so the tree stays intact.
+            $taskIds = $this->_db->setQuery(
+                $this->_db->getQuery(true)
+                    ->select($this->_db->qn('id'))
+                    ->from($this->_db->qn('#__secretary_tasks'))
+                    ->where($this->_db->qn('projectID') . ' = ' . (int) $this->id)
+            )->loadColumn();
 
-            // If there is an update failure, return false to break out of the recursion.
-            if (!$this->_db->execute())
+            foreach ($taskIds as $taskId)
 			{
-                return false;
+                $asset = new \Joomla\CMS\Table\Asset($this->_db, $this->getDispatcher());
+
+                if ($asset->loadByName('com_secretary.task.' . (int) $taskId) && !$asset->delete())
+				{
+                    $this->setError($asset->getError());
+
+                    return false;
+                }
+            }
+
+            if (!empty($taskIds))
+			{
+                $this->_db->setQuery(
+                    $this->_db->getQuery(true)
+                        ->delete($this->_db->qn('#__secretary_tasks'))
+                        ->whereIn($this->_db->qn('id'), array_map('intval', $taskIds))
+                )->execute();
             }
         }
 

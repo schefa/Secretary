@@ -39,7 +39,7 @@ class SecretaryViewBusinesses extends \Joomla\CMS\MVC\View\HtmlView
 		
         if (!$this->canDo->get('core.show'))
 		{
-			throw new Exception(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 500);
+			throw new Exception(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 403);
 		}
         elseif (count(($errors = $this->get('Errors')) ?? []))
 		{

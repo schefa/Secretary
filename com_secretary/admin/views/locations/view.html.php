@@ -56,7 +56,7 @@ class SecretaryViewLocations extends \Joomla\CMS\MVC\View\HtmlView
 		
 		$this->categories	= \Joomla\CMS\Form\FormHelper::loadFieldType('Categories', false)->getCategories( $this->view );
 		$this->states		= \Joomla\CMS\Form\FormHelper::loadFieldType('Secretarystatus', false)->getOptions( $this->view );
-		$this->sectionIcons = \Joomla\CMS\Form\FormHelper::loadFieldType('SecretarySections', false)->getIcons();
+		$this->sections   = \Joomla\CMS\Form\FormHelper::loadFieldType('SecretarySections', false);
 		
 		parent::display($tpl);
 	}

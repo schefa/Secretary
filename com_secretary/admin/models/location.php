@@ -118,7 +118,7 @@ class SecretaryModelLocation extends \Joomla\CMS\MVC\Model\AdminModel
 			self::$_item[$pk] = $item;
 		}
 
-		return self::$_item[$pk];
+		return self::$_item[$pk] ?? false;
 	}
 
 	/**
@@ -137,7 +137,7 @@ class SecretaryModelLocation extends \Joomla\CMS\MVC\Model\AdminModel
 		{
 			if (!$user->authorise('core.create', 'com_secretary.location') || ($pk > 0 && !$user->authorise('core.edit.own', 'com_secretary.location.' . $pk)))
 			{
-				throw new Exception(\Joomla\CMS\Language\Text::_('JLIB_APPLICATION_ERROR_EDITSTATE_NOT_PERMITTED'));
+				throw new Exception(\Joomla\CMS\Language\Text::_('JLIB_APPLICATION_ERROR_EDITSTATE_NOT_PERMITTED'), 403);
 			}
 		}
 
@@ -217,7 +217,12 @@ class SecretaryModelLocation extends \Joomla\CMS\MVC\Model\AdminModel
 		$data['lat'] = (isset($coords['lat'])) ? $coords['lat'] : 0.0;
 		$data['lng'] = (isset($coords['lng'])) ? $coords['lng'] : 0.0;
 
-		$data['business']	= $this->business['id'];
+		// Locations are shared by all businesses: the column only records
+		// where one was created, and an edit no longer moves it.
+		if (empty($data['id']))
+		{
+			$data['business'] = (int) $this->business['id'];
+		}
 		$data['fields']     = (isset($data['fields'])) ? \Secretary\Helpers\Items::saveFields($data['fields']) : FALSE;
 	}
 
@@ -227,9 +232,9 @@ class SecretaryModelLocation extends \Joomla\CMS\MVC\Model\AdminModel
 	 */
 	public function batch($commands, $pks, $contexts)
 	{
-		\Secretary\Helpers\Batch::batch('locations', $commands, $pks, $contexts);
+		$done = \Secretary\Helpers\Batch::batch($this, 'locations', $commands, $pks);
 		$this->cleanCache();
-		
-        return true;
+
+		return $done;
 	}
 }

@@ -34,7 +34,7 @@ class SecretaryViewItems extends \Joomla\CMS\MVC\View\HtmlView
 
 		if (!$user->authorise('core.admin', 'com_secretary'))
 		{
-			throw new \RuntimeException(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 500);
+			throw new \RuntimeException(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 403);
 			
             return;
 		}

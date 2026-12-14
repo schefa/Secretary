@@ -11,9 +11,6 @@ defined('_JEXEC') or die;
 class SecretaryViewDocument extends \Joomla\CMS\MVC\View\HtmlView
 {
 	protected $item;
-	protected $document_title;
-	protected $emailTemplate;
-	protected $defaultTemplate;
 	
 	/**
 	 * Method to display the View
@@ -25,10 +22,16 @@ class SecretaryViewDocument extends \Joomla\CMS\MVC\View\HtmlView
 	{
 		$this->item	= $this->get('Item');
 
+		// A missing record (deleted, or a stale link).
+		if (empty($this->item))
+		{
+			throw new \Exception(\Joomla\CMS\Language\Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+		}
+
 		// Permission
 		if (!\Secretary\Helpers\Access::documentExportAllowed($this->item, $this->_layout))
 		{
-		    throw new Exception( \Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'),500);
+		    throw new Exception( \Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 403);
 		}
 		
 		// Check for errors.
@@ -38,23 +41,7 @@ class SecretaryViewDocument extends \Joomla\CMS\MVC\View\HtmlView
 		}
 		
 		
-		$this->emailTemplate		= \Secretary\Helpers\Templates::getTemplate($this->item->message['template']);
-		$this->defaultTemplate		= \Secretary\Helpers\Templates::getTemplate($this->item->template);
-		
-		if (empty($this->defaultTemplate))
-		{
-			throw new Exception( \Joomla\CMS\Language\Text::_('COM_SECRETARY_EMAIL_NOTEMPLATE'), 404 );
-		}
-
-		$html  = \Secretary\Helpers\Templates::transformText($this->defaultTemplate->text,array('subject'=>$this->item->subjectid), $this->item->templateInfoFields );
-		$header  = \Secretary\Helpers\Templates::transformText($this->defaultTemplate->header,array('subject'=>$this->item->subjectid), $this->item->templateInfoFields );
-		$footer  = \Secretary\Helpers\Templates::transformText($this->defaultTemplate->footer,array('subject'=>$this->item->subjectid), $this->item->templateInfoFields );
-		
-		$config = array('title'=>$this->item->document_title .'_'. $this->item->createdEntry,'dpi'=>$this->defaultTemplate->dpi,'format'=>$this->defaultTemplate->format,'header'=>$header,'footer'=>$footer,'margins'=>$this->defaultTemplate->margins);
-		
-
-		$pdf = Secretary\PDF::getInstance();
-		$pdf->execute($html,$this->defaultTemplate->css, $config);
+		\Secretary\Helpers\Documents::pdf($this->item);
 
 		\Secretary\Joomla::getApplication()->close();
 	}

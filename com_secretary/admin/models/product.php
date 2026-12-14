@@ -154,7 +154,7 @@ class SecretaryModelProduct extends \Joomla\CMS\MVC\Model\AdminModel
 			self::$_item[$pk] = $item;
 		}
 
-		return self::$_item[$pk];
+		return self::$_item[$pk] ?? false;
 	}
 
 	/**
@@ -174,7 +174,7 @@ class SecretaryModelProduct extends \Joomla\CMS\MVC\Model\AdminModel
 		{
 			if (!$user->authorise('core.create', 'com_secretary.product') || ($pk > 0 && !$user->authorise('core.edit.own', 'com_secretary.product.' . $pk)))
 			{
-				throw new Exception(\Joomla\CMS\Language\Text::_('JLIB_APPLICATION_ERROR_EDITSTATE_NOT_PERMITTED'));
+				throw new Exception(\Joomla\CMS\Language\Text::_('JLIB_APPLICATION_ERROR_EDITSTATE_NOT_PERMITTED'), 403);
 			}
 		}
 
@@ -261,9 +261,9 @@ class SecretaryModelProduct extends \Joomla\CMS\MVC\Model\AdminModel
 	 */
 	public function batch($commands, $pks, $contexts)
 	{
-		\Secretary\Helpers\Batch::batch('products', $commands, $pks, $contexts);
+		$done = \Secretary\Helpers\Batch::batch($this, 'products', $commands, $pks);
 		$this->cleanCache();
-		
-        return true;
+
+		return $done;
 	}
 }

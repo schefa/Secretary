@@ -171,12 +171,9 @@ class SecretaryControllerTime extends Secretary\Controller\Form
 			->from($db->quoteName('#__secretary_tasks'))
 			->where($db->quoteName('projectID') . ' = ' . (int) $projectID);
 
-		foreach ($db->setQuery($query)->loadObjectList() as $task)
+		foreach (\Secretary\Helpers\Times::copyTasks($db->setQuery($query)->loadObjectList(), $newId) as $error)
 		{
-			// insertObject() quotes the values itself.
-			unset($task->id, $task->asset_id);
-			$task->projectID = $newId;
-			$db->insertObject('#__secretary_tasks', $task);
+			$this->app->enqueueMessage($error, 'warning');
 		}
 	}
 
@@ -206,12 +203,16 @@ class SecretaryControllerTime extends Secretary\Controller\Form
 	{
 		\Joomla\CMS\Session\Session::checkToken() or jexit(\Joomla\CMS\Language\Text::_('JINVALID_TOKEN'));
 
-		$id = $this->app->input->getString('id');
-		$id = Secretary\Security::encryptor('open', $id);
-		$msg = \Secretary\Helpers\Times::subscription();
-		$this->setMessage($msg);
-		$this->setRedirect(\Joomla\CMS\Router\Route::_('index.php?option=com_secretary&view=time&id=' . $id . '&extension=' . $this->extension, false));
-		
+		[$message, $type, $event] = \Secretary\Helpers\Times::subscription();
+		$this->setMessage($message, $type);
+
+		// Back to the event, or to the events if it cannot be shown: the
+		// single view of a missing or hidden event is an error page.
+		$url = empty($event)
+			? 'index.php?option=com_secretary&view=times&extension=events'
+			: 'index.php?option=com_secretary&view=time&id=' . (int) $event->id . '&extension=' . $event->extension;
+		$this->setRedirect(\Joomla\CMS\Router\Route::_($url, false));
+
         return true;
 	}
 }

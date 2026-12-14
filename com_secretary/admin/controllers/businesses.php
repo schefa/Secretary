@@ -43,7 +43,7 @@ class SecretaryControllerBusinesses extends Secretary\Controller\Admin
 
 		if (!(\Secretary\Helpers\Access::checkAdmin()))
 		{
-			throw new \RuntimeException(\Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSION_FAILED'), 100);
+			throw new \RuntimeException(\Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSION_FAILED'), 403);
 			
             return false;
 		}

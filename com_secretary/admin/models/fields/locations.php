@@ -15,16 +15,21 @@ class JFormFieldLocations extends \Joomla\CMS\Form\Field\ListField
 
 	protected $type = 'locations';
 
+	/**
+	 * Locations are shared by all businesses (like templates): every one the
+	 * user may see is offered, whichever business is active.
+	 *
+	 * @return  object[]  Options
+	 */
 	public function getOptions()
 	{
 		$user = \Secretary\Joomla::getUser();
-		$business = \Secretary\Application::company();
 		$extension = (string) $this->element['extension'];
 		$html = array();
 
 		$db = \Secretary\Database::getDBO();
 
-		$where = array('business = ' . intval($business['id']));
+		$where = array();
 		
         if (!empty($extension))
 		{
@@ -50,17 +55,24 @@ class JFormFieldLocations extends \Joomla\CMS\Form\Field\ListField
 		return $html;
 	}
 
+	/**
+	 * The locations of a section for a list's filter, of all businesses as in
+	 * getOptions().
+	 *
+	 * @param   string   $view  Section
+	 * @param   integer  $not   A location to leave out
+	 *
+	 * @return  array  Filter title, then the locations
+	 */
 	public function getLocations($view, $not = NULL)
 	{
 		$user = \Secretary\Joomla::getUser();
 		$locations = array();
-		$business = \Secretary\Application::company();
 
 		$db = \Secretary\Database::getDBO();
 		$query = $db->getQuery(true)
 			->select("id,title")
 			->from($db->quoteName("#__secretary_locations"))
-			->where($db->qn('business') . ' = ' . intval($business['id']))
 			->where($db->quoteName('extension') . '=' . $db->quote($view))
 			->order('title ASC');
 

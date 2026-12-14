@@ -22,7 +22,7 @@ class SecretaryViewDatabase extends \Joomla\CMS\MVC\View\HtmlView
 		
         if (!$canSee || count($this->get('Errors') ?? []))
 		{
-			throw new Exception(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 500);
+			throw new Exception(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 403);
 		}
 
 		$model = $this->getModel('Database');

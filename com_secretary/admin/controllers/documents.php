@@ -37,7 +37,7 @@ class SecretaryControllerDocuments extends Secretary\Controller\Admin
 
 		if (!\Secretary\Joomla::getUser()->authorise('core.edit', 'com_secretary.document'))
 		{
-			throw new \RuntimeException(\Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSION_FAILED'), 100);
+			throw new \RuntimeException(\Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSION_FAILED'), 403);
 			
             return false;
 		}
@@ -53,12 +53,14 @@ class SecretaryControllerDocuments extends Secretary\Controller\Admin
 
 		if (!\Secretary\Joomla::getUser()->authorise('core.delete', 'com_secretary.product'))
 		{
-			throw new Exception(\Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSION_FAILED'), 100);
+			throw new Exception(\Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSION_FAILED'), 403);
 			
             return false;
 		}
 
-		$pks = $this->app->input->post->get('cid', array(), 'int');
+		// Documents of the active business only, as in the list they were
+		// picked from: their positions go into its products.
+		$pks = \Secretary\Helpers\Access::idsInActiveBusiness('document', $this->app->input->post->get('cid', array(), 'array'));
 
 		if (empty($pks))
 		{
@@ -82,7 +84,7 @@ class SecretaryControllerDocuments extends Secretary\Controller\Admin
 		
         if (!$user->authorise('core.create', 'com_secretary.document') || !$user->authorise('core.create', 'com_secretary.time'))
 		{
-			throw new \RuntimeException(\Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSION_FAILED'), 100);
+			throw new \RuntimeException(\Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSION_FAILED'), 403);
 			
             return false;
 		}
@@ -91,8 +93,8 @@ class SecretaryControllerDocuments extends Secretary\Controller\Admin
 
 		if (!empty($pks))
 		{
-			$msg = \Secretary\Helpers\Times::updateRepetitions("documents", $pks);
-			$this->setMessage($msg);
+			[$msg, $type] = \Secretary\Helpers\Times::updateRepetitions("documents", $pks);
+			$this->setMessage($msg, $type);
 		}
 		$this->setRedirect(\Joomla\CMS\Router\Route::_($this->repetitionRedirectUrl(), false));
 	}
@@ -108,12 +110,13 @@ class SecretaryControllerDocuments extends Secretary\Controller\Admin
 
 		if (!\Secretary\Joomla::getUser()->authorise('core.delete', 'com_secretary.time'))
 		{
-			throw new \RuntimeException(\Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSION_FAILED'), 100);
+			throw new \RuntimeException(\Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSION_FAILED'), 403);
 			
             return false;
 		}
 
-		$pks = $this->app->input->post->get('cid', array(), 'int');
+		// Repetitions of documents of the active business, as the popup lists them.
+		$pks = \Secretary\Helpers\Times::repetitionIdsInActiveBusiness('documents', $this->app->input->post->get('cid', array(), 'array'));
 
 		if (!empty($pks))
 		{

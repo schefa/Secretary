@@ -47,6 +47,42 @@ class JFormFieldSecretarySections extends \Joomla\CMS\Form\Field\ListField
 		);
 	}
 
+	/**
+	 * The icon of a section, empty for a section without one
+	 *
+	 * @param   string  $section  Section, as records store it
+	 *
+	 * @return  string  HTML
+	 */
+	public function getIcon($section)
+	{
+		return $this->getIcons()[(string) $section] ?? '';
+	}
+
+	/**
+	 * The name of a section, as plain text. Records of older releases keep
+	 * sections this one no longer has (messages, accountings): those are
+	 * named by their language string, else by the stored value.
+	 *
+	 * @param   string  $section  Section, as records store it
+	 *
+	 * @return  string
+	 */
+	public function getModuleName($section)
+	{
+		$section = (string) $section;
+		$modules = $this->getModulesArray();
+
+		if (isset($modules[$section]))
+		{
+			return $modules[$section];
+		}
+
+		$key = 'COM_SECRETARY_' . strtoupper($section);
+
+		return ($section !== '' && \Joomla\CMS\Factory::getLanguage()->hasKey($key)) ? \Joomla\CMS\Language\Text::_($key) : $section;
+	}
+
 	public function getOptions()
 	{
 		$result = $this->getModulesArray();
@@ -60,6 +96,16 @@ class JFormFieldSecretarySections extends \Joomla\CMS\Form\Field\ListField
 			{
 				unset($result[$unset]);
 			}
+		}
+
+		// A record keeps its section when the list does not offer it (one of
+		// an older release, or one this form leaves out): without the option
+		// the browser selects the first, and saving moves the record there.
+		$value = (string) $this->value;
+
+		if ($value !== '' && !isset($result[$value]))
+		{
+			$result[$value] = $this->getModuleName($value);
 		}
 
 		return $result;

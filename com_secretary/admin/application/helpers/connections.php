@@ -35,10 +35,15 @@ class Connections
         $db = \Secretary\Database::getDBO();
         $search = '%"id":"' . (int) $contact_id . '","note%';
 
+        // Times and tasks of the active business only, as in their list.
+        $business = \Secretary\Application::company();
+        $inBusiness = $db->qn('business') . ' = ' . (int) ($business['id'] ?? 0);
+
         $query = $db->getQuery(true);
         $query->select($db->quoteName(array('id', 'title', 'startDate', 'endDate')))
             ->from($db->qn('#__secretary_times'))
-            ->where('contacts LIKE ' . $db->quote($search));
+            ->where('contacts LIKE ' . $db->quote($search))
+            ->where($inBusiness);
 
         $db->setQuery($query);
         $items = $db->loadObjectList();
@@ -46,7 +51,8 @@ class Connections
         $query = $db->getQuery(true);
         $query->select($db->quoteName(array('id', 'title', 'startDate', 'endDate')))
             ->from($db->qn('#__secretary_tasks'))
-            ->where('contacts LIKE ' . $db->quote($search));
+            ->where('contacts LIKE ' . $db->quote($search))
+            ->where($inBusiness);
 
         $db->setQuery($query);
         $tasks = $db->loadObjectList();

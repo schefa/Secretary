@@ -32,6 +32,23 @@ abstract class Products
 		'total' => true,
 	);
 
+	/**
+	 * A line item's net amount, which the counting adds to its product: the
+	 * line's total, less its tax where the document's prices include it.
+	 *
+	 * @param   array    $product  Line item (total, taxRate)
+	 * @param   integer  $taxtype  The document's TaxCalc::TAX_* type
+	 *
+	 * @return  float
+	 */
+	public static function lineSubtotal(array $product, $taxtype)
+	{
+		$total = floatval($product['total'] ?? 0);
+		$rate  = max(0, floatval($product['taxRate'] ?? 0));
+
+		return ((int) $taxtype === TaxCalc::TAX_INCLUSIVE) ? $total / (1 + $rate / 100) : $total;
+	}
+
 	/** 
 	 * Updates products information
 	 * 
@@ -50,9 +67,13 @@ abstract class Products
 		}
 
 		$db = \Secretary\Database::getDBO();
+		$business = \Secretary\Application::company();
 		$query = $db->getQuery(true);
 		$query->select($db->qn(array("id", "createdEntry", "catid", "items", "taxtype", "fields")));
 		$query->from($db->qn('#__secretary_documents'));
+
+		// The products updated are the active business's, so the documents are too.
+		$query->where($db->qn('business') . ' = ' . (int) ($business['id'] ?? 0));
 
 		if (!empty($ids))
 		{
@@ -97,16 +118,7 @@ abstract class Products
 								$product['taxRate'] = 0;
 							}
 
-							if ($document->taxtype == 1)
-							{
-								// Mwst inklusiv
-								$product['subtotal'] = ($product['total'] / (1 + ($product['taxRate'] / 100)));
-								$product['total'] += round($product['subtotal'], 4);
-							}
-                            else
-							{
-								$product['subtotal'] = $product['total'];
-							}
+							$product['subtotal'] = self::lineSubtotal($product, $document->taxtype);
 
 							// Produktupdate
 							if ($parameter['pUsage'] == 1 || $parameter['pUsage'] == 2)

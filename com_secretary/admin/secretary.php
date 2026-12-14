@@ -35,7 +35,7 @@ $task = $app->input->get('task');
 
 if ($app->isClient('administrator') && !$app->getIdentity()->authorise('core.manage', 'com_secretary'))
 {
-	throw new Exception(Text::_('JERROR_ALERTNOAUTHOR'));
+	throw new Exception(Text::_('JERROR_ALERTNOAUTHOR'), 403);
 	
 	return false;
 }

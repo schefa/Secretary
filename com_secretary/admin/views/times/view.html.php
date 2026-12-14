@@ -41,7 +41,7 @@ class SecretaryViewTimes extends \Joomla\CMS\MVC\View\HtmlView
 		
 		$this->state		= $this->get('State');
 		$this->pagination	= $this->get('Pagination'); 
-		$this->projectExists = \Secretary\Database::getQuery('times', 'projects','extension','COUNT(*)','loadResult');
+		$this->projectExists = count(\Secretary\Helpers\Times::getProjects());
 		
 		$this->categoryId	= $this->state->get('filter.category');
 		
@@ -73,7 +73,7 @@ class SecretaryViewTimes extends \Joomla\CMS\MVC\View\HtmlView
 		$this->getYear();
 		$this->categories	= \Joomla\CMS\Form\FormHelper::loadFieldType('Categories', false)->getCategories( $this->view );
 		$this->states		= \Joomla\CMS\Form\FormHelper::loadFieldType('Secretarystatus', false)->getOptions( $this->view );
-		$this->projects     = \Secretary\Database::getQuery('times', 'projects', 'extension', 'id,title', 'loadObjectList'); 
+		$this->projects     = \Secretary\Helpers\Times::getProjects();
 		
 		
 		$uhrzeitJetzt = ($this->listscale == 'hours') ? " h:i:s":"";

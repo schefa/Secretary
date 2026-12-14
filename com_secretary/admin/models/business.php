@@ -116,7 +116,7 @@ class SecretaryModelBusiness extends \Joomla\CMS\MVC\Model\AdminModel
 			self::$_item[$pk] = $item;
 		}
 
-		return self::$_item[$pk];
+		return self::$_item[$pk] ?? false;
 	}
 
 	/**
@@ -138,7 +138,7 @@ class SecretaryModelBusiness extends \Joomla\CMS\MVC\Model\AdminModel
 		{
 			if (!$user->authorise('core.create', 'com_secretary.business') || ($pk > 0 && !$user->authorise('core.edit.own', 'com_secretary.business.' . $pk)))
 			{
-				throw new Exception(\Joomla\CMS\Language\Text::_('JLIB_APPLICATION_ERROR_EDITSTATE_NOT_PERMITTED'));
+				throw new Exception(\Joomla\CMS\Language\Text::_('JLIB_APPLICATION_ERROR_EDITSTATE_NOT_PERMITTED'), 403);
 			}
 		}
 
@@ -224,14 +224,14 @@ class SecretaryModelBusiness extends \Joomla\CMS\MVC\Model\AdminModel
 		// Access check 
 		if (!$user->authorise('core.edit', 'com_secretary.business'))
 		{
-			throw new Exception(\Joomla\CMS\Language\Text::_('JLIB_APPLICATION_ERROR_EDITSTATE_NOT_PERMITTED'));
+			throw new Exception(\Joomla\CMS\Language\Text::_('JLIB_APPLICATION_ERROR_EDITSTATE_NOT_PERMITTED'), 403);
 		}
 
 		$business = $this->getTable();
 		
         if (!$business->load((int) $id))
 		{
-			throw new Exception(\Joomla\CMS\Language\Text::_('COM_SECRETARY_NOT_FOUND'));
+			throw new Exception(\Joomla\CMS\Language\Text::_('COM_SECRETARY_NOT_FOUND'), 404);
 		}
 
 		// Reset the home fields for all

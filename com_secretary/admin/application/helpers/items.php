@@ -209,7 +209,7 @@ class Items
 			$query = $db->getQuery(true);
 			$query->select('id,hard,title,standard')
 				->from($db->qn('#__secretary_fields'))
-				->where($db->qn('extension') . '=' . $db->quote($extension) . ' OR ' . $db->qn('extension') . '=' . $db->quote("system"))
+				->whereIn($db->qn('extension'), array($extension, 'system'), \Joomla\Database\ParameterType::STRING)
 				->where($db->qn('required') . '=1')
 				->order('id');
 			$db->setQuery($query);

@@ -9,32 +9,43 @@ defined('_JEXEC') or die;
 
 $user	= \Joomla\CMS\Factory::getUser();
 
+// Categories of the active business, as the component lists them.
+$folders = function ($extension) use ($business)
+{
+    $db = \Secretary\Database::getDBO();
+
+    return \Secretary\Database::getObjectList('folders', array('id', 'title'), array(
+        $db->qn('extension') . ' = ' . $db->quote($extension),
+        $db->qn('business') . ' = ' . (int) ($business['id'] ?? 0),
+    ));
+};
+
 $showDocuments   = (int) $params->get('showDocuments',0);
 
 if ($showDocuments === 1)
 {
-    $documents = \Secretary\Database::getQuery('folders', 'documents','extension','id,title','loadObjectList');
+    $documents = $folders('documents');
 }
 
 $showSubjects   = (int) $params->get('showSubjects',0);
 
 if ($showSubjects === 1)
 {
-    $subjects = \Secretary\Database::getQuery('folders', 'subjects','extension','id,title','loadObjectList');
+    $subjects = $folders('subjects');
 }
 
 $showProducts   = (int) $params->get('showProducts',0);
 
 if ($showProducts === 1)
 {
-    $products = \Secretary\Database::getQuery('folders', 'products','extension','id,title','loadObjectList');
+    $products = $folders('products');
 }
 
 $showTimes   = (int) $params->get('showTimes',0);
 
 if ($showTimes === 1)
 {
-    $times = \Secretary\Database::getQuery('folders', 'times','extension','id,title','loadObjectList');
+    $times = $folders('times');
 }
 
 ?>
