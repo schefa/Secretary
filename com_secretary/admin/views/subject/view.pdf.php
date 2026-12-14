@@ -23,6 +23,13 @@ class SecretaryViewSubject extends \Joomla\CMS\MVC\View\HtmlView
 	{ 
 		$section                  = 'subject';
 		$this->item	              = $this->get('Item');
+
+		// A missing record (deleted, or a stale link).
+		if (empty($this->item))
+		{
+			throw new \Exception(\Joomla\CMS\Language\Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+		}
+
 		$this->defaultTemplate    = \Secretary\Helpers\Templates::getTemplate($this->item->template);
 
 		// Permission 
@@ -30,11 +37,11 @@ class SecretaryViewSubject extends \Joomla\CMS\MVC\View\HtmlView
 		
         if ( $this->_layout == 'edit' && !$check )
 		{
-			throw new \RuntimeException(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 500);
+			throw new \RuntimeException(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 403);
 		}
         elseif ( false === \Secretary\Helpers\Access::show($section, $this->item->id,  $this->item->created_by) )
 		{
-			throw new \RuntimeException(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 500);
+			throw new \RuntimeException(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 403);
 		}
         elseif (empty($this->defaultTemplate))
 		{

@@ -510,7 +510,9 @@ class SecretaryControllerAjax extends \Joomla\CMS\MVC\Controller\FormController
 	 */
 	public function checkDocumentNumber()
 	{
-		$nr = $this->input->getInt('nr');
+		// Encoded as the form's filter stores it (see document.xml), so that
+		// "RE-12" or "R&D-1" are compared with what was saved.
+		$nr = \Secretary\Utilities::cleaner((string) $this->input->getRaw('nr'));
 		$catid = $this->input->getInt('catid');
 		$id = $this->input->getInt('id');
 
@@ -527,28 +529,26 @@ class SecretaryControllerAjax extends \Joomla\CMS\MVC\Controller\FormController
 			
             if (!empty($usedNr))
 			{
-				sort($usedNr);
-				$up = $nr + 5;
-				$down = ($nr - 5 > 0) ? ($nr - 5) : ($nr + 1);
-				$range = range($down, $up);
 				echo '<div class="alert alert-warning number-in-use"><span class="tiny-text">' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_ERROR_DOUBLE_NO') . '</span><ul>';
 
-				for ($i = 0; $i < count($usedNr ?? []); $i++)
+				// The numbers around a plain number, taken or free. The values
+				// are HTML-encoded already (see cleaner()).
+				if (ctype_digit($nr))
 				{
-					echo '<li>';
-					
-                    if ($range[$i] != $usedNr[$i])
+					$used = array_map('intval', $usedNr);
+
+					for ($i = max(1, (int) $nr - 5); $i <= (int) $nr + 5; $i++)
 					{
-						echo '<span class="no-is-free">' . \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_THIS_IS_FREE', $range[$i]) . '</span>';
-						unset($range[$i]);
-						$range = array_values($range);
+						echo '<li>' . (in_array($i, $used, true)
+							? '<span class="no-is-used">' . $i . '</span>'
+							: '<span class="no-is-free">' . \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_THIS_IS_FREE', $i) . '</span>') . '</li>';
 					}
-                    else
-					{
-						echo '<span class="no-is-used">' . $usedNr[$i] . '</span>';
-					}
-					echo '</li>';
-                }
+				}
+				else
+				{
+					echo '<li><span class="no-is-used">' . $nr . '</span></li>';
+				}
+
 				echo '</ul></div>';
 			}
 		}
@@ -596,39 +596,17 @@ class SecretaryControllerAjax extends \Joomla\CMS\MVC\Controller\FormController
 			$group = $input->getVar('group');
 			$value = $input->getInt('value');
 
-			// Create com_secretary Asset if empty
-			$db->setQuery('SELECT id FROM #__assets WHERE name LIKE "com_secretary"');
-			$parentAssetId = $db->loadResult();
-			
-            if (empty($parentAssetId))
-			{
-				$parentAsset = new stdClass;
-				$parentAsset->name = 'com_secretary';
-				$parentAsset->title = \Joomla\CMS\Language\Text::_('COM_SECRETARY_COMPONENT');
-				$parentAsset->parent_id = 1;
-				$parentAsset->level = 1;
-				$parentAsset->rules = '{}';
-				$result = $db->insertObject('#__assets', $parentAsset);
-            }
+			// A section of the permission grid; its asset, created in its place
+			// in the tree if missing.
+			$sections = array_diff_key(\Secretary\Application::$sections, array('system' => 1, 'item' => 1));
+			$assetName = ($section === 'component') ? 'com_secretary' : 'com_secretary.' . $section;
+			$asset = new \Joomla\CMS\Table\Asset($db);
 
-			$plural = $section;
-			
-            if ($section == 'component')
+			if (!is_string($section) || !isset($sections[$section])
+				|| !$asset->load(\Secretary\Assets::sectionId($section)) || $asset->name !== $assetName)
 			{
-                $assetName = 'com_secretary';
-            }
-            else
-			{
-                        $assetName = 'com_secretary.' . $section;
-            }
-
-			// Get Asset if exists
-			$asset = \Joomla\CMS\Table\Table::getInstance('Asset');
-			$asset->loadByName($assetName);
-
-			$asset_id = $asset->id;
-			$asset->name = $assetName;
-			$asset->title = \Joomla\CMS\Language\Text::_('COM_SECRETARY_' . strtoupper($plural));
+				$this->app->close();
+			}
 
 			// Get current rules
             if (!empty($asset->rules))
@@ -657,12 +635,6 @@ class SecretaryControllerAjax extends \Joomla\CMS\MVC\Controller\FormController
 
 			$asset->rules = json_encode($rules);
 			$asset->store();
-
-			// There's a problem with parent_id and level
-            if (!($asset_id > 0))
-			{
-                \Secretary\Helpers\Access::setParentIdAssets($assetName, $section);
-            }
 
 			// Set Rules for secretary_settings
 			\Secretary\Helpers\Access::updateSecretaryRules();

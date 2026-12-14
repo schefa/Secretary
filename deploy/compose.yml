@@ -66,7 +66,6 @@ services:
       args:
         JOOMLA_VERSION: "${JOOMLA_VERSION}"
     volumes:
-      - joomla6_html:/var/www/html
       - ./joomla-dev/.htaccess:/var/www/html/.htaccess:ro
       - ./joomla-dev/robots.txt:/var/www/html/robots.txt:ro
       - ./joomla-dev/php.ini:/usr/local/etc/php/php.ini:ro
@@ -148,6 +147,5 @@ networks:
 volumes:
   mysql_data:
   dev_logs:
-  joomla6_html:
   cache:
     driver: local

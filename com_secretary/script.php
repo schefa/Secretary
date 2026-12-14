@@ -149,6 +149,14 @@ class com_secretaryInstallerScript
 					self::$_helper->_update_3_2_0();
 				}
 
+				// Assets misplaced by earlier versions (see Secretary\Assets::repair())
+				require_once JPATH_ADMINISTRATOR . '/components/com_secretary/application/Secretary.php';
+
+				foreach (\Secretary\Assets::repair() as $line)
+				{
+					$this->message .= '<p>' . htmlspecialchars($line, ENT_QUOTES, 'UTF-8') . '</p>';
+				}
+
 				break;
 
 			case 'install':

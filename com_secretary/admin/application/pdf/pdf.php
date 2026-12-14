@@ -65,6 +65,16 @@ return new DomPDFStrategy;
         return $this->_strategy;
     }
 
+    /**
+     * Renders a PDF and sends it to the browser or, with $config['return'],
+     * returns it (an e-mail attachment).
+     *
+     * @param   string  $html    Body
+     * @param   string  $css     Style sheet
+     * @param   array   $config  title, dpi, format, header, footer, margins, return
+     *
+     * @return  string|null  The PDF with $config['return']
+     */
     public function execute($html, $css, $config = array())
     {
         $this->_strategy = $this->getStrategy();
@@ -98,9 +108,16 @@ return new DomPDFStrategy;
             $config['mbottom'] = isset($margins[3]) ? $margins[3] : 10;
         }
 
+        if (!empty($config['return']))
+        {
+            return $this->_strategy->output($html, $css, $config);
+        }
+
         ob_clean();
         $this->_strategy->output($html, $css, $config);
         ob_end_flush();
+
+        return null;
     }
 }
 
@@ -108,5 +125,10 @@ namespace Secretary\PDF;
 
 interface IPDFStrategy
 {
+    /**
+     * Sends the PDF to the browser or, with $config['return'], returns it.
+     *
+     * @return  string|null
+     */
     public function output($html, $css, $config);
 }

@@ -63,6 +63,46 @@ class SecretaryTableProduct extends \Joomla\CMS\Table\Table
 
         $data['created_by']    = (!empty($this->created_by)) ? $this->created_by : \Secretary\Joomla::getUser()->id;
 
+        // An empty price, stock limit or tax rate is 0, which the code reads
+        // as not set, like NULL: the columns take no '' in strict SQL mode.
+        foreach (array('taxRate', 'priceCost', 'priceSale', 'quantityMin', 'quantityMax') as $column)
+        {
+            if (array_key_exists($column, $data) && trim((string) $data[$column]) === '')
+            {
+                $data[$column] = 0;
+            }
+        }
+
+        // A new product's documents and history, which the form does not post:
+        // JSON lists, as the counting (Helpers\Products) decodes them. New is
+        // what the posted id says (a copy too: save as copy posts none).
+        if (empty($data['id']))
+        {
+            foreach (array('items', 'history') as $column)
+            {
+                if (empty($data[$column]))
+                {
+                    $data[$column] = '[]';
+                }
+            }
+        }
+
+        // Bought and sold quantities and totals are counted from the documents
+        // (Helpers\Products), not entered: the form's hidden copies are ignored,
+        // so a save cannot put back what the form was opened with. A new product
+        // starts at 0, as the counting adds to them in SQL (NULL stays NULL).
+        foreach (array('quantityBought', 'quantity', 'totalBought', 'total') as $column)
+        {
+            if (empty($data['id']))
+            {
+                $data[$column] = 0;
+            }
+            else
+            {
+                unset($data[$column]);
+            }
+        }
+
         // Data Fields
         $data['fields']    = (isset($data['fields'])) ? \Secretary\Helpers\Items::saveFields($data['fields']) : FALSE;
 
@@ -96,7 +136,8 @@ class SecretaryTableProduct extends \Joomla\CMS\Table\Table
             return false;
         }
 
-        if ($this->quantityMax < $this->quantityMin)
+        // A maximum of 0 is none
+        if ($this->quantityMax > 0 && $this->quantityMax < $this->quantityMin)
 		{
             $w = \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRODUCT_QUANTITYMAX') . ': ' . round($this->quantityMax, 2) . ' < ' . round($this->quantityMin, 2);
             $this->setError(\Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_ERROR_CHECK_THIS', $w));
@@ -122,12 +163,11 @@ class SecretaryTableProduct extends \Joomla\CMS\Table\Table
      * {@inheritDoc}
      * @see \Joomla\CMS\Table\Table::_getAssetParentId()
      */
-    protected function _getAssetParentId(\Joomla\CMS\Table\Table $table = null, $id = null)
+    protected function _getAssetParentId(?\Joomla\CMS\Table\Table $table = null, $id = null)
     {
-        $asset = self::getInstance('Asset');
-        $asset->loadByName('com_secretary.product');
-        
-        return $asset->id;
+        // Created in its place if missing, never null: Joomla would file the
+        // asset at the top of the tree.
+        return \Secretary\Assets::sectionId('product');
     }
 
     /**

@@ -175,7 +175,7 @@ class Templates
 		
         if (!empty($business['upload']) && $logoImage = \Secretary\Database::getQuery('uploads', $business['upload'], 'id', 'business,title,folder'))
 		{
-			$replace[] = \Secretary\Helpers\Uploads::getUploadFile($logoImage, '', '', TRUE);
+			$replace[] = \Secretary\Helpers\Uploads::getUploadImage($logoImage);
 		}
         else
 		{
@@ -305,7 +305,7 @@ class Templates
         if (isset($contact->upload) && $contact->upload > 0)
 		{
 			$item = \Secretary\Database::getQuery('uploads', $contact->upload);
-			$file = \Secretary\Helpers\Uploads::getUploadFile($item, '', '', TRUE);
+			$file = \Secretary\Helpers\Uploads::getUploadImage($item);
 		}
 		$replace[] = $file;
 
@@ -343,7 +343,7 @@ class Templates
         if ($productID->upload > 0)
 		{
 			$item = \Secretary\Database::getQuery('uploads', $productID->upload);
-			$file = \Secretary\Helpers\Uploads::getUploadFile($item, '', '', TRUE);
+			$file = \Secretary\Helpers\Uploads::getUploadImage($item);
 		}
 		$ersetzen[] = $file;
 
@@ -663,7 +663,7 @@ class Templates
 			'taxtotal' => $taxtotal,
 			'total' => $data['total'],
 			'paid' => floatval($data['paid']),
-			'total-remaining' => $data['total'] - floatval($data['paid']),
+			'total-remaining' => floatval($data['total']) - floatval($data['paid']),
 			'currency' => $currencySymbol,
 			'rabatt' => $data['rabatt'],
 			'deadline' => $deadlineDate->format("d.m.Y"),

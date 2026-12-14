@@ -15,17 +15,28 @@ use Secretary;
 
 class Admin extends AdminController
 {
-	private $redirectUrl;
+	/**
+	 * Where the list's actions return to. A list controller may set its own
+	 * before calling this constructor; the default is its list.
+	 *
+	 * @var  string
+	 */
+	protected $redirect_url;
 
 	public function __construct()
 	{
-		$this->redirectUrl = 'index.php?option=com_secretary&amp;view=' . $this->view_list;
 		parent::__construct();
+
+		// Only now: the parent constructor names the list (view_list).
+		if (empty($this->redirect_url))
+		{
+			$this->redirect_url = 'index.php?option=com_secretary&view=' . $this->view_list;
+		}
 	}
 
 	protected function postDeleteUrl()
 	{
-		$this->setRedirect(\Joomla\CMS\Router\Route::_($this->redirectUrl, false));
+		$this->setRedirect(\Joomla\CMS\Router\Route::_($this->redirect_url, false));
 	}
 
 	public function delete()
@@ -44,9 +55,12 @@ class Admin extends AdminController
 			{
 				$model = new $classname;
 				// Remove the items.
+				// The ids, also those of a group (the times list posts tasks as cid[task][])
+				$count = count($cid, COUNT_RECURSIVE) - count(array_filter($cid, 'is_array'));
+
 				if ($model->delete($cid))
 				{
-					$this->setMessage(\Joomla\CMS\Language\Text::plural($this->text_prefix . '_N_ITEMS_DELETED', count($cid ?? [])));
+					$this->setMessage(\Joomla\CMS\Language\Text::plural($this->text_prefix . '_N_ITEMS_DELETED', $count));
                 }
                 else
 				{
@@ -66,6 +80,12 @@ class Admin extends AdminController
 	{
 		// Check for request forgeries.
 		\Joomla\CMS\Session\Session::checkToken() or jexit(\Joomla\CMS\Language\Text::_('JINVALID_TOKEN'));
+		// Lists of records only: the dashboard and the reports have none.
+		if (!in_array($this->view_list, Secretary\Database::$secretary_tables, true))
+		{
+			throw new \Exception(\Joomla\CMS\Language\Text::sprintf('JLIB_APPLICATION_ERROR_TASK_NOT_FOUND', 'checkin'), 404);
+		}
+
 		$ids = $this->input->post->get('cid', array(), 'int');
 
 		$return = Secretary\Controller::checkin($this->view_list, $ids);
@@ -78,10 +98,10 @@ class Admin extends AdminController
 		}
         else
 		{
-			// Checkin succeeded. Counts the rows released, not the ids posted:
-			// locks the user may not release are left alone.
+			// Counts the rows released, not the ids posted: locks the user may
+			// not release are left alone. None released is no success.
 			$message = \Joomla\CMS\Language\Text::plural($this->text_prefix . '_N_ITEMS_CHECKED_IN', $return);
-			$this->setRedirect(\Joomla\CMS\Router\Route::_($this->redirect_url, false), $message);
+			$this->setRedirect(\Joomla\CMS\Router\Route::_($this->redirect_url, false), $message, ($return > 0) ? 'message' : 'warning');
 		}
 
         return $return !== false;

@@ -35,12 +35,12 @@ class SecretaryViewTimes extends \Joomla\CMS\MVC\View\HtmlView
 		
 		if ( !$this->canDo->get('core.show'))
 		{
-			throw new Exception( \Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR') , 500);
+			throw new Exception( \Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 403);
 		}
 		
 		$this->state		= $this->get('State');
 		$this->pagination	= $this->get('Pagination');
-		$this->projectExists = \Secretary\Database::getQuery('times', 'projects','extension','COUNT(*)','loadResult');
+		$this->projectExists = count(\Secretary\Helpers\Times::getProjects());
 		 
 		$this->categoryId	= $this->state->get('filter.category');
 		

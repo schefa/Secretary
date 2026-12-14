@@ -61,13 +61,13 @@ class MPDFStrategy implements IPDFStrategy
             }
         }
 
-        if (!empty($config['output']))
+        if (!empty($config['return']))
 		{
-            $mpdf->Output($config['output'][0], $config['output'][1]);
+            return $mpdf->Output('', \Mpdf\Output\Destination::STRING_RETURN);
         }
-        else
-		{
-            $mpdf->Output();
-        }
+
+        $mpdf->Output();
+
+        return null;
     }
 }

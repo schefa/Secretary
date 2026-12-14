@@ -92,8 +92,10 @@ class SecretaryModelLocations extends \Joomla\CMS\MVC\Model\ListModel
         // Join times
         if ($this->extension == 'times')
 		{
+            // Locations are shared, times belong to the active business.
+            $business = \Secretary\Application::company();
             $query->select("t.id AS time_id");
-            $query->leftJoin($db->quoteName("#__secretary_times", "t") . " ON t.location_id=a.id");
+            $query->leftJoin($db->quoteName("#__secretary_times", "t") . " ON t.location_id=a.id AND t.business = " . (int) ($business['id'] ?? 0));
             //	$query->where('t.extension = "locations"');
         }
 

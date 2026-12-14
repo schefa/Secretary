@@ -10,6 +10,11 @@ defined('_JEXEC') or die;
 
 class SecretaryModelItem extends \Joomla\CMS\MVC\Model\AdminModel
 {
+	/**
+	 * The sections edited as items, each with its table, form and layout
+	 */
+	public const EXTENSIONS = array('currencies', 'entities', 'fields', 'settings', 'status', 'uploads');
+
 	protected $app;
 	protected $business;
 	protected $extension;
@@ -24,6 +29,13 @@ class SecretaryModelItem extends \Joomla\CMS\MVC\Model\AdminModel
 	{
 		$this->app 			= \Secretary\Joomla::getApplication();
 		$this->extension	= $this->app->input->getCmd('extension', 'status');
+
+		// The extension names the table and form: only these are items
+		if (!in_array($this->extension, self::EXTENSIONS, true))
+		{
+			throw new Exception(\Joomla\CMS\Language\Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+		}
+
 		$this->business		= Secretary\Application::company();
 		parent::__construct($config);
 	}
@@ -69,7 +81,26 @@ class SecretaryModelItem extends \Joomla\CMS\MVC\Model\AdminModel
 		{
 			foreach ($this->getItem()->params as $key => $val)
 			{
-				$form->setFieldAttribute($key, 'default', $val);
+				// Attributes take text only: settings saved before 4.5.0 also
+				// hold the permission widgets' asset ids, an array
+				if (is_scalar($val))
+				{
+					$form->setFieldAttribute($key, 'default', $val);
+				}
+			}
+		}
+
+		// The cleaner filter stores text HTML-encoded. loadFormData() shows the
+		// title decoded; the other such values are too, else every save
+		// encodes them once more ("ver&amp;ouml;ffentlichen").
+		foreach ($form->getFieldset() as $field)
+		{
+			$name  = $field->fieldname;
+			$value = $form->getValue($name);
+
+			if ($name !== 'title' && is_string($value) && (string) $form->getFieldAttribute($name, 'filter') === 'Secretary\Utilities::cleaner')
+			{
+				$form->setValue($name, null, Secretary\Utilities::cleaner($value, true));
 			}
 		}
 
@@ -132,11 +163,11 @@ class SecretaryModelItem extends \Joomla\CMS\MVC\Model\AdminModel
 
 					if ($item->type === 'html')
 					{
-						$item->standard = strip_tags($item->standard, \Secretary\Helpers\Items::$allowedHTML);
+						$item->standard = strip_tags((string) $item->standard, \Secretary\Helpers\Items::$allowedHTML);
 					}
                     else
 					{
-						$item->standard = strip_tags($item->standard);
+						$item->standard = strip_tags((string) $item->standard);
 					}
 
 					break;
@@ -201,7 +232,7 @@ class SecretaryModelItem extends \Joomla\CMS\MVC\Model\AdminModel
 		// Access checks.
 		if (!$user->authorise('core.admin', 'com_secretary'))
 		{
-			throw new Exception(\Joomla\CMS\Language\Text::_('JLIB_APPLICATION_ERROR_EDITSTATE_NOT_PERMITTED'));
+			throw new Exception(\Joomla\CMS\Language\Text::_('JLIB_APPLICATION_ERROR_EDITSTATE_NOT_PERMITTED'), 403);
 		}
 
 		// Allow an exception to be thrown.
@@ -211,22 +242,36 @@ class SecretaryModelItem extends \Joomla\CMS\MVC\Model\AdminModel
 			if ($pk > 0)
 			{
 				$table->load($pk);
+
+				if ($this->extension === 'status' || $this->extension === 'fields')
+				{
+					$data = $this->keepLanguageKeys($data, $table, ($this->extension === 'status') ? array('title', 'description') : array('title'));
+				}
 			}
 
 			switch ($this->extension)
 			{
-				case 'activities':
-					$data['business'] = $this->business['id'];
-					break;
-
 				case 'fields':
 					if ($data['type'] == 'list')
 					{
 						$reOrder = array();
-						
-                        foreach ($data['values'] as $value)
+
+						// The form shows the values translated, as text (the
+						// browser decodes "Eintr&auml;ge"): one posted back
+						// unchanged keeps its stored language key
+						$stored = ($pk > 0) ? json_decode((string) $table->values, true) : null;
+
+                        foreach ((array) ($data['values'] ?? array()) as $value)
 						{
-							$reOrder[$value['key']] = $value['value'];
+							$key = $value['key'];
+
+							if (is_array($stored) && isset($stored[$key]) && is_string($stored[$key])
+								&& html_entity_decode(\Joomla\CMS\Language\Text::_($stored[$key]), ENT_QUOTES | ENT_HTML5, 'UTF-8') === $value['value'])
+							{
+								$value['value'] = $stored[$key];
+							}
+
+							$reOrder[$key] = $value['value'];
 						}
 						$data['values']	= json_encode($reOrder);
 					}
@@ -249,7 +294,10 @@ class SecretaryModelItem extends \Joomla\CMS\MVC\Model\AdminModel
 					// Get the original POST data
 					$data	= $this->app->input->post->getVar('jform', array(), 'post', 'array');
 
-					unset($data['id']);
+					// The permission widgets post their asset ids; their rules
+					// save on their own, and in the settings the ids broke the
+					// form (getForm())
+					unset($data['id'], $data['rules']);
 
 					$data['products_columns'] = $this->getAcceptedCols($data, 'products_columns', \Secretary\Helpers\Products::$selectedColumns);
 					$data['contacts_columns'] = $this->getAcceptedCols($data, 'contacts_columns', \Secretary\Helpers\Subjects::$selectedColumns);
@@ -259,44 +307,61 @@ class SecretaryModelItem extends \Joomla\CMS\MVC\Model\AdminModel
 					break;
 
 				case 'uploads':
-					$data['created'] = date('Y-m-d hh:mm:ss');
-					
-                    if ($data['id'] > 0)
-					{
-						$item = Secretary\Database::getQuery('uploads', $this->item->id, 'id', 'id,extension,itemID,business,title,folder');
-						$data['created'] = $item->created;
-						$data['folder'] = $item->folder;
-						$data['title'] = $item->title;
-					}
-
-					$data['business'] = $this->business['id'];
-					// Update Upload Document 
-					if ($user->authorise('core.upload', 'com_secretary'))
-					{
-						$files	= $this->app->input->files->get('jform');
-						
-                        if (isset($files['upload']['name']) && !empty($files['upload']['name']))
-						{
-							$data['title'] = date('Y-m-d') . '_' . $files['upload']['name'];
-							$data['folder'] = Secretary\Application::getSingularSection($data['extension']);
-							\Secretary\Helpers\Uploads::upload($data['folder'], $data['extension'], $data['upload_title'], $pk);
-						}
-                        elseif (!isset($data['upload_title']))
-						{
-							$this->setError(\Joomla\CMS\Language\Text::_('COM_SECRETARY_NO_FILE_SELECTED'));
-							
-                            return false;
-						}
-					}
-                    else
+					if (!$user->authorise('core.upload', 'com_secretary'))
 					{
 						$this->setError(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'));
-						
+
                         return false;
 					}
-					$data['title'] = (isset($table->title)) ? $table->title : $data['title'];
-					$data['folder'] = (isset($table->folder)) ? $table->folder : $data['folder'];
-					$data['extension'] = (isset($table->extension)) ? $table->extension : $data['extension'];
+
+					// A stored upload keeps its file, business, section, record
+					// and date: the form changes its description only.
+					if ($pk > 0)
+					{
+						foreach (array('business', 'extension', 'itemID', 'folder', 'title', 'created') as $column)
+						{
+							$data[$column] = $table->$column;
+						}
+
+						break;
+					}
+
+					// A new one is a file for the active business, in its
+					// section's folder, of no record yet
+					$files  = $this->app->input->files->get('jform');
+					$folder = Secretary\Application::getSingularSection($data['extension'] ?? '');
+
+					if (empty($files['upload']['name']))
+					{
+						$this->setError(\Joomla\CMS\Language\Text::_('COM_SECRETARY_NO_FILE_SELECTED'));
+
+                        return false;
+					}
+
+					if (empty($folder))
+					{
+						$this->setError(\Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_ERROR_CHECK_THIS', \Joomla\CMS\Language\Text::_('COM_SECRETARY_SECTION')));
+
+                        return false;
+					}
+
+					// The helper refuses a file too large or of a type not
+					// allowed, with its own message
+					$stored = \Secretary\Helpers\Uploads::upload($folder, $data['extension'], '', 0, $files);
+
+					if (empty($stored))
+					{
+						$this->setError(\Joomla\CMS\Language\Text::_('JLIB_MEDIA_ERROR_UPLOAD_INPUT'));
+
+                        return false;
+					}
+
+					$data['business']    = (int) $this->business['id'];
+					$data['itemID']      = 0;
+					$data['folder']      = $folder;
+					$data['title']       = basename($stored);
+					$data['created']     = date('Y-m-d H:i:s');
+					$data['description'] = (string) ($data['description'] ?? '');
 					break;
 			}
 
@@ -333,6 +398,42 @@ class SecretaryModelItem extends \Joomla\CMS\MVC\Model\AdminModel
 		$this->cleanCache();
 		
         return true;
+	}
+
+	/**
+	 * Keeps the stored language keys (COM_SECRETARY_STATUS_UNPUBLISHED) of
+	 * the values the form posts back unchanged: it shows their translation,
+	 * and storing that would lose every other language.
+	 *
+	 * @param array                    $data    the validated form data
+	 * @param \Joomla\CMS\Table\Table $table   the stored record
+	 * @param string[]                 $columns the translated columns
+	 * @return array the data to store
+	 */
+	private function keepLanguageKeys(array $data, $table, array $columns)
+	{
+		$form = $this->getForm(array(), false);
+
+		foreach ($columns as $column)
+		{
+			$stored = (string) ($table->$column ?? '');
+
+			if ($stored === '' || !isset($data[$column]))
+			{
+				continue;
+			}
+
+			// As getItem() and the form show it, through the form's filter
+			$shown    = Secretary\Utilities::cleaner(\Joomla\CMS\Language\Text::_($stored), true);
+			$filtered = $form->filter(array($column => $shown));
+
+			if (($filtered[$column] ?? null) === $data[$column])
+			{
+				$data[$column] = $stored;
+			}
+		}
+
+		return $data;
 	}
 
 	private function getAcceptedCols(&$data, $dataFieldName, $allCols, $standardIfEmpty = 'title')

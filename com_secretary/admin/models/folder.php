@@ -205,7 +205,7 @@ class SecretaryModelFolder extends \Joomla\CMS\MVC\Model\AdminModel
 			self::$_item[$pk] = $result;
 		}
 
-		return self::$_item[$pk];
+		return self::$_item[$pk] ?? false;
 	}
 
 	/**
@@ -268,7 +268,7 @@ class SecretaryModelFolder extends \Joomla\CMS\MVC\Model\AdminModel
 		{
 			if (!$user->authorise('core.create', 'com_secretary.' . $data['extension']) || (!$user->authorise('core.create', 'com_secretary.folder') || ($pk > 0 && !$user->authorise('core.edit.own', 'com_secretary.folder.' . $pk))))
 			{
-				throw new Exception(\Joomla\CMS\Language\Text::_('JLIB_APPLICATION_ERROR_EDITSTATE_NOT_PERMITTED'));
+				throw new Exception(\Joomla\CMS\Language\Text::_('JLIB_APPLICATION_ERROR_EDITSTATE_NOT_PERMITTED'), 403);
             }
 		}
 
@@ -373,9 +373,9 @@ class SecretaryModelFolder extends \Joomla\CMS\MVC\Model\AdminModel
 	 */
 	public function batch($commands, $pks, $contexts)
 	{
-		$return = \Secretary\Helpers\Batch::batch('folders', $commands, $pks, $contexts);
+		$done = \Secretary\Helpers\Batch::batch($this, 'folders', $commands, $pks);
 		$this->cleanCache();
-		
-        return true;
+
+		return $done;
 	}
 }

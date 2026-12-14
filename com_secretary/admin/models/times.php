@@ -127,80 +127,57 @@ class SecretaryModelTimes extends \Joomla\CMS\MVC\Model\ListModel
 	protected function getListQuery()
 	{
 		$db		= \Secretary\Database::getDBO();
-		$query	= $db->getQuery(true);
-
-		$wheres = array();
-		$where1 = array();
-		$where2 = array();
 
 		$countTasks = 'select COUNT(*) from #__secretary_tasks where ' . $db->qn('projectID') . ' = time.id';
 
+		// The first part of the UNION selects the times, the second their
+		// tasks. Each condition is bracketed: they are joined with AND.
+		// Times and tasks of the active business only; a task row shows its
+		// project, so both have to be.
+		$business = (int) ($this->business['id'] ?? 0);
+		$where1 = array('time.business = ' . $business);
+		$where2 = array('time.business = ' . $business, 'task.business = ' . $business);
+
 		// Filter by search in title
 		$search = $this->getState('filter.search');
-		
+
         if (!empty($search))
 		{
 			$search = $db->Quote('%' . $db->escape($search, true) . '%');
-			$where1[] = ' ( time.title LIKE ' . $search . ')';
-			$where2[] = ' ( time.title LIKE ' . $search . ') OR ( task.title LIKE ' . $search . ')';
+			$where1[] = '(time.title LIKE ' . $search . ')';
+			$where2[] = '(time.title LIKE ' . $search . ' OR task.title LIKE ' . $search . ')';
 		}
 
 		// Filter by published state
 		$published = $this->getState('filter.state');
-		
+
         if (is_numeric($published))
 		{
-			if (count($where1 ?? []) > 0)
-			{
-				$where1[] = ' AND ';
-				$where2[] = ' AND ';
-            }
-			$where1[] = ' (time.state = ' . (int) $published . ' )';
-			$where2[] = ' (task.state = ' . (int) $published . ' )';
+			$where1[] = '(time.state = ' . (int) $published . ')';
+			$where2[] = '(task.state = ' . (int) $published . ')';
 		}
-
-		// Filter by search in title
-		$month = $this->getState('filter.month');
-		$day = $this->getState('filter.day');
 
 		// Filter by a single or group of folders.
 		$categoryId = $this->getState('filter.category');
-		
+
         if (!empty($categoryId))
 		{
-			if (count($where1 ?? []) > 0)
-			{
-				$where1[] = ' AND ';
-				$where2[] = ' AND ';
-            }
 			// Cast here as well: a session saved before the int filter still
 			// holds whatever was posted.
-			$where1[] = ' time.catid = ' . (int) $categoryId;
-			$where2[] = ' time.catid = ' . (int) $categoryId;
+			$where1[] = 'time.catid = ' . (int) $categoryId;
+			$where2[] = 'time.catid = ' . (int) $categoryId;
 		}
 
 		if (!empty($this->extension))
 		{
 			$additionalExtension = ($this->extension === 'tasks') ? ',"projects"' : '';
-			
-            if (count($where1 ?? []) > 0)
-			{
-				$where1[] = ' AND ';
-				$where2[] = ' AND ';
-			}
-			$where1[] = ' time.extension IN (' . $db->quote($this->extension) . $additionalExtension . ')';
-			$where2[] = ' time.extension IN (' . $db->quote($this->extension) . $additionalExtension . ')';
+			$where1[] = 'time.extension IN (' . $db->quote($this->extension) . $additionalExtension . ')';
+			$where2[] = 'time.extension IN (' . $db->quote($this->extension) . $additionalExtension . ')';
 		}
 
-		if (count($where1 ?? []) > 0)
-		{
-			$where1 = array_merge(array('WHERE ', implode($where1)));
-			$where2 = array_merge(array('WHERE ', implode($where2)));
-		}
+		$where1 = ' WHERE ' . implode(' AND ', $where1);
+		$where2 = ' WHERE ' . implode(' AND ', $where2);
 
-
-		$db		= \Secretary\Database::getDBO();
-		
         if (Secretary\Database::getDbType() == 'postgresql')
 		{
 			$timeOrderingStr = "  time.ordering || '_' ||  0 ";
@@ -219,7 +196,7 @@ class SecretaryModelTimes extends \Joomla\CMS\MVC\Model\ListModel
         				select SUM(totaltime) from #__secretary_tasks where ' . $db->qn('projectID') . ' = time.id
         				) as worktime,null as totaltime,null as calctime,null as level,null as progress
 				FROM #__secretary_times time 
-        		' . implode($where1) . "
+        		' . $where1 . "
 				)
 				UNION
 				(SELECT
@@ -229,7 +206,7 @@ class SecretaryModelTimes extends \Joomla\CMS\MVC\Model\ListModel
 						null as worktime,task.totaltime as totaltime,task.calctime as calctime,task.level as level,task.progress as progress
 				FROM #__secretary_times time
 				RIGHT JOIN #__secretary_tasks task ON (' . $db->qn('task.projectID') . '  = time.id)
-        		' . implode($where2) . '
+        		' . $where2 . '
 				)
 		';
 
@@ -410,18 +387,23 @@ class SecretaryModelTimes extends \Joomla\CMS\MVC\Model\ListModel
 			$db		= \Secretary\Database::getDBO();
 			$query	= $db->getQuery(true);
 
+			// Times of the active business only. The date condition is one
+			// bracketed OR, as Joomla joins the where() calls with AND.
+			$inBusiness = $db->qn("business") . " = " . (int) ($this->business['id'] ?? 0);
+
 			$query->select($db->qn(array("id", "extension", "title", "startDate", "endDate", "fields", "created_by")))
 				->from($db->qn("#__secretary_times"))
-				->where("
-						(" . $db->qn("startDate") . " BETWEEN '" . $startDay . " 00:00:00' AND '" . $endDay . " 23:59:59') OR 
+				->where($inBusiness)
+				->where("(
+						(" . $db->qn("startDate") . " BETWEEN '" . $startDay . " 00:00:00' AND '" . $endDay . " 23:59:59') OR
 						(" . $db->qn("endDate") . " BETWEEN '" . $startDay . " 00:00:00' AND '" . $endDay . " 23:59:59') OR
 						(" . $db->quote($startDay) . "
-							BETWEEN 
-								( SELECT " . $db->qn("startDate") . " FROM #__secretary_times WHERE " . $db->qn("startDate") . " <= " . $db->quote($startDay) . " ORDER BY " . $db->qn("startDate") . " ASC LIMIT 1) 
-							AND 
-								( SELECT " . $db->qn("endDate") . " FROM #__secretary_times WHERE " . $db->qn("endDate") . " >= " . $db->quote($endDay) . " ORDER BY " . $db->qn("endDate") . "  DESC LIMIT 1)
+							BETWEEN
+								( SELECT " . $db->qn("startDate") . " FROM #__secretary_times WHERE " . $inBusiness . " AND " . $db->qn("startDate") . " <= " . $db->quote($startDay) . " ORDER BY " . $db->qn("startDate") . " ASC LIMIT 1)
+							AND
+								( SELECT " . $db->qn("endDate") . " FROM #__secretary_times WHERE " . $inBusiness . " AND " . $db->qn("endDate") . " >= " . $db->quote($endDay) . " ORDER BY " . $db->qn("endDate") . "  DESC LIMIT 1)
 						)
-					");
+					)");
 
 			if (!empty($this->extension))
 			{
@@ -460,22 +442,27 @@ class SecretaryModelTimes extends \Joomla\CMS\MVC\Model\ListModel
 		$months	= date('m', strtotime($year . "W" . $week . 7));
 		$endWeekDay = $year . '-' . $months . '-' . $days;
 
+		// Times of the active business only. The date condition is one
+		// bracketed OR, as Joomla joins the where() calls with AND.
+		$inBusiness = $db->qn("business") . " = " . (int) ($this->business['id'] ?? 0);
+
 		$query	= $db->getQuery(true);
 		$query->select("id,extension,title,startDate,endDate,fields,created_by");
 		$query->from($db->qn("#__secretary_times"));
-		
+		$query->where($inBusiness);
+
         if (!empty($this->extension))
 		{
 			$query->where('extension =' . $db->quote($this->extension));
 		}
-		$query->where("(startDate BETWEEN '" . $startWeekDay . " 00:00:00' AND '" . $endWeekDay . " 23:59:59')
+		$query->where("((startDate BETWEEN '" . $startWeekDay . " 00:00:00' AND '" . $endWeekDay . " 23:59:59')
                     OR (endDate BETWEEN '" . $startWeekDay . " 00:00:00' AND '" . $endWeekDay . " 23:59:59')
                     OR (" . $db->quote($startWeekDay) . "
-						BETWEEN 
-                            ( SELECT startDate FROM #__secretary_times WHERE startDate <= " . $db->quote($startWeekDay) . " ORDER BY startDate ASC LIMIT 1) 
-						AND 
-							( SELECT endDate FROM #__secretary_times WHERE endDate >= " . $db->quote($endWeekDay) . " ORDER BY endDate DESC LIMIT 1)
-					)");
+						BETWEEN
+                            ( SELECT startDate FROM #__secretary_times WHERE " . $inBusiness . " AND startDate <= " . $db->quote($startWeekDay) . " ORDER BY startDate ASC LIMIT 1)
+						AND
+							( SELECT endDate FROM #__secretary_times WHERE " . $inBusiness . " AND endDate >= " . $db->quote($endWeekDay) . " ORDER BY endDate DESC LIMIT 1)
+					))");
 
 		$query->order('startDate ASC');
 

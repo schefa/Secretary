@@ -69,12 +69,11 @@ class SecretaryTableFolder extends \Joomla\CMS\Table\Table
 	 * {@inheritDoc}
 	 * @see \Joomla\CMS\Table\Table::_getAssetParentId()
 	 */
-	protected function _getAssetParentId(\Joomla\CMS\Table\Table $table = NULL, $id = NULL)
+	protected function _getAssetParentId(?\Joomla\CMS\Table\Table $table = NULL, $id = NULL)
 	{
-		$asset = self::getInstance('Asset');
-		$asset->loadByName('com_secretary.folder');
-		
-        return $asset->id;
+		// Created in its place if missing, never null: Joomla would file the
+		// asset at the top of the tree.
+		return \Secretary\Assets::sectionId('folder');
 	}
 
 	/**

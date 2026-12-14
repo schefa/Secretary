@@ -8,7 +8,7 @@
 defined('_JEXEC') or die;
 
 \Joomla\CMS\Form\FormHelper::addFieldPath(SECRETARY_ADMIN_PATH.'/models/fields');
-$modules = \Joomla\CMS\Form\FormHelper::loadFieldType('SecretarySections', false)->getIcons();
+$sections = \Joomla\CMS\Form\FormHelper::loadFieldType('SecretarySections', false);
 
 $user		= Secretary\Joomla::getUser();
 $canCheckin	= $user->authorise('core.manage', 'com_secretary');
@@ -74,12 +74,12 @@ else
                 {
                     ?>
                     <a class="hasTooltip" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CLICK_TO_EDIT'); ?>"  href="<?php echo \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&view=item&layout=edit&id='.(int) $item->id .'&extension='.$this->extension ); ?>">
-                    <?php echo $item->title; ?></a>
+                    <?php echo $this->escape($item->title); ?></a>
                 <?php }
                 else
                 {
                     ?>
-                    <?php echo $item->title; ?>
+                    <?php echo $this->escape($item->title); ?>
                 <?php } ?>
             </td>
             
@@ -123,7 +123,7 @@ else
                 <?php } ?>
             </td>
             
-            <td><?php echo $modules[$item->extension] ?? ''; ?></td>
+            <td><?php echo $sections->getIcon($item->extension); ?></td>
             <td><?php echo Secretary\Database::getQuery('businesses',$item->business,'id','title','loadResult'); ?></td>
             
             <td><?php \Secretary\Helpers\Uploads::getUploadFile($item, '', 40); ?></td>

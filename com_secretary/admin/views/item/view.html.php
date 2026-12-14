@@ -23,6 +23,14 @@ class SecretaryViewItem extends \Joomla\CMS\MVC\View\HtmlView
 	public function display($tpl = null)
 	{
 		$app		     = Secretary\Joomla::getApplication();
+
+		// An item has its edit form only (an upload's file opens with
+		// task=openFile). Any other layout does not exist.
+		if ($app->input->getCmd('layout') !== 'edit')
+		{
+			throw new \Exception(\Joomla\CMS\Language\Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+		}
+
 		$this->extension = $app->input->getCmd('extension');
 		$this->canDo	 = \Secretary\Helpers\Access::getActions('item');
 
@@ -30,15 +38,12 @@ class SecretaryViewItem extends \Joomla\CMS\MVC\View\HtmlView
 		
         if (!$user->authorise('core.admin', 'com_secretary'))
 		{
-			throw new Exception(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 500);
+			throw new Exception(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 403);
 		}
 
-		if ($this->extension !== 'plugins')
-		{
-			$this->item		= $this->get('Item');
-			$this->state	= $this->get('State');
-			$this->form		= $this->get('Form');
-		}
+		$this->item		= $this->get('Item');
+		$this->state	= $this->get('State');
+		$this->form		= $this->get('Form');
 
 		switch ($this->extension)
 		{
@@ -71,7 +76,7 @@ class SecretaryViewItem extends \Joomla\CMS\MVC\View\HtmlView
 				
                 if (!$canUpload)
 				{
-					throw new Exception(\Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSION_FAILED'));
+					throw new Exception(\Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSION_FAILED'), 403);
 				}
 
 				break;

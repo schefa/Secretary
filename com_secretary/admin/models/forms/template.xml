@@ -8,7 +8,6 @@
 		<field name="footer" type="textarea" class="fullwidth" rows="20" size="20" label="Header" hint="Footer" filter="safehtml" />
 		<field name="fields" type="textarea" label="COM_SECRETARY_FIELDS" />
 		<field name="css" type="textarea" class="form-control fullwidth" height="250" rows="10" size="10" label="COM_SECRETARY_CSS" filter="safehtml" />
-		<field name="business" type="businesses" label="COM_SECRETARY_BUSINESS" filter="intval" />
 		<field name="language" type="language" label="COM_SECRETARY_LANGUAGE" filter="Secretary\Utilities::cleaner" />
 		<field name="dpi" type="number" default="96" filter="intval" />
 		<field name="format" type="text" default="210mm;297mm" filter="Secretary\Utilities::cleaner" />

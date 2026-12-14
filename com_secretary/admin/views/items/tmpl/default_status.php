@@ -8,7 +8,7 @@
 defined('_JEXEC') or die;
 
 \Joomla\CMS\Form\FormHelper::addFieldPath(SECRETARY_ADMIN_PATH.'/models/fields');
-$modules = \Joomla\CMS\Form\FormHelper::loadFieldType('SecretarySections', false)->getModulesArray();
+$sections = \Joomla\CMS\Form\FormHelper::loadFieldType('SecretarySections', false);
 
 $user		= Secretary\Joomla::getUser();
 $canCheckin	= $user->authorise('core.manage',		'com_secretary');
@@ -91,7 +91,7 @@ $canCheckin	= $user->authorise('core.manage',		'com_secretary');
             <td><?php 
             if ( $item->extension !='root')
             {
-                echo $modules[$item->extension];
+                echo $this->escape($sections->getModuleName($item->extension));
             } ?></td>
             
         </tr>

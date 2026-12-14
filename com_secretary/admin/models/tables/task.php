@@ -90,12 +90,11 @@ class SecretaryTableTask extends \Joomla\CMS\Table\Table
 	 * {@inheritDoc}
 	 * @see \Joomla\CMS\Table\Table::_getAssetParentId()
 	 */
-	protected function _getAssetParentId(\Joomla\CMS\Table\Table $table = null, $id = null)
+	protected function _getAssetParentId(?\Joomla\CMS\Table\Table $table = null, $id = null)
 	{
-		$asset = self::getInstance('Asset');
-		$asset->loadByName('com_secretary.time');
-		
-        return $asset->id;
+		// Created in its place if missing, never null: Joomla would file the
+		// asset at the top of the tree.
+		return \Secretary\Assets::sectionId('time');
 	}
 
 	/**

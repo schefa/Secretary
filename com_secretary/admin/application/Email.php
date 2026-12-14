@@ -17,104 +17,132 @@ class Email
 {
 
 	/**
-	 * Send a document via email
-	 * 
-	 * @param array $data
-	 * @return string JSON response
+	 * Sends a document by e-mail with its PDF attached: to its contact, or
+	 * for a test to the current user. The PDF is rendered now, from the
+	 * document as it is, in whatever language the sender uses.
+	 *
+	 * @param   object|false  $item  Document as SecretaryModelDocument::getItem() gives it
+	 * @param   boolean       $test  Send to the current user; the document is not marked e-mailed
+	 *
+	 * @return  array  What the e-mail buttons show: msg, msgClass, result
 	 */
-	public static function emailDocument($data)
+	public static function emailDocument($item, $test = false)
 	{
-		$user = \Secretary\Joomla::getUser();
-		$business = \Secretary\Application::company();
-
 		$result = array(
-			'link' => 'index.php?option=com_secretary&task=document.edit&id=' . $data['id'] . '&catid=' . $data['catid'],
 			'msg' => Text::_('COM_SECRETARY_EMAIL_SENT_FAILED'),
 			'msgClass' => 'warning',
 			'result' => false
 		);
 
-		// No permission
-		if (!(\Secretary\Helpers\Access::checkAdmin()))
+		if (empty($item) || empty($item->id))
+		{
+			$result['msg'] .= ': ' . Text::_('JGLOBAL_RESOURCE_NOT_FOUND');
+
+			return $result;
+		}
+
+		// Super Users only, and only documents of the active business, as in
+		// the PDF view.
+		if (!\Secretary\Helpers\Access::checkAdmin() || !\Secretary\Helpers\Access::canSee('document', $item))
 		{
 			$result['msg'] = Text::_('COM_SECRETARY_PERMISSION_FAILED');
-			
-            return $result;
+
+			return $result;
 		}
 
-		// No contact
-		if (empty($data['fields']['message']['subject']))
+		// The message as saved in the e-mail dialog (getItem() fills an unsaved
+		// one from the category's template, without its text).
+		$fields = json_decode((string) \Secretary\Database::getQuery('documents', (int) $item->id, 'id', 'fields', 'loadResult'), true);
+		$fields = is_array($fields) ? $fields : array();
+		$message = (isset($fields['message']) && is_array($fields['message'])) ? $fields['message'] : array();
+
+		if (empty($message['subject']))
 		{
 			$result['msg'] = Text::_('COM_SECRETARY_EMAIL_SENT_FAILED_NO_SUBJECT');
-			
-            return $result;
+
+			return $result;
 		}
 
-		$category_title = self::getCategoryTitle($data['catid']);
-		$attachment = SECRETARY_ADMIN_PATH . '/uploads/' . $business['id'] . '/emails/' . $category_title . '-' . $data['createdEntry'] . '.pdf';
-
-		$name = $data['subject'][1];
-		$email = $data['subject'][6];
+		if ($test)
+		{
+			$user = \Secretary\Joomla::getUser();
+			$name = $user->name;
+			$email = $user->email;
+		}
+		else
+		{
+			$name = $item->subject[1] ?? '';
+			$email = $item->subject[6] ?? '';
+		}
 
 		if (empty($name) || empty($email))
 		{
 			$result['msg'] .= ': ' . Text::_('COM_SECRETARY_EMAIL_SENT_FAILED_NO_RECIPIENT');
-			
-            return $result;
+
+			return $result;
 		}
 
-		if (!empty($data['id']))
+		if (empty(\Secretary\Helpers\Templates::getTemplate((int) $item->template)))
 		{
-			$sent = self::email($name, $email, $data['fields']['message']['subject'], $data['fields']['message']['text'], $attachment);
+			$result['msg'] .= ': ' . Text::_('COM_SECRETARY_EMAIL_SENT_FAILED_NO_ATTACHMENT');
+			$result['msgClass'] = 'error';
 
-			if (is_bool($sent))
-			{
-				$db = \Secretary\Database::getDBO();
-
-				$data['fields']['message']['emailed'] = intval(time());
-				$fields = json_encode($data['fields'], true);
-
-				$query = $db->getQuery(true);
-				$query->update($db->quoteName("#__secretary_documents"));
-				$query->set($db->quoteName("fields") . "=" . $db->quote($fields));
-				$query->where($db->quoteName("id") . "=" . (int) $data['id']);
-				$db->setQuery($query);
-				$db->execute();
-
-				if ($sent)
-				{
-					$result['msg'] = Text::sprintf('COM_SECRETARY_EMAIL_SENT_TO', $email);
-				}
-                else
-				{
-					$result['msg'] = Text::_('COM_SECRETARY_EMAIL_SENT_FAILED');
-				}
-				$result['msgClass'] = 'success';
-				$result['result'] = $sent;
-			}
-            else
-			{
-				$result['msg'] = Text::_('COM_SECRETARY_EMAIL_SENT_FAILED') . ': ' . $sent->get('message');
-				$result['msgClass'] = 'error';
-				$result['result'] = false;
-			}
+			return $result;
 		}
+
+		try
+		{
+			$attachment = array(\Secretary\Helpers\Documents::pdfFileName($item) => \Secretary\Helpers\Documents::pdf($item, true));
+			$sent = self::email($name, $email, $message['subject'], $message['text'] ?? '', $attachment);
+		}
+		catch (\Throwable $e)
+		{
+			$result['msg'] .= ': ' . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
+			$result['msgClass'] = 'error';
+
+			return $result;
+		}
+
+		if ($sent !== true)
+		{
+			$result['msgClass'] = 'error';
+
+			return $result;
+		}
+
+		if (!$test)
+		{
+			$fields['message']['emailed'] = time();
+
+			$db = \Secretary\Database::getDBO();
+			$query = $db->getQuery(true)
+				->update($db->quoteName('#__secretary_documents'))
+				->set($db->quoteName('fields') . ' = ' . $db->quote(json_encode($fields)))
+				->where($db->quoteName('id') . ' = ' . (int) $item->id);
+			$db->setQuery($query)->execute();
+		}
+
+		$result['msg'] = Text::sprintf('COM_SECRETARY_EMAIL_SENT_TO', htmlspecialchars($email, ENT_QUOTES, 'UTF-8'));
+		$result['msgClass'] = 'success';
+		$result['result'] = true;
 
 		return $result;
 	}
 
 	/**
-	 * Method to send email via Joomla standard
-	 * 
-	 * @param string $contact_to
-	 * @param string $contact_to_email
-	 * @param string $headline
-	 * @param string $emailText
-	 * @param string $attachment
-	 * @throws Exception
-	 * @return boolean
+	 * Sends an e-mail through Joomla's mailer.
+	 *
+	 * @param   string  $contact_to        Recipient's name
+	 * @param   string  $contact_to_email  Recipient's address
+	 * @param   string  $headline          Subject
+	 * @param   string  $emailText         HTML body
+	 * @param   array   $attachments       File name => content
+	 *
+	 * @return  boolean  Whether the mailer sent it
+	 *
+	 * @throws  \Exception  From the mailer
 	 */
-	public static function email($contact_to, $contact_to_email, $headline, $emailText, $attachment = '')
+	public static function email($contact_to, $contact_to_email, $headline, $emailText, array $attachments = array())
 	{
 		$app = \Secretary\Joomla::getApplication();
 		$user = \Secretary\Joomla::getUser();
@@ -133,38 +161,16 @@ class Email
 		$mail->isHTML(true);
 		$mail->Encoding = 'base64';
 		
-        if (!empty($attachment))
+		foreach ($attachments as $fileName => $content)
 		{
-			$mail->addAttachment($attachment);
+			$type = (strtolower(substr($fileName, -4)) === '.pdf') ? 'application/pdf' : 'application/octet-stream';
+			$mail->addStringAttachment($content, $fileName, 'base64', $type);
 		}
 		$mail->addRecipient($contact_to_email, $contact_to);
 		$mail->setSender(array($mailfrom, $fromname));
 		$mail->setSubject($headline);
 		$mail->setBody($body);
 
-		try
-		{
-			$sent = $mail->Send();
-		}
-        catch (\Exception $e)
-		{
-			throw new Exception($e->getMessage());
-		}
-
-		return $sent;
-	}
-
-	/**
-	 * Method to get the category title which is the prefix of the email document attachment
-	 * 
-	 * @param int $catid
-	 * @return string title
-	 */
-	public static function getCategoryTitle($catid)
-	{
-		$categoryP = \Secretary\Database::getQuery('folders', (int) $catid, 'id', 'alias');
-		$alias = (!empty($categoryP->alias)) ? Text::_($categoryP->alias) : Text::_('COM_SECRETARY_DOCUMENT');
-		
-        return strtolower($alias);
+		return $mail->Send() === true;
 	}
 }

@@ -1402,7 +1402,7 @@ CREATE TABLE "#__secretary_uploads" (
 	"business" INTEGER DEFAULT 1 NOT NULL,
 	"extension" VARCHAR(48)  DEFAULT 'system' NOT NULL,
 	"itemID" INTEGER NOT NULL,
-	"title" VARCHAR(50)  NOT NULL,
+	"title" VARCHAR(255)  NOT NULL,
 	"folder" VARCHAR(128)  NOT NULL,
 	"created" TIMESTAMP,
 	"description" TEXT NULL

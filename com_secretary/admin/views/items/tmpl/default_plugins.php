@@ -95,8 +95,6 @@ $features = array(
 
 <h3 class="documents-title">
     <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FEATURES'); ?>
-    <?php echo '<a class="btn btn-install-features" href="' . \Joomla\CMS\Router\Route::_("index.php?option=com_secretary&task=item.add&extension=plugins") . '">' . \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_INSTALL_THIS', \Joomla\CMS\Language\Text::_('COM_SECRETARY_FEATURES')) . '</a>';
-    ?>
 </h3>
 
 <ul class="secretary-features-list">

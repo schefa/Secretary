@@ -35,7 +35,7 @@ class SecretaryModelDatabase extends \Joomla\CMS\MVC\Model\ItemModel
 	{
 		if (!\Secretary\Joomla::getUser()->authorise('core.admin', 'com_secretary'))
 		{
-			throw new Exception(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 500);
+			throw new Exception(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 403);
 		}
 		$this->app = \Secretary\Joomla::getApplication();
 		parent::__construct();

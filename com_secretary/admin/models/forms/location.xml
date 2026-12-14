@@ -2,7 +2,6 @@
 <form>
 	<fieldset>
 		<field id="id" name="id" type="hidden" class="inputbox" label="" size="10" readonly="true" />
-		<field name="business" type="businesses" label="COM_SECRETARY_BUSINESS" filter="intval" />
 		<field name="catid" type="categories" class="filter_category" extension="locations" label="COM_SECRETARY_CATEGORY" />
 		<field name="title" type="text" class="fullwidth" label="COM_SECRETARY_TITLE" filter="Secretary\Utilities::cleaner" />
 		<field name="description" class="form-control" type="editor" buttons="false" height="200" filter="\Joomla\CMS\Component\ComponentHelper::filterText" label="COM_SECRETARY_TIMES_TEXT" description="" />

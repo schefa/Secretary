@@ -84,11 +84,14 @@ class Uploads
 	}
 
 	/**
-	 * Whether the current user may see an uploaded file: core.show on the item the
-	 * file belongs to, or on its whole section. Files outside a section (extension
-	 * "uploads") fall back to the component.
+	 * Whether the current user may see an uploaded file. The file of a record
+	 * (a document's attachment, a contact's picture, a business's logo) is for
+	 * whoever may see the record: Access::canSee(), the rule of its single view
+	 * and PDF. A file of no record, or of one deleted since, is for those who
+	 * manage the uploads list (Configure) and of the active business: deleting
+	 * a document must not open its attachment to everyone with Show.
 	 *
-	 * @param object $item uploads row with extension and itemID
+	 * @param object $item uploads row with business, extension and itemID
 	 * @return bool
 	 */
 	public static function canShow($item)
@@ -98,16 +101,25 @@ class Uploads
 			return false;
 		}
 
-		$user = \Secretary\Joomla::getUser();
-		$section = \Secretary\Application::getSingularSection($item->extension);
+		$section = \Secretary\Application::getSingularSection($item->extension ?? '');
+		$table   = \Secretary\Application::$sections[$section] ?? '';
+		$itemId  = (int) ($item->itemID ?? 0);
 
-		if (empty($section))
+		if ($itemId > 0 && in_array($table, \Secretary\Database::$secretary_tables))
 		{
-			return $user->authorise('core.show', 'com_secretary');
+			$record = \Secretary\Database::getQuery($table, $itemId);
+
+			if (!empty($record))
+			{
+				return Access::canSee($section, $record);
+			}
 		}
 
-		return $user->authorise('core.show', 'com_secretary.' . $section . '.' . $item->itemID)
-			|| $user->authorise('core.show', 'com_secretary.' . $section);
+		$company = \Secretary\Application::company();
+
+		return !empty($company['id'])
+			&& (int) ($item->business ?? 0) === (int) $company['id']
+			&& \Secretary\Joomla::getUser()->authorise('core.admin', 'com_secretary');
 	}
 
 	public static function whatFileType($title)
@@ -131,89 +143,143 @@ class Uploads
 	}
 
 	/**
-	 * Method to display a file
-	 * 
-	 * @param object $item
+	 * Shows an uploaded file: an image inline, any other file as its name with
+	 * preview (PDFs) and download buttons.
+	 *
+	 * @param object $item uploads row
 	 * @param string $class
-	 * @param string $size
-	 * @param boolean $return
-	 * @return boolean|string
+	 * @param string $size image width
+	 * @param boolean $return return the HTML instead of printing it
+	 * @return boolean|string|null false without a file
 	 */
 	public static function getUploadFile($item, $class = NULL, $size = NULL, $return = FALSE)
 	{
-		if (empty($item))
+		$output = self::getUploadImage($item, $class, $size);
+
+		if ($output === '')
+		{
+			$output = self::fileButtons($item, $class);
+		}
+
+		if ($output === '')
+		{
+			return false;
+		}
+
+		if ($return)
+		{
+			return $output;
+		}
+
+		echo $output;
+	}
+
+	/**
+	 * An uploaded image as an <img> with its data inline; '' for any other or
+	 * a missing file. Templates ({logo}, {contact-upload}) take images only.
+	 *
+	 * @param object $item uploads row
+	 * @param string $class
+	 * @param string $size image width
+	 * @return string
+	 */
+	public static function getUploadImage($item, $class = NULL, $size = NULL)
+	{
+		$file = self::uploadedFile($item);
+		$parts = explode('.', strtolower($item->title ?? ''));
+
+		if ($file === false || self::whatFileType(end($parts)) != 'image')
+		{
+			return '';
+		}
+
+		// Assume image type is jpeg
+		$mime_type = "image/jpeg";
+
+		if (function_exists("mime_content_type"))
+		{
+			$mime_type = mime_content_type($file);
+		}
+
+		// Read image path, convert to base64 encoding
+		$src = 'data: ' . $mime_type . ';base64,' . base64_encode(file_get_contents($file));
+
+		$class = (!empty($class)) ? 'class="' . $class . '"' : '';
+		$width = (!empty($size)) ? 'width="' . $size . '"' : '';
+
+		return '<img ' . $width . ' ' . $class . ' src="' . $src . '">';
+	}
+
+	/**
+	 * A file that is no image: its name, a preview button for PDFs and a
+	 * download button for those who may see it. '' without a file.
+	 *
+	 * @param object $item uploads row
+	 * @param string $class
+	 * @return string
+	 */
+	private static function fileButtons($item, $class = NULL)
+	{
+		if (self::uploadedFile($item) === false || empty($item->extension))
+		{
+			return '';
+		}
+
+		$parts = explode('.', strtolower($item->title));
+		$words = explode(" ", $item->title);
+
+		$output = array();
+		$output[] = '<div class="btn-group ' . htmlspecialchars((string) $class, ENT_QUOTES, 'UTF-8') . '">';
+		$output[] = '<span class="btn">' . htmlspecialchars(implode(" ", array_splice($words, 0, 10)), ENT_QUOTES, 'UTF-8') . '</span>';
+
+		if (self::whatFileType(end($parts)) == 'pdf')
+		{
+			\Joomla\CMS\Factory::getApplication()->getDocument()->getWebAssetManager()
+				->useScript('joomla.dialog-autocreate');
+
+			$previewUrl = 'index.php?option=com_secretary&task=item.openFile&id=' . $item->id;
+			$output[] = '<a class="btn btn-upload" href="' . $previewUrl . '" data-joomla-dialog=\'{"popupType": "iframe", "src": "' . $previewUrl . '"}\'><i class="fa fa-eye"></i></a>';
+		}
+
+		if (self::canShow($item))
+		{
+			$output[] = '<a class="btn btn-upload" href="index.php?option=com_secretary&task=item.openFileDownload&id=' . $item->id . '"><i class="fa fa-download"></i></a>';
+		}
+
+		$output[] = '</div>';
+
+		return implode('', $output);
+	}
+
+	/**
+	 * The path of an upload's file, false if it is missing.
+	 *
+	 * @param object $item uploads row with business, folder and title
+	 * @return string|false
+	 */
+	private static function uploadedFile($item)
+	{
+		if (empty($item) || empty($item->title))
 		{
 			return false;
 		}
 
 		$file = self::safeUploadPath($item->business . '/' . $item->folder . '/' . $item->title);
-		$parts = explode('.', strtolower($item->title));
-		$extension = self::whatFileType(end($parts));
 
-		if ($file === false || !is_file($file))
-		{
-			return false;
-		}
-
-		if ($extension == 'image')
-		{
-			// Assume image type is jpeg
-			$mime_type = "image/jpeg";
-			
-            if (function_exists("mime_content_type"))
-			{
-				$mime_type = mime_content_type($file);
-			}
-
-			// Read image path, convert to base64 encoding
-			$imageData = base64_encode(file_get_contents($file));
-			$src = 'data: ' . $mime_type . ';base64,' . $imageData;
-
-			$class = (!empty($class)) ? 'class="' . $class . '"' : '';
-			$width = (!empty($size)) ? 'width="' . $size . '"' : '';
-			$output = '<img ' . $width . ' ' . $class . ' src="' . $src . '">';
-
-			if ($return)
-			{
-				return $output;
-			}
-            else
-			{
-				echo $output;
-			}
-		}
-        else
-		{
-			if (empty($item->extension))
-			{
-				return false;
-            }
-
-			$class = (!empty($class)) ? $class : '';
-			$words = explode(" ", $item->title);
-
-			$output = array();
-			$output[] = '<div class="btn-group ' . $class . '">';
-			$output[] = '<span class="btn">' . implode(" ", array_splice($words, 0, 10)) . '</span>';
-
-			if ($extension == 'pdf')
-			{
-				\Joomla\CMS\Factory::getApplication()->getDocument()->getWebAssetManager()
-					->useScript('joomla.dialog-autocreate');
-
-				$previewUrl = 'index.php?option=com_secretary&task=item.openFile&id=' . $item->id;
-				$output[] = '<a class="btn btn-upload" href="' . $previewUrl . '" data-joomla-dialog=\'{"popupType": "iframe", "src": "' . $previewUrl . '"}\'><i class="fa fa-eye"></i></a>';
-            }
-
-            if (self::canShow($item))
-			{
-                $output[] = '<a class="btn btn-upload" href="index.php?option=com_secretary&task=item.openFileDownload&id=' . $item->id . '"><i class="fa fa-download"></i></a></div>';
-            }
-
-			echo implode('', $output);
-		}
+		return ($file !== false && is_file($file)) ? $file : false;
 	}
 
+	/**
+	 * Replaces or deletes the upload of a record by the form's file and
+	 * "delete" box
+	 *
+	 * @param string    $folder        folder under the business's uploads ('document')
+	 * @param string    $extension     the record's table, without prefix ('documents')
+	 * @param mixed     $upload_title  jform[upload_title] as posted: the record's upload id
+	 * @param int|false $newID         the record's id; empty stores the file without an upload record
+	 * @param array     $files         the form's files, else the request's
+	 * @return string|false the stored file's path, false when none was stored
+	 */
 	public static function upload($folder, $extension, $upload_title, $newID = FALSE, $files = array())
 	{
 
@@ -222,15 +288,24 @@ class Uploads
 
 		if (!$user->authorise('core.upload', 'com_secretary'))
 		{
-			throw new \Exception('JERROR_ALERTNOAUTHOR', 500);
+			throw new \Exception(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 403);
 		}
 
 		$checkBox = $input->get('deleteDocument');
-		
-        if (isset($checkBox))
+
+		// The form's upload (jform[upload_title]) is replaced or deleted only
+		// if it is the record's own: the id comes from the request.
+		$ownUpload = self::recordUpload($upload_title, $extension, $newID);
+
+		if (isset($checkBox))
 		{
-			$uploadObj = \Joomla\CMS\Table\Table::getInstance("Uploads", "SecretaryTable");
-			$uploadObj->delete($upload_title);
+			if ($ownUpload > 0)
+			{
+				$uploadObj = \Joomla\CMS\Table\Table::getInstance("Uploads", "SecretaryTable");
+				$uploadObj->delete($ownUpload);
+			}
+
+			return false;
 		}
         else
 		{
@@ -258,14 +333,39 @@ class Uploads
 
             if (!empty(self::$_uploadedFile[$key]['name']) && true === self::$_uploadedFile[$key]['is_uploaded_file'])
 			{
-                if (!empty($upload_title))
+                if ($ownUpload > 0)
                 {
                     $uploadObj = \Joomla\CMS\Table\Table::getInstance("Uploads", "SecretaryTable");
-                    $uploadObj->delete($upload_title);
+                    $uploadObj->delete($ownUpload);
                 }
                 self::$_uploadedFile[$key]['uploaded'] = self::uploadDocument(self::$_uploadedFile[$key], $newID, $folder, $extension);
             }
+
+			return self::$_uploadedFile[$key]['uploaded'];
 		}
+	}
+
+	/**
+	 * The id of the upload a form posted if it belongs to the record being
+	 * saved, else 0.
+	 *
+	 * @param mixed  $uploadId  jform[upload_title] as posted
+	 * @param string $extension the record's table, without prefix ('documents')
+	 * @param int    $itemID    the record's id
+	 * @return int
+	 */
+	private static function recordUpload($uploadId, $extension, $itemID)
+	{
+		$uploadId = (is_numeric($uploadId)) ? (int) $uploadId : 0;
+
+		if ($uploadId < 1 || (int) $itemID < 1)
+		{
+			return 0;
+		}
+
+		$upload = \Secretary\Database::getQuery('uploads', $uploadId, 'id', 'id,extension,itemID', 'loadObject', true);
+
+		return (!empty($upload) && $upload->extension === $extension && (int) $upload->itemID === (int) $itemID) ? $uploadId : 0;
 	}
 
 	private static function uploadDocument($files, $itemID = FALSE, $folder = 'document', $extension = '')
@@ -316,13 +416,16 @@ class Uploads
 		{
 			$app->enqueueMessage(\Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_UPLOAD_SUCCESSFUL', $files['name']), 'notice');
 
+			// Without a record the caller stores the upload's row (the uploads list's form)
 			if (!empty($itemID))
 			{
 				self::_updateTables($extension, $itemID, $folder, $fileNamePathName, $business['id']);
-				
-                return $uploadPath;
             }
+
+			return $uploadPath;
 		}
+
+		return false;
 	}
 
 	/**
@@ -344,8 +447,9 @@ class Uploads
 
 		// Update Upload Table
 		$db = \Secretary\Database::getDBO();
-		$col = array('itemID', 'title', 'extension', 'folder', 'business', 'created');
-		$val = array(intval($itemID), $db->quote($fileNamePathName), $db->quote($section), $db->quote($folder), $businessID, $db->quote(date('Y-m-d H:i:s')));
+		// description has no default (TEXT NOT NULL): strict mode refuses the row without it
+		$col = array('itemID', 'title', 'extension', 'folder', 'business', 'created', 'description');
+		$val = array(intval($itemID), $db->quote($fileNamePathName), $db->quote($section), $db->quote($folder), (int) $businessID, $db->quote(date('Y-m-d H:i:s')), $db->quote(''));
 		$uploadId = \Secretary\Database::insert('uploads', $col, $val);
 
 		// Update Upload Id for Section

@@ -69,6 +69,50 @@ class SecretaryModelTime extends \Joomla\CMS\MVC\Model\AdminModel
 	}
 
 	/**
+	 * For reordering (times.orderup, times.orderdown): Edit State on the
+	 * record, of the active business. Joomla asks the component.
+	 *
+	 * {@inheritDoc}
+	 * @see \Joomla\CMS\MVC\Model\AdminModel::canEditState()
+	 */
+	protected function canEditState($record)
+	{
+		if ($this->tableName === 'task')
+		{
+			$asset = \Secretary\Helpers\Access::recordAsset('task', (int) ($record->id ?? 0), 'time');
+
+			return \Secretary\Helpers\Access::inActiveBusiness('task', $record)
+				&& \Secretary\Joomla::getUser()->authorise('core.edit.state', $asset);
+		}
+
+		return \Secretary\Helpers\Access::canEditState($record, 'time');
+	}
+
+	/**
+	 * A time moves among the times of its business, a task among the tasks
+	 * of its project: Table::move() swaps the ordering with the next row
+	 * these conditions leave, which would otherwise be any row of the table.
+	 *
+	 * One string: Joomla 6's Table::move() refuses an array (its
+	 * onTableBeforeMove event takes the condition as a string).
+	 *
+	 * {@inheritDoc}
+	 * @see \Joomla\CMS\MVC\Model\AdminModel::getReorderConditions()
+	 */
+	protected function getReorderConditions($table)
+	{
+		$db = \Secretary\Database::getDBO();
+		$conditions = array($db->qn('business') . ' = ' . (int) $table->business);
+
+		if ($this->tableName === 'task')
+		{
+			$conditions[] = $db->qn('projectID') . ' = ' . (int) $table->projectID;
+		}
+
+		return implode(' AND ', $conditions);
+	}
+
+	/**
 	 * {@inheritDoc}
 	 * @see \Joomla\CMS\MVC\Model\FormModel::getForm()
 	 */
@@ -115,8 +159,15 @@ class SecretaryModelTime extends \Joomla\CMS\MVC\Model\AdminModel
 			{
 				$item->calctime = $item->calctime / 3600;
             }
+
+			// A new record starts now, as the calendar field shows "NOW".
+			// Not a default in the form: that would replace an emptied date.
+			if (empty($item->id) && empty($item->startDate) && $item->extension !== 'tasks')
+			{
+				$item->startDate = \Joomla\CMS\Factory::getDate()->format('Y-m-d H:i:s');
+			}
 		}
-		
+
         return $item;
 	}
 
@@ -167,7 +218,7 @@ class SecretaryModelTime extends \Joomla\CMS\MVC\Model\AdminModel
 			self::$_item[$pk] = $item;
 		}
 
-		return self::$_item[$pk];
+		return self::$_item[$pk] ?? false;
 	}
 
 	/**
@@ -190,7 +241,7 @@ class SecretaryModelTime extends \Joomla\CMS\MVC\Model\AdminModel
 		{
 			if (!$user->authorise('core.create', 'com_secretary.time') || ($pk > 0 && !$user->authorise('core.edit.own', 'com_secretary.time')))
 			{
-				throw new Exception(\Joomla\CMS\Language\Text::_('JLIB_APPLICATION_ERROR_EDITSTATE_NOT_PERMITTED'));
+				throw new Exception(\Joomla\CMS\Language\Text::_('JLIB_APPLICATION_ERROR_EDITSTATE_NOT_PERMITTED'), 403);
 			}
 		}
 
@@ -236,7 +287,10 @@ class SecretaryModelTime extends \Joomla\CMS\MVC\Model\AdminModel
 			}
             else
 			{
-                if ($data['ordering'] <= 0)
+				// A new record (or a copy: save2copy posts no id) goes last.
+				// The edit forms do not post the ordering, so a record being
+				// edited keeps the one it has.
+                if (empty($data[$key]) && (int) ($data['ordering'] ?? 0) <= 0)
 				{
 					// get last order
 					$db->setQuery('SELECT ordering 
@@ -306,7 +360,9 @@ class SecretaryModelTime extends \Joomla\CMS\MVC\Model\AdminModel
 			}
 
 			// Store the data.
-			if (!$table->store())
+			// With the NULLs: an emptied start or end date (see TableDates)
+			// is NULL, and Joomla would leave the old date in place.
+			if (!$table->store(true))
 			{
 				$this->setError($table->getError());
 				
@@ -388,11 +444,13 @@ class SecretaryModelTime extends \Joomla\CMS\MVC\Model\AdminModel
 		}
 
 		$user	= \Secretary\Joomla::getUser();
+		$business = \Secretary\Application::company();
 		$db = \Secretary\Database::getDBO();
 		$query = $db->getQuery(true);
 		$query->select("id,title")
 			->from($db->qn('#__secretary_times'))
-			->where($db->qn('extension') . '=' . $db->quote("projects"));
+			->where($db->qn('extension') . '=' . $db->quote("projects"))
+			->where($db->qn('business') . ' = ' . (int) ($business['id'] ?? 0));
 
 		$db->setQuery($query);
 		$projects = $db->loadObjectList();
@@ -445,52 +503,80 @@ class SecretaryModelTime extends \Joomla\CMS\MVC\Model\AdminModel
 
 		$this->cleanCache();
 
-		// Attempt to run the batch operation.
-		if (empty($tks) && \Secretary\Helpers\Batch::batch('times', $commands, $pks, $contexts))
-		{
-			return true;
-		}
-        elseif (!empty($tks) && \Secretary\Helpers\Batch::batch('tasks', $commands, $tks, $contexts))
-		{
-            return true;
-		}
-        else
-		{
-            return false;
-		}
+		return empty($tks)
+			? \Secretary\Helpers\Batch::batch($this, 'times', $commands, $pks)
+			: \Secretary\Helpers\Batch::batch($this, 'tasks', $commands, $tks);
 	}
 
 	/**
 	 * {@inheritDoc}
 	 * @see \Joomla\CMS\MVC\Model\AdminModel::delete()
 	 */
+	/**
+	 * Deletes times (cid[]) and tasks (cid[task][]), as AdminModel::delete()
+	 * does: false with the reason on the first one that fails.
+	 *
+	 * {@inheritDoc}
+	 * @see \Joomla\CMS\MVC\Model\AdminModel::delete()
+	 */
 	public function delete(&$pks)
 	{
-		$tks = array();
-		
-        if (isset($pks['task']))
+		$pks = (array) $pks;
+		$tasks = (array) ($pks['task'] ?? array());
+		unset($pks['task']);
+
+		// getTable() reads the table from these, which the request set
+		$extension = $this->extension;
+		$tableName = $this->tableName;
+
+		try
 		{
-			$tks = $pks['task'];
 			$this->extension = 'tasks';
 			$this->tableName = 'task';
-			$table = $this->getTable('Task');
-			
-            foreach ($tks as $i => $pk)
+			$table = $this->getTable();
+			$user = \Secretary\Joomla::getUser();
+
+			foreach ($tasks as $pk)
 			{
-				if ($table->load($pk) && $this->canDelete($table))
+				$pk = (int) $pk;
+
+				if (!$table->load($pk))
 				{
-					if (!$table->delete($pk))
-					{
-						$this->setError($table->getError());
-						
-                        return false;
-					}
-                }
-            }
+					$this->setError($table->getError());
+
+					return false;
+				}
+
+				// The task's own asset, else the times section's: never the
+				// time record that happens to have the task's id. A task of
+				// another business is out of reach, as in the list.
+				if (
+					!\Secretary\Helpers\Access::inActiveBusiness('task', $table)
+					|| !$user->authorise('core.delete', \Secretary\Helpers\Access::recordAsset('task', $pk, 'time'))
+				)
+				{
+					\Joomla\CMS\Log\Log::add(\Joomla\CMS\Language\Text::_('JLIB_APPLICATION_ERROR_DELETE_NOT_PERMITTED'), \Joomla\CMS\Log\Log::WARNING, 'jerror');
+
+					return false;
+				}
+
+				if (!$table->delete($pk))
+				{
+					$this->setError($table->getError());
+
+					return false;
+				}
+			}
+
+			$this->extension = 'times';
+			$this->tableName = 'time';
+
+			return empty($pks) || parent::delete($pks);
 		}
-        else
+		finally
 		{
-			parent::delete($pks);
+			$this->extension = $extension;
+			$this->tableName = $tableName;
 		}
 	}
 }

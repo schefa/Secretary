@@ -125,45 +125,34 @@ class SecretaryControllerDocument extends Secretary\Controller\Form
 	}
 
 	/**
-	 * Send Document via Email
+	 * Sends the document to its contact (the e-mail dialog's send button).
 	 */
 	public function email()
 	{
-		$this->checkAjaxToken();
-
-		$id = $this->app->input->getInt('id', 0);
-		
-        if ($id > 0)
-		{
-			$data = Secretary\Database::getQuery('documents', $id, 'id', '*', 'loadAssoc');
-			$data['subject'] = json_decode($data['subject']);
-			$data['fields'] = json_decode($data['fields'], true);
-			$sent = \Secretary\Email::emailDocument($data);
-			echo json_encode($sent);
-		}
-		$this->app->close();
+		$this->sendEmail(false);
 	}
 
 	/**
-	 * Send a testemail to current user
+	 * Sends the document to the current user (the e-mail dialog's test button).
 	 */
 	public function testemail()
+	{
+		$this->sendEmail(true);
+	}
+
+	/**
+	 * Answers an e-mail button in the JSON it reads.
+	 *
+	 * @param   boolean  $test  To the current user instead of the contact
+	 */
+	private function sendEmail($test)
 	{
 		$this->checkAjaxToken();
 
 		$id = $this->app->input->getInt('id', 0);
-		
-        if ($id > 0)
-		{
-			$user = \Secretary\Joomla::getUser();
-			$data = \Secretary\Database::getQuery('documents', $id, 'id', '*', 'loadAssoc');
-			$data['subject'] = json_decode($data['subject']);
-			$data['subject'][6] = $user->email;
-			$data['subject'][1] = $user->name;
-			$data['fields'] = json_decode($data['fields'], true);
-			$sent = \Secretary\Email::emailDocument($data);
-			echo json_encode($sent);
-		}
+		$item = ($id > 0) ? $this->getModel()->getItem($id) : false;
+
+		echo json_encode(\Secretary\Email::emailDocument($item, $test));
 		$this->app->close();
 	}
 

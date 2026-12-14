@@ -26,6 +26,13 @@ class SecretaryViewTemplate extends \Joomla\CMS\MVC\View\HtmlView
 		
 	    $app		= Secretary\Joomla::getApplication();
 		$this->item	= $this->get('Item');
+
+		// A missing record (deleted, or a stale link).
+		if (empty($this->item))
+		{
+			throw new \Exception(\Joomla\CMS\Language\Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+		}
+
 		
 		// Dokument Titel
 		$categoryId	= $app->input->getInt('catid');

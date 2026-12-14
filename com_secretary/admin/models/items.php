@@ -41,7 +41,7 @@ class SecretaryModelItems extends \Joomla\CMS\MVC\Model\ListModel
         $this->extension = $this->app->input->getCmd('extension', 'status');
         $this->tableType = (string) $this->extension;
 
-        if (!in_array($this->extension, array('activities', 'currencies', 'entities', 'fields', 'plugins', 'settings', 'status', 'uploads')))
+        if (!in_array($this->extension, array('currencies', 'entities', 'fields', 'plugins', 'settings', 'status', 'uploads')))
 		{
             throw new Exception('Extension not found', 404);
         }
@@ -98,6 +98,12 @@ class SecretaryModelItems extends \Joomla\CMS\MVC\Model\ListModel
         if (!empty($section) && $section !== 'system' && ($this->extension == 'status' || $this->extension == 'fields'))
         {
             $query->where('a.extension = ' . $db->quote($section));
+        }
+
+        // Files of the active business only, as they open (Uploads::canShow())
+        if ($this->extension == 'uploads')
+        {
+            $query->where('a.business = ' . (int) ($this->business['id'] ?? 0));
         }
 
         $orderCol = $this->getState('list.ordering');

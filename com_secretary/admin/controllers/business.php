@@ -31,7 +31,7 @@ class SecretaryControllerBusiness extends Secretary\Controller\Form
 
 		if (!(\Secretary\Helpers\Access::checkAdmin()) || isset($business))
 		{
-			throw new Exception(\Joomla\CMS\Language\Text::_('COM_SECRETARY_ERROR_ACCESS'));
+			throw new Exception(\Joomla\CMS\Language\Text::_('COM_SECRETARY_ERROR_ACCESS'), 403);
 			
             return false;
 		}

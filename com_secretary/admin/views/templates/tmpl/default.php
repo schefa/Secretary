@@ -10,10 +10,9 @@ defined('_JEXEC') or die;
 $user		= \Secretary\Joomla::getUser();
 $listOrder	= $this->state->get('list.ordering');
 $listDirn	= $this->state->get('list.direction');
-$business	= Secretary\Application::company();
 
 \Joomla\CMS\Form\FormHelper::addFieldPath(SECRETARY_ADMIN_PATH.'/models/fields');
-$modules = \Joomla\CMS\Form\FormHelper::loadFieldType('SecretarySections', false)->getIcons();
+$sections = \Joomla\CMS\Form\FormHelper::loadFieldType('SecretarySections', false);
 
 $areas = array('documents','subjects','products');
 ?>
@@ -140,8 +139,6 @@ $areas = array('documents','subjects','products');
 			</thead>
 			<tbody>
 			<?php
-				$cntBusinessTemplate = true;
-			
             foreach ($this->items as $i => $item)
             {
                 $canChange = false; $canCheckin = false; $canEdit = false;
@@ -160,18 +157,8 @@ $areas = array('documents','subjects','products');
                 {
                     $canChange = $user->authorise('core.edit.state', 'com_secretary.template');
                 }
-					
-                if ($business['id'] != $item->business)
-                {
-                    $businessTemplate = 'no-business-template';
-                    $cntBusinessTemplate = false;
-                }
-                else
-                {
-						$businessTemplate = '';
-                }
 				?>
-				<tr class="row<?php echo $i % 2 . ' '. $businessTemplate; ?>">
+				<tr class="row<?php echo $i % 2; ?>">
                     
 					<td class="center hidden-phone">
                     <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.id', $i, $item->id); ?>
@@ -216,7 +203,7 @@ $areas = array('documents','subjects','products');
                     <td><?php echo substr(htmlentities( $item->text), 0, 150); ?>…</td>
                     
 					<td>
-                    <?php echo $modules[$item->extension]; ?>
+                    <?php echo $sections->getIcon($item->extension) ?: $this->escape($sections->getModuleName($item->extension)); ?>
                     </td>
                     
 					<td><?php echo $item->category; ?></td>
@@ -233,15 +220,6 @@ $areas = array('documents','subjects','products');
 			</tr>
 			</tfoot>
 		</table>
-        
-                    <?php if (!$cntBusinessTemplate)
-                    {
-                        ?>
-    	<div class="fullwidth template-not-assigned">
-            <span class="msg no-business-template"></span>
-            <span><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TEMPLATE_NOT_FOR_BUSINESS'); ?></span>
-        </div>
-                    <?php } ?>
 
         <?php }?>
 

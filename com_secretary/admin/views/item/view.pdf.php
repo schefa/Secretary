@@ -22,54 +22,44 @@ class SecretaryViewItem extends \Joomla\CMS\MVC\View\HtmlView
 		
 	    $app	= Secretary\Joomla::getApplication();
 		$id		= $app->input->getInt('id');
-		$catid	= $app->input->getInt('catid');
-		$docId	= $app->input->getInt('document');
 		$download	= $app->input->getInt('download');
 		
 		// Dokumenttyp setzen
 		$document = \Joomla\CMS\Factory::getDocument();
 		$document->setMimeEncoding('application/pdf');
 		
-		$file = false;
-
-		if ($id > 0)
+		// Only uploads: e-mailed PDFs are no longer stored (see Documents::pdf()).
+		if ($id < 1)
 		{
-			$db = Secretary\Database::getDBO();
-		    $item = Secretary\Database::getQuery('uploads', intval($id), 'id', $db->qn(array('extension', 'itemID', 'business', 'title', 'folder')));
-
-			if (!empty($item->title) && \Secretary\Helpers\Uploads::canShow($item))
-			{
-				$file = \Secretary\Helpers\Uploads::safeUploadPath($item->business . '/' . $item->folder . '/' . $item->title);
-				$filename = $item->title;
-			}
-		}
-        elseif ($docId > 0)
-		{
-			// E-mailed PDFs are named after the document's creation time, not its id,
-			// so only the section-wide permission can be checked.
-			if (Secretary\Joomla::getUser()->authorise('core.show', 'com_secretary.document'))
-			{
-				$kontotitle	= Secretary\Email::getCategoryTitle($catid);
-				$business	= Secretary\Application::company();
-				$filename	= $kontotitle . '-' . $docId . '.pdf';
-				$file		= \Secretary\Helpers\Uploads::safeUploadPath($business['id'] . '/emails/' . $filename);
-			}
+			throw new \Exception(\Joomla\CMS\Language\Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
 		}
 
-		if (($id || $docId) && $file === false)
+		$db = Secretary\Database::getDBO();
+		$item = Secretary\Database::getQuery('uploads', intval($id), 'id', $db->qn(array('extension', 'itemID', 'business', 'title', 'folder')));
+
+		if (empty($item->title))
+		{
+			throw new \Exception(\Joomla\CMS\Language\Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+		}
+
+		if (!\Secretary\Helpers\Uploads::canShow($item))
 		{
 			throw new \Exception(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 403);
 		}
 
-		if ($id || $docId)
+		$file = \Secretary\Helpers\Uploads::safeUploadPath($item->business . '/' . $item->folder . '/' . $item->title);
+
+		if ($file === false || !is_file($file))
 		{
-			header('Content-Disposition: inline; filename="' . $filename . '"');
-			header('Content-Transfer-Encoding: binary');
-			header('Accept-Ranges: bytes');
-			@readfile($file);
-			
+			throw new \Exception(\Joomla\CMS\Language\Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
 		}
-		
+
+		$filename = $item->title;
+		header('Content-Disposition: inline; filename="' . $filename . '"');
+		header('Content-Transfer-Encoding: binary');
+		header('Accept-Ranges: bytes');
+		@readfile($file);
+
 		// Download
 		if ($download === 1)
 		{

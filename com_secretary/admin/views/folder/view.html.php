@@ -30,8 +30,16 @@ class SecretaryViewFolder extends \Joomla\CMS\MVC\View\HtmlView
 		$this->extension	= $app->input->getCmd('extension');
 		$this->layout		= $app->input->getCmd('layout');
 
-		$this->form  		= $this->get('Form');
 		$this->item  		= $this->get('Item');
+
+		// A missing record (deleted, or a stale link): its form would be
+		// built from nothing and end in a fatal error.
+		if (empty($this->item))
+		{
+			throw new \Exception(\Joomla\CMS\Language\Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+		}
+
+		$this->form  		= $this->get('Form');
 		$this->state		= $this->get('State');
 		$this->canDo		= \Secretary\Helpers\Access::getActions($this->view);
 

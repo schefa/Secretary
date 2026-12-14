@@ -41,6 +41,34 @@ class SecretaryControllerTimes extends Secretary\Controller\Admin
 		$order = $this->app->input->get('order', array(), 'array');
 		$msg = \Joomla\CMS\Language\Text::_('COM_SECRETARY_ORDERING_SAVED_FAILED');
 
+		// Times and tasks of the active business only, as in the list they
+		// were sorted in. The posted order is kept.
+		$times = \Secretary\Helpers\Access::idsInActiveBusiness('time', array_keys($order));
+		$tasks = array();
+
+		foreach ($order as $value)
+		{
+			if (is_array($value))
+			{
+				$tasks = array_merge($tasks, $value);
+			}
+		}
+
+		$tasks = \Secretary\Helpers\Access::idsInActiveBusiness('task', $tasks);
+		$order = array_filter($order, function ($id) use ($times) {
+			return is_numeric($id) && in_array((int) $id, $times, true);
+		}, ARRAY_FILTER_USE_KEY);
+
+		foreach ($order as $id => $value)
+		{
+			if (is_array($value))
+			{
+				$order[$id] = array_values(array_filter($value, function ($taskID) use ($tasks) {
+					return is_scalar($taskID) && in_array((int) $taskID, $tasks, true);
+				}));
+			}
+		}
+
 		if ($canDo->get('core.edit') && !empty($order))
 		{
 			$db = \Secretary\Database::getDBO();
@@ -54,8 +82,8 @@ class SecretaryControllerTimes extends Secretary\Controller\Admin
 				{
 					$oldOrders[] = Secretary\Database::getQuery('times', (int) $id, 'id', 'ordering', 'loadResult');
 				}
-				
-                if (is_array($value))
+
+                if (is_array($value) && !empty($value))
 				{
 					foreach ($value as $taskID)
 					{
@@ -107,13 +135,13 @@ class SecretaryControllerTimes extends Secretary\Controller\Admin
 
 		if (!\Secretary\Joomla::getUser()->authorise('core.create', 'com_secretary.time'))
 		{
-			throw new \RuntimeException(\Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSION_FAILED'), 100);
+			throw new \RuntimeException(\Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSION_FAILED'), 403);
 			
             return false;
 		}
 
-		$msg = \Secretary\Helpers\Times::updateRepetitions("times");
-		$this->setMessage($msg);
+		[$msg, $type] = \Secretary\Helpers\Times::updateRepetitions("times");
+		$this->setMessage($msg, $type);
 
 		$this->setRedirect(\Joomla\CMS\Router\Route::_($this->redirect_url, false));
 	}

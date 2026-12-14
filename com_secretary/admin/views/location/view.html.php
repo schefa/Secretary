@@ -36,6 +36,14 @@ class SecretaryViewLocation extends \Joomla\CMS\MVC\View\HtmlView
 		
 		$this->state	= $this->get('State');
 		$this->item		= $this->get('Item');
+
+		// A missing record (deleted, or a stale link): its form would be
+		// built from nothing and end in a fatal error.
+		if (empty($this->item))
+		{
+			throw new \Exception(\Joomla\CMS\Language\Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+		}
+
 		$this->form		= $this->get('Form');
 		// Data fields for the fields tab (see tmpl/edit.php); without this
 		// printFields() is handed an empty list and saved fields never show.
@@ -47,11 +55,11 @@ class SecretaryViewLocation extends \Joomla\CMS\MVC\View\HtmlView
 		
         if ( $this->layout == 'edit' && !$check )
 		{
-			throw new \RuntimeException(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 500);
+			throw new \RuntimeException(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 403);
 		}
         elseif ( $this->layout != 'edit' && false === \Secretary\Helpers\Access::show($this->view, $this->item->id,  $this->item->created_by) )
 		{
-			throw new \RuntimeException(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 500);
+			throw new \RuntimeException(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 403);
 		}
         elseif (count(($errors = $this->get('Errors')) ?? []))
 		{

@@ -506,7 +506,7 @@ CREATE TABLE IF NOT EXISTS `#__secretary_uploads` (
   `business` int(11) NOT NULL DEFAULT '1',
   `extension` char(16) NOT NULL DEFAULT 'system',
   `itemID` int(20) NOT NULL,
-  `title` varchar(50) NOT NULL,
+  `title` varchar(255) NOT NULL,
   `folder` varchar(128) NOT NULL,
   `created` datetime NOT NULL,
   `description` text NOT NULL,

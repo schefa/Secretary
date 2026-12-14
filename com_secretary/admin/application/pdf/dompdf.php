@@ -62,16 +62,13 @@ class DomPDFStrategy implements IPDFStrategy
 
         $dompdf->add_info('Title', $config['title']);
 
-        if (!empty($config['output']))
+        if (!empty($config['return']))
 		{
-            $output = $dompdf->output();
-            file_put_contents($config['output'][0], $output);
-            
-            return;
+            return $dompdf->output();
         }
-        else
-		{
-            $dompdf->stream('', array('Attachment' => 0));
-        }
+
+        $dompdf->stream('', array('Attachment' => 0));
+
+        return null;
     }
 }
