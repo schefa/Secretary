@@ -83,7 +83,13 @@ Factory::getApplication()->getDocument()->getWebAssetManager()->useScript('jooml
 
 $document->addStyleSheet(SECRETARY_MEDIA_PATH . '/assets/jquery/jquery-ui.css?v=' . SECRETARY_VERSION);
 $document->addStyleSheet(SECRETARY_MEDIA_PATH . '/css/secretary.css?v=' . SECRETARY_VERSION);
-$document->addStyleSheet(SECRETARY_MEDIA_PATH . '/css/custom.css?v=' . SECRETARY_VERSION);
+
+// The site owner's own styles: created by the installer, never in the package
+if (is_file(JPATH_ROOT . '/media/secretary/css/custom.css'))
+{
+	$document->addStyleSheet(SECRETARY_MEDIA_PATH . '/css/custom.css?v=' . SECRETARY_VERSION);
+}
+
 $document->addStyleSheet(SECRETARY_MEDIA_PATH . '/assets/fontawesome/css/all.min.css');
 $document->addStyleSheet(SECRETARY_MEDIA_PATH . '/assets/fontawesome/css/v4-shims.min.css');
 \Secretary\Html::_('layout.templateCssStyle');

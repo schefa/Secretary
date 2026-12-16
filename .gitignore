@@ -2,6 +2,7 @@
 /.htaccess
 /robots.txt.dist
 /_package/
+/com_secretary/media/css/custom.css
 /vendor/
 /tests/vendor/
 .phpunit.cache

@@ -50,8 +50,12 @@ if ($showTimes === 1)
 
 ?>
 <div id="secretaryQuickIconsTitle">
-	<h1 class="text-center"><?php echo $business['title'];?></h1>
 	<?php 
+    // No business yet: a new installation
+    if (!empty($business['title']))
+    {
+        ?><h1 class="text-center"><?php echo $business['title'];?></h1><?php }
+
     if (!empty( $business['slogan'] ))
     {
         ?><h3 class="text-center"><?php echo $business['slogan'];?></h3><?php } ?>
