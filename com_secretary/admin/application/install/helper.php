@@ -163,7 +163,8 @@ class SecretaryInstall
 	}
 
 	/**
-	 * Create or keep custom user files (like custom.css)
+	 * Create or keep custom user files (like custom.css). The package must not
+	 * contain them: Joomla copies its media over the site's before this runs.
 	 * 
 	 * @return string Message
 	 */
@@ -412,8 +413,5 @@ class SecretaryInstall
 				}
 			}
 		}
-
-		$db->setQuery('ALTER TABLE `#__secretary_subjects` DROP `connections`');
-		$db->execute();
 	}
 }

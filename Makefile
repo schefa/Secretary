@@ -16,7 +16,7 @@ ZIPFILE_MODULE      = $(RELEASE)/$(SECRETARY_DASHBOARD)_$(VERSION).zip
 # Packages are zipped from *inside* the build dir so the manifest ends up at the
 # archive root - Joomla only looks for it there or one level down. Excluding
 # ".*" is deliberately avoided: it would drop the uploads/.htaccess.
-ZIP_EXCLUDES        = -x "*.svn*" -x "*.DS_Store" -x "README.md"
+ZIP_EXCLUDES        = -x "*.svn*" -x "*.DS_Store" -x "README.md" -x "media/css/custom.css"
 
 # --- Credentials --------------------------------------------------------------
 # Defaults live in .env (also read directly by `docker compose`'s built-in
