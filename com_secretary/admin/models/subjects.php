@@ -74,9 +74,6 @@ class SecretaryModelSubjects extends \Joomla\CMS\MVC\Model\ListModel
     {
         parent::populateState('a.lastname', 'asc');
 
-        $limit = $this->getUserStateFromRequest($this->context . '.list.limit', 'limit', $this->app->get('list_limit'), 'int');
-        $this->setState('list.limit', $limit);
-
         if ($this->layout == 'modaljusers')
         {
             $this->setState('list.ordering', null);

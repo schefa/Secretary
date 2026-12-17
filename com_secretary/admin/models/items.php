@@ -12,6 +12,19 @@ class SecretaryModelItems extends \Joomla\CMS\MVC\Model\ListModel
 {
 
     protected $app;
+    /**
+     * Columns each list can be sorted by: those of its headers and sort box
+     */
+    private const SORT_FIELDS = array(
+        'currencies' => array('a.id', 'a.currency', 'a.title', 'a.symbol'),
+        'entities'   => array('a.id', 'a.title', 'a.description'),
+        'fields'     => array('a.id', 'a.title', 'a.type', 'a.extension'),
+        'plugins'    => array(),
+        'settings'   => array('a.id'),
+        'status'     => array('a.id', 'a.ordering', 'a.title', 'a.closeTask', 'a.description', 'a.extension'),
+        'uploads'    => array('a.id', 'a.title', 'a.itemID', 'a.extension', 'a.business'),
+    );
+
     private $extension;
     private $business;
     private $tableType;
@@ -24,29 +37,23 @@ class SecretaryModelItems extends \Joomla\CMS\MVC\Model\ListModel
      */
     public function __construct($config = array())
     {
-        if (empty($config['filter_fields']))
-		{
-            $config['filter_fields'] = array(
-                'id',
-                'a.id',
-                'title',
-                'a.title',
-                'desc',
-                'a.desc',
-            );
-        }
-
         $this->business = \Secretary\Application::company();
         $this->app = \Secretary\Joomla::getApplication();
         $this->extension = $this->app->input->getCmd('extension', 'status');
         $this->tableType = (string) $this->extension;
 
-        if (!in_array($this->extension, array('currencies', 'entities', 'fields', 'plugins', 'settings', 'status', 'uploads')))
+        if (!isset(self::SORT_FIELDS[$this->extension]))
 		{
             throw new Exception('Extension not found', 404);
         }
 
+        $config['filter_fields'] = self::SORT_FIELDS[$this->extension];
+
         parent::__construct($config);
+
+        // Each list keeps its own sorting and page: their tables differ, and a
+        // column of one list is an SQL error in another.
+        $this->context .= '.' . $this->extension;
     }
 
     /**
@@ -55,9 +62,6 @@ class SecretaryModelItems extends \Joomla\CMS\MVC\Model\ListModel
      */
     protected function populateState($ordering = null, $direction = null)
     {
-        $limit = $this->getUserStateFromRequest($this->context . '.list.limit', 'limit', $this->app->get('list_limit'), 'int');
-        $this->setState('list.limit', $limit);
-
         $order = 'a.title';
         
         if ($this->extension == 'status' || $this->extension == 'fields')
@@ -110,7 +114,7 @@ class SecretaryModelItems extends \Joomla\CMS\MVC\Model\ListModel
         
         if ($orderCol)
 		{
-            $orderBY = $orderCol . ' ASC';
+            $orderBY = $orderCol . (strtoupper((string) $this->getState('list.direction')) === 'DESC' ? ' DESC' : ' ASC');
             
             if ($this->extension == 'status')
             {

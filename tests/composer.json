@@ -9,8 +9,10 @@
         "classmap": [
             "../com_secretary/admin/application/Database.php",
             "../com_secretary/admin/application/helpers/numbering.php",
+            "../com_secretary/admin/application/helpers/products.php",
             "../com_secretary/admin/application/helpers/taxcalc.php",
             "../com_secretary/admin/application/helpers/uploads.php",
+            "../com_secretary/admin/application/utilities/Text.php",
             "../com_secretary/admin/application/utilities/Utilities.php"
         ]
     }

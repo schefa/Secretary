@@ -98,7 +98,7 @@ class SecretaryControllerAjax extends \Joomla\CMS\MVC\Controller\FormController
 				else
 				{
 					$document = $this->getModel('Document')->getItem($document_id);
-					$data->title = \Secretary\Helpers\Templates::transformText($data->title, array('subject' => $document->subjectid), $document->templateInfoFields);
+					$data->title = \Secretary\Helpers\Templates::transformTitle($data->title, array('subject' => $document->subjectid), $document->templateInfoFields);
 					$data->text = \Secretary\Helpers\Templates::transformText($data->text, array('subject' => $document->subjectid), $document->templateInfoFields);
 				}
             }

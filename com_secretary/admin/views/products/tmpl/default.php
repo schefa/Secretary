@@ -164,7 +164,7 @@ foreach ($acceptedColumnsKeys as $pos=>$col)
         		
                     if ($need > 0)
                     {
-                        echo '<div class="products-needed">'.\Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_PRODUCTS_WATCH_ARE_NEEDED','<strong>'.$need .' '.$item->entity.'</strong>', '<strong>'.$item->title.'</strong>').'</div>';
+                        echo '<div class="products-needed">'.\Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_PRODUCTS_WATCH_ARE_NEEDED','<strong>' . $need . ' ' . \Secretary\Utilities\Text::html($item->entity) . '</strong>', '<strong>' . \Secretary\Utilities\Text::html($item->title) . '</strong>').'</div>';
                     }
                 }
 
@@ -174,7 +174,7 @@ foreach ($acceptedColumnsKeys as $pos=>$col)
 
                     if ($seed > 0)
                     {
-                        echo '<div class="products-toomuch">'.\Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_PRODUCTS_WATCH_TOO_MUCH','<strong>'.$seed .' '.$item->entity.' '.$item->title.'</strong>', number_format($item->quantityMax)).'</div>';
+                        echo '<div class="products-toomuch">'.\Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_PRODUCTS_WATCH_TOO_MUCH','<strong>' . $seed . ' ' . \Secretary\Utilities\Text::html($item->entity . ' ' . $item->title) . '</strong>', number_format($item->quantityMax)).'</div>';
                     }
                 }
             }
@@ -297,12 +297,12 @@ foreach ($acceptedColumnsKeys as $pos=>$col)
                         {
                             ?>
                             <a class="hasTooltip" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CLICK_TO_EDIT'); ?>"  href="<?php echo \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&task=product.edit&id='.(int) $item->id); ?>">
-                            <?php echo Secretary\Utilities::cleaner($item->title,true); ?></a>
+                            <?php echo \Secretary\Utilities\Text::html(\Secretary\Utilities::cleaner($item->title, true)); ?></a>
                         <?php }
                         else
                         {
                             ?>
-                            <?php echo Secretary\Utilities::cleaner($item->title,true); ?>
+                            <?php echo \Secretary\Utilities\Text::html(\Secretary\Utilities::cleaner($item->title, true)); ?>
                         <?php } ?>
                         
                         <?php if (!empty($item->upload))
@@ -339,7 +339,7 @@ foreach ($acceptedColumnsKeys as $pos=>$col)
                                 }
                                 else
                                 {
-                                                           echo $item->$key; 
+                                                           echo \Secretary\Utilities\Text::html($item->$key);
                                 }
                             }
                             ?>

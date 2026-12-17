@@ -27,8 +27,10 @@ class SecretaryViewDocument extends \Joomla\CMS\MVC\View\HtmlView
 	protected $info;
 	protected $fields;
 
-	protected $multiple_subjects = false;
-	protected $jsonSubjects = null;
+	/**
+	 * @var integer[]  Contacts, when one new document is made for each of several
+	 */
+	protected $contactIds = array();
 
 	/**
 	 * Method to display the View
@@ -43,14 +45,6 @@ class SecretaryViewDocument extends \Joomla\CMS\MVC\View\HtmlView
 		$this->view		= $app->input->getCmd('view');
 		$this->extension = 'documents';
 
-		// Multiple contacts
-		$this->subjects	= $app->input->getVar('subject');
-		
-        if (!empty($this->subjects) && $this->jsonSubjects = json_decode($this->subjects))
-		{
-			$this->multiple_subjects = true;
-		}
-
 		$this->state	= $this->get('State');
 		$this->item		= $this->get('Item');
 
@@ -59,6 +53,13 @@ class SecretaryViewDocument extends \Joomla\CMS\MVC\View\HtmlView
 		if (empty($this->item))
 		{
 			throw new \Exception(\Joomla\CMS\Language\Text::_('JGLOBAL_RESOURCE_NOT_FOUND'), 404);
+		}
+
+		$contactIds = $this->get('SubjectIds');
+
+		if (empty($this->item->id) && count($contactIds) > 1)
+		{
+			$this->contactIds = $contactIds;
 		}
 
 		$this->form		= $this->get('Form');

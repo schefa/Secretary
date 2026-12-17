@@ -26,7 +26,7 @@ class Templates
 
 	public static $templateTagsBusiness = array(
 		"user-name" => \Secretary\DataTypeEnum::String,
-		"business-title" => \Secretary\DataTypeEnum::Clean,
+		"business-title" => \Secretary\DataTypeEnum::String,
 		"slogan" => \Secretary\DataTypeEnum::Clean,
 		"address" => \Secretary\DataTypeEnum::Clean,
 		"taxvalue" => \Secretary\DataTypeEnum::Float,
@@ -108,15 +108,15 @@ class Templates
 				{
 					case \Secretary\DataTypeEnum::String:
 					case \Secretary\DataTypeEnum::Date:
-						$replace[] = $info[$fieldname];
+						$replace[] = \Secretary\Utilities\Text::html($info[$fieldname], false);
 						break;
 
 					case \Secretary\DataTypeEnum::Clean:
-						$replace[] = \Secretary\Utilities::cleaner(nl2br($info[$fieldname]), true);
+						$replace[] = \Secretary\Utilities\Text::formatted(\Secretary\Utilities::cleaner($info[$fieldname], true));
 						break;
 
 					case \Secretary\DataTypeEnum::Textarea:
-						$replace[] = nl2br($info[$fieldname]);
+						$replace[] = \Secretary\Utilities\Text::formatted($info[$fieldname]);
 						break;
 
 					case \Secretary\DataTypeEnum::Money:
@@ -162,6 +162,13 @@ class Templates
 		$text = preg_replace($toolbarPattern, '', $text);
 
 		$text = html_entity_decode($text);
+
+		if (!empty($info))
+		{
+			// The templates are written for a second decoding. It has to come
+			// before the values: these are HTML-escaped.
+			$text = html_entity_decode($text);
+		}
 
 		$search = array();
 		$replace = array();
@@ -223,10 +230,33 @@ class Templates
 		return $text;
 	}
 
+	/**
+	 * A template's title with its values filled in, as one line of plain text:
+	 * the subject of an e-mail, which is no HTML.
+	 *
+	 * @param   string  $title
+	 * @param   array   $extra_item  As for transformText()
+	 * @param   array   $info        As for transformText()
+	 *
+	 * @return  string
+	 */
+	public static function transformTitle($title, $extra_item = array(), $info = array())
+	{
+		$html = preg_replace('/<br\s*\/?>/i', ' ', self::transformText($title, $extra_item, $info));
+		$line = html_entity_decode(strip_tags($html), ENT_QUOTES, 'UTF-8');
+
+		return trim(preg_replace('/\s+/u', ' ', $line));
+	}
+
 	private static function _infoText(&$text, &$info, &$business)
 	{
 		$search = array();
 		$replace = array();
+
+		if (isset($info['currency']))
+		{
+			$info['currency'] = \Secretary\Utilities\Text::html($info['currency'], false);
+		}
 
 		// Taxes
 		self::_replaceTaxtotal($text, $info, $search, $replace);
@@ -243,7 +273,8 @@ class Templates
 				$v = ($value[3] === 'textarea') ? nl2br($value[2]) : $value[2];
 				$v = ($value[3] === 'date') ? \Joomla\CMS\HTML\HTMLHelper::_('date', $value[2], \Joomla\CMS\Language\Text::_('DATE_FORMAT_LC4')) : $value[2];
 
-				$replace[] = \Secretary\Utilities::cleaner($v, true);
+				$v = \Secretary\Utilities::cleaner($v, true);
+				$replace[] = ($value[3] === 'html') ? \Secretary\Utilities\Text::formatted($v, false) : \Secretary\Utilities\Text::html($v, false);
 			}
 		}
 
@@ -259,8 +290,6 @@ class Templates
 		}
 
 		$text = str_replace($search, $replace, $text);
-
-		$text = html_entity_decode($text);
 	}
 
 	private static function _replaceContact(&$text, $contactID, $info, $tagName = "contact")
@@ -288,7 +317,7 @@ class Templates
 		{
 			$contactCategory = \Secretary\Database::getQuery('folders', $contact->catid, 'id', 'title', 'loadResult');
 			$search[] = '{' . $tagName . '-category-title}';
-			$replace[] = isset($contactCategory) ? $contactCategory : '';
+			$replace[] = \Secretary\Utilities\Text::html($contactCategory, false);
 		}
 
 		$columns = array('firstname', 'lastname', 'street', 'zip', 'location', 'country', 'phone', 'email', 'number');
@@ -296,7 +325,7 @@ class Templates
         foreach ($columns as $value)
 		{
 			$search[] = '{' . $tagName . '-' . $value . '}';
-			$replace[] = isset($contact->$value) ? \Secretary\Utilities::cleaner($contact->$value, true) : '';
+			$replace[] = \Secretary\Utilities\Text::html(\Secretary\Utilities::cleaner($contact->$value ?? '', true), false);
 		}
 
 		$search[] = '{' . $tagName . '-upload}';
@@ -317,7 +346,7 @@ class Templates
 		{
 			$connection = \Secretary\Database::getQuery('subjects', (int) $info['connection']);
 		}
-		$replace[] = !empty($connection->id) ? \Secretary\Utilities::cleaner($connection->firstname, true) . ' ' . \Secretary\Utilities::cleaner($connection->lastname, true) : '';
+		$replace[] = !empty($connection->id) ? \Secretary\Utilities\Text::html(\Secretary\Utilities::cleaner($connection->firstname . ' ' . $connection->lastname, true), false) : '';
 
 		$text = str_replace($search, $replace, $text);
 	}
@@ -334,7 +363,8 @@ class Templates
 		foreach ($columns as $key => $value)
 		{
 			$suchen[] = '{product-' . $key . '}';
-			$ersetzen[] = isset($productID->$value) ? \Secretary\Utilities::cleaner($productID->$value, true) : '';
+			$stored = \Secretary\Utilities::cleaner($productID->$value ?? '', true);
+			$ersetzen[] = ($value === 'description') ? \Secretary\Utilities\Text::formatted($stored, false) : \Secretary\Utilities\Text::html($stored, false);
 		}
 
 		$suchen[] = '{product-upload}';
@@ -352,11 +382,11 @@ class Templates
         if (is_numeric($productID->entity))
 		{
 			$entity = \Secretary\Database::getQuery('entities', $productID->entity, 'id', 'title', 'loadResult');
-			$ersetzen[] = \Joomla\CMS\Language\Text::_($entity);
+			$ersetzen[] = \Secretary\Utilities\Text::html(\Joomla\CMS\Language\Text::_($entity), false);
 		}
         else
 		{
-			$ersetzen[] = $productID->entity;
+			$ersetzen[] = \Secretary\Utilities\Text::html($productID->entity, false);
 		}
 
 		$text = str_replace($suchen, $ersetzen, $text);
@@ -380,7 +410,7 @@ class Templates
 
 				if (strpos($text, '{taxtotal_percent}') !== false)
 				{
-					$line_replace[] = $tax;
+					$line_replace[] = \Secretary\Utilities\Text::html($tax, false);
 					$search[] = $line_search[] = '{taxtotal_percent}';
 					$replace[] = '';
 				}
@@ -441,7 +471,7 @@ class Templates
 
 				if (strpos($text, '{item_quantity}') !== false)
 				{
-					$line_replace[] = (strlen($items[$i]['title']) > 0) ? str_replace('.', ',', $items[$i]['quantity']) : '';
+					$line_replace[] = (strlen($items[$i]['title']) > 0) ? \Secretary\Utilities\Text::html(str_replace('.', ',', $items[$i]['quantity']), false) : '';
 					$search[] = $line_search[] = '{item_quantity}';
 					$replace[] = '';
 				}
@@ -451,11 +481,11 @@ class Templates
 					if (is_numeric($items[$i]['entity']))
 					{
 						$entity = \Secretary\Database::getQuery('entities', $items[$i]['entity'], 'id', 'title', 'loadResult');
-						$line_replace[] = \Joomla\CMS\Language\Text::_($entity);
+						$line_replace[] = \Secretary\Utilities\Text::html(\Joomla\CMS\Language\Text::_($entity), false);
 					}
                     else
 					{
-						$line_replace[] = $items[$i]['entity'];
+						$line_replace[] = \Secretary\Utilities\Text::html($items[$i]['entity'], false);
 					}
 					$search[] = $line_search[] = '{item_entity}';
 					$replace[] = '';
@@ -463,21 +493,21 @@ class Templates
 
 				if (strpos($text, '{item_title}') !== false)
 				{
-					$line_replace[] = $items[$i]['title'];
+					$line_replace[] = \Secretary\Utilities\Text::html($items[$i]['title'], false);
 					$search[] = $line_search[] = '{item_title}';
 					$replace[] = '';
 				}
 
 				if (strpos($text, '{item_desc}') !== false)
 				{
-					$line_replace[] = $items[$i]['description'];
+					$line_replace[] = \Secretary\Utilities\Text::formatted($items[$i]['description'] ?? '', false);
 					$search[] = $line_search[] = '{item_desc}';
 					$replace[] = '';
 				}
 
 				if (strpos($text, '{item_nr}') !== false)
 				{
-					$line_replace[] = $items[$i]['pno'];
+					$line_replace[] = \Secretary\Utilities\Text::html($items[$i]['pno'] ?? '', false);
 					$search[] = $line_search[] = '{item_nr}';
 					$replace[] = '';
 				}
@@ -491,7 +521,7 @@ class Templates
 
 				if (strpos($text, '{item_taxrate}') !== false)
 				{
-					$line_replace[] = (isset($items[$i]['taxRate'])) ? $items[$i]['taxRate'] : '';
+					$line_replace[] = \Secretary\Utilities\Text::html($items[$i]['taxRate'] ?? '', false);
 					$search[] = $line_search[] = '{item_taxrate}';
 					$replace[] = '';
 				}
@@ -529,14 +559,14 @@ class Templates
 
 				if (strpos($text, '{item_doc_nr}') !== false)
 				{
-					$line_replace[] = $items[$i]['nr'];
+					$line_replace[] = \Secretary\Utilities\Text::html($items[$i]['nr'], false);
 					$search[] = $line_search[] = '{item_doc_nr}';
 					$replace[] = '';
                 }
 
 				if (strpos($text, '{item_doc_title}') !== false)
 				{
-					$line_replace[] = $items[$i]['title'];
+					$line_replace[] = \Secretary\Utilities\Text::html($items[$i]['title'], false);
 					$search[] = $line_search[] = '{item_doc_title}';
 					$replace[] = '';
                 }
@@ -550,7 +580,7 @@ class Templates
 
 				if (strpos($text, '{item_doc_tax}') !== false)
 				{
-					$line_replace[] = (!isset($items[$i]['tax'])) ? '' : $items[$i]['tax'];
+					$line_replace[] = \Secretary\Utilities\Text::html($items[$i]['tax'] ?? '', false);
 					$search[] = $line_search[] = '{item_doc_tax}';
 					$replace[] = '';
                 }
@@ -693,8 +723,12 @@ class Templates
 			{
 				foreach ($catFields as $field)
 				{
-					$key = \Secretary\Route::safeURL($field[1]);
-					$extraFields[$key] = $field;
+					// Not the empty objects some old records hold
+					if (is_array($field))
+					{
+						$key = \Secretary\Route::safeURL($field[1]);
+						$extraFields[$key] = $field;
+					}
 				}
 			}
             elseif (isset($params['id']) && $params['id'] > 0)
@@ -709,8 +743,11 @@ class Templates
 					{
 						foreach ($fa as $field)
 						{
-							$key = \Secretary\Route::safeURL($field[1]);
-							$extraFields[$key] = $field;
+							if (is_array($field))
+							{
+								$key = \Secretary\Route::safeURL($field[1]);
+								$extraFields[$key] = $field;
+							}
                         }
                     }
 					unset($fields);

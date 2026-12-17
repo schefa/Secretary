@@ -47,12 +47,6 @@ class SecretaryModelTimes extends \Joomla\CMS\MVC\Model\ListModel
 	{
 		parent::populateState('ordering', 'asc');
 
-		$dir = $this->app->getUserStateFromRequest($this->context . '.list.direction', 'filter_order_Dir', 'asc', 'word');
-		$this->setState('list.direction', (($dir != 'asc') ? 'desc' : $dir));
-
-		$limit = $this->getUserStateFromRequest($this->context . '.list.limit', 'limit', $this->app->get('list_limit'), 'int');
-		$this->setState('list.limit', $limit);
-
 		$published = $this->app->getUserStateFromRequest($this->context . '.filter.state', 'filter_published', '', 'string');
 		$this->setState('filter.state', $published);
 

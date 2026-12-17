@@ -40,7 +40,7 @@ class Search
                 		    
                             document.getElementById("display_contact_name").style.display = "block";
                             document.getElementById("jform_subject_name").style.display = "none";
-                            document.getElementById("contact_name").innerHTML = name; 
+                            document.getElementById("contact_name").textContent = name;
 		
                 		    var connectionDropdown =  document.getElementById("jform_subject_connection");
                 		    removeOptions(connectionDropdown);
@@ -53,7 +53,7 @@ class Search
                                    var opt = document.createElement("option");
                                 
                                    opt.value= connections[i].id;
-                                   opt.innerHTML = texti;
+                                   opt.textContent = texti;
 		    
                                    connectionDropdown.appendChild(opt);
 		                           done++;
@@ -87,7 +87,7 @@ class Search
 		$script[] = 'function jSelectDocument( id,nr,category,contact,total,currency ) {';
 		$script[] = '	var item = { ';
 		$script[] = '		id : id,';
-		$script[] = '		value : nr + category,';
+		$script[] = '		value : "# " + nr + " | " + category,';
 		$script[] = '		category : category,';
 		$script[] = ' 		contact : contact,';
 		$script[] = '		total : total,';

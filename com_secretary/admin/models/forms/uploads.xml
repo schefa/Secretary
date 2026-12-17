@@ -2,7 +2,6 @@
 <form>
 	<fieldset>
 		<field id="id" name="id" type="hidden" class="inputbox" label="" size="10" readonly="true" />
-		<field name="business" type="businesses" label="COM_SECRETARY_BUSINESS" />
 		<field name="extension" type="secretarysections" label="COM_SECRETARY_SECTION" filter="safehtml" />
 		<field name="itemID" type="text" filter="safehtml" />
 		<field name="title" type="text" label="COM_SECRETARY_TITLE" filter="safehtml" />

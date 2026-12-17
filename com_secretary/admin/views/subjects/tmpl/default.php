@@ -186,16 +186,16 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
                         {
                             ?>
                         <a class="hasTooltip" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CLICK_TO_EDIT'); ?>" title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CLICK_TO_EDIT'); ?>"  href="<?php echo \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&task=subject.edit&id='.(int) $item->id); ?>">
-                            <?php echo $item->lastname; ?></a>
+                            <?php echo \Secretary\Utilities\Text::html($item->lastname); ?></a>
                     <?php }
                         else
                         {
-                            echo $item->lastname;
+                            echo \Secretary\Utilities\Text::html($item->lastname);
                         } ?>
                 
                         <?php if (!empty($item->firstname))
                         {
-                            echo ", ". $item->firstname;
+                            echo ", " . \Secretary\Utilities\Text::html($item->firstname);
                         } ?>
                     
                         <?php if (!empty($item->upload))
@@ -218,7 +218,7 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
                                 }
                                 else
                                 {
-                                    echo ($key === 'category') ? \Joomla\CMS\Language\Text::_($item->$key) : $item->$key;
+                                    echo ($key === 'category') ? \Joomla\CMS\Language\Text::_($item->$key) : \Secretary\Utilities\Text::html($item->$key);
                                 }
                             }
                             ?>
@@ -299,15 +299,15 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
                 <?php if (!empty($contact_locations->zip))
                 {
                     ?>
-                    <a href="<?php echo Secretary\Route::create( 'subjects', array( 'catid'=> $this->catid, 'zip'=>$contact_locations->zip )); ?>">
-                    <?php echo $contact_locations->zip ?>
+                    <a href="<?php echo $this->escape(Secretary\Route::create('subjects', array('catid' => $this->catid, 'zip' => rawurlencode($contact_locations->zip)))); ?>">
+                    <?php echo \Secretary\Utilities\Text::html($contact_locations->zip); ?>
                     </a>
                 <?php } ?>
                 	<span class="text"> 
                 <?php
                 if (!empty($contact_locations->location) && !empty($contact_locations->zip))
                     {
-                    echo $contact_locations->location;
+                    echo \Secretary\Utilities\Text::html($contact_locations->location);
                 }
                 else
                 {
@@ -328,7 +328,7 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
     <input type="hidden" name="task" value="" />
     <input type="hidden" name="boxchecked" value="0" />
     <input type="hidden" name="catid" value="<?php echo $this->catid; ?>" id="subjects_catID" />
-    <input type="hidden" name="zip" value="<?php echo $this->zip; ?>" />
+    <input type="hidden" name="zip" value="<?php echo $this->escape($this->zip); ?>" />
     <input type="hidden" name="filter_order" value="<?php echo $listOrder; ?>" /> 
     <?php echo \Joomla\CMS\HTML\HTMLHelper::_('form.token'); ?>
     
@@ -350,9 +350,7 @@ jQuery( document ).ready(function( $ ) {
 				$('#adminForm').submit();
 			}
 		}).autocomplete( "instance" )._renderItem = function( ul, item ) {
-			return $( "<li>" )
-			.append( '<a><span class="ui-menuitem-value">'+ item.value + '</span><br><span class="ui-menuitem-sub">'+ item.street + ', '+ item.zip + ' ' + item.location + '</span></a>' )
-			.appendTo( ul );
+			return Secretary.Helpers.suggestion( ul, item.value, [ Secretary.Helpers.address( item ) ] );
 		};
 });
 </script>

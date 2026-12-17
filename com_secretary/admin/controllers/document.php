@@ -31,7 +31,10 @@ class SecretaryControllerDocument extends Secretary\Controller\Form
 		$this->catid = $this->app->input->getInt('catid', 0);
 		$this->fileId = $this->app->input->getInt('secf');
 		$this->location = $this->app->input->getInt('location');
-		$this->subject = $this->app->input->getVar('subject');
+
+		// Contacts of a new document: an id, or a list of them as [1,2]
+		$contacts = \Secretary\Database::ids(json_decode((string) $this->app->input->getString('subject', ''), true));
+		$this->subject = empty($contacts) ? '' : '[' . implode(',', $contacts) . ']';
 		$this->view_list = 'documents';
 		parent::__construct($config);
 	}
@@ -108,12 +111,14 @@ class SecretaryControllerDocument extends Secretary\Controller\Form
 	 */
 	public function save($key = NULL, $urlVar = NULL)
 	{
-		parent::save($key, $urlVar);
+		$saved = parent::save($key, $urlVar);
 
-		if ($this->subject)
+		// The same contacts as the model made a document for
+		$contacts = empty($this->id) ? $this->getModel()->getSubjectIds() : array();
+
+		if ($saved && count($contacts) > 1)
 		{
-			$subjects = json_decode($this->subject);
-			$this->setMessage(\Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_DOCUMENTS_X_CREATED', count($subjects ?? [])));
+			$this->setMessage(\Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_DOCUMENTS_X_CREATED', count($contacts)));
 		}
 
 		$task = $this->getTask();
@@ -122,6 +127,8 @@ class SecretaryControllerDocument extends Secretary\Controller\Form
 		{
 			$this->setRedirect(\Joomla\CMS\Router\Route::_('index.php?option=com_secretary&view=' . $this->view_list . '&catid=' . $this->catid, false));
 		}
+
+		return $saved;
 	}
 
 	/**

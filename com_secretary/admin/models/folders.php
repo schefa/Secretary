@@ -48,12 +48,6 @@ class SecretaryModelFolders extends \Joomla\CMS\MVC\Model\ListModel
 	 */
 	protected function populateState($ordering = null, $direction = null)
 	{
-		$dir = $this->getUserStateFromRequest($this->context . '.list.direction', 'filter_order_Dir', 'asc', 'word');
-		$this->setState('list.direction', (($dir != 'asc') ? 'desc' : $dir));
-
-		$limit = $this->getUserStateFromRequest($this->context . '.list.limit', 'limit', $this->app->get('list_limit'), 'int');
-		$this->setState('list.limit', $limit);
-
 		$search = $this->getUserStateFromRequest($this->context . '.search', 'filter_search');
 		$this->setState('filter.search', $search);
 

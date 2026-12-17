@@ -39,6 +39,12 @@ class SecretaryViewItems extends \Joomla\CMS\MVC\View\HtmlView
             return;
 		}
 
+		// The settings are one form, opened from the dashboard
+		if ($this->extension == 'settings')
+		{
+			$app->redirect(Secretary\Route::create('dashboard'));
+		}
+
 		$this->state		= $this->get('State');
 
 		if ($this->extension == 'plugins')
@@ -71,11 +77,6 @@ class SecretaryViewItems extends \Joomla\CMS\MVC\View\HtmlView
 			$this->extraTotal = $this->get('EmailFilesTotal');
 			$this->extraLimit = max(1, (int) $app->input->getInt('filelimit', 25));
 			$this->extraStart = max(0, (int) $app->input->getInt('filestart', 0));
-		}
-
-		if ($this->extension == 'settings')
-		{
-			$app->redirect(Secretary\Route::create('dashboard'));
 		}
 
 		$this->title =  \Joomla\CMS\Language\Text::_('COM_SECRETARY_' . strtoupper($this->extension));
@@ -130,6 +131,16 @@ class SecretaryViewItems extends \Joomla\CMS\MVC\View\HtmlView
 			'a.id' => \Joomla\CMS\Language\Text::_('JGRID_HEADING_ID'),
 			'a.title' => \Joomla\CMS\Language\Text::_('COM_SECRETARY_ENTITY_TITEL'),
 			'a.description' => \Joomla\CMS\Language\Text::_('COM_SECRETARY_ENTITY_LANG'),
+		);
+	}
+
+	protected function getSortFieldsCurrencies()
+	{
+		return array(
+			'a.id' => \Joomla\CMS\Language\Text::_('JGRID_HEADING_ID'),
+			'a.currency' => \Joomla\CMS\Language\Text::_('COM_SECRETARY_CURRENCY_SHORT'),
+			'a.title' => \Joomla\CMS\Language\Text::_('COM_SECRETARY_CURRENCY_TITLE'),
+			'a.symbol' => \Joomla\CMS\Language\Text::_('COM_SECRETARY_CURRENCY_SYMBOL'),
 		);
 	}
 

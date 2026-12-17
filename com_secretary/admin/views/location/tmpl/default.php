@@ -64,7 +64,7 @@ $this->areas = array(
                             
                             <div class="control-group">
                                 <div class="control-label"><?php echo $this->form->getLabel('title'); ?></div>
-                                <div class="controls"><?php echo $this->item->title; ?></div>
+                                <div class="controls"><?php echo \Secretary\Utilities\Text::html($this->item->title); ?></div>
                             </div>
                             
                             <div class="control-group">
@@ -87,19 +87,19 @@ $this->areas = array(
                         <div class="col-md-6 pull-right">
                             <div class="control-group">
                                 <div class="control-label"><?php echo $this->form->getLabel('street'); ?></div>
-                                <div class="controls"><?php echo $this->item->street; ?></div>
+                                <div class="controls"><?php echo \Secretary\Utilities\Text::html($this->item->street); ?></div>
                             </div>
                             <div class="control-group">
                                 <div class="control-label"><?php echo $this->form->getLabel('zip'); ?></div>
-                                <div class="controls"><?php echo $this->item->zip; ?></div>
+                                <div class="controls"><?php echo \Secretary\Utilities\Text::html($this->item->zip); ?></div>
                             </div>
                             <div class="control-group">
                                 <div class="control-label"><?php echo $this->form->getLabel('location'); ?></div>
-                                <div class="controls"><?php echo $this->item->location; ?></div>
+                                <div class="controls"><?php echo \Secretary\Utilities\Text::html($this->item->location); ?></div>
                             </div>
                             <div class="control-group">
                                 <div class="control-label"><?php echo $this->form->getLabel('country'); ?></div>
-                                <div class="controls"><?php echo $this->item->country; ?></div>
+                                <div class="controls"><?php echo \Secretary\Utilities\Text::html($this->item->country); ?></div>
                             </div>
                         </div>
                     </div>

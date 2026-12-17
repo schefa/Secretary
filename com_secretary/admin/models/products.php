@@ -58,9 +58,6 @@ class SecretaryModelProducts extends \Joomla\CMS\MVC\Model\ListModel
     {
         parent::populateState('a.title', 'asc');
 
-        $limit = $this->getUserStateFromRequest($this->context . '.list.limit', 'limit', $this->app->get('list_limit'), 'int');
-        $this->setState('list.limit', $limit);
-
         $published = $this->getUserStateFromRequest($this->context . '.filter.state', 'filter_published', '', 'string');
         $this->setState('filter.state', $published);
 

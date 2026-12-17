@@ -27,6 +27,25 @@ Secretary.Helpers = {
     cleanJSONbreaks: function (str) {
         return str.replace(/BREAK/g, "\n");
     },
+
+    /**
+     * Shows one result of an autocomplete: its title and the lines below it.
+     * As text: these are names and titles somebody typed.
+     */
+    suggestion: function (ul, title, lines) {
+        var link = jQuery("<a>").append(jQuery('<span class="ui-menuitem-value">').text(title));
+        jQuery.each(lines || [], function (i, line) {
+            link.append("<br>", jQuery('<span class="ui-menuitem-sub">').text(line));
+        });
+        return jQuery("<li>").append(link).appendTo(ul);
+    },
+
+    /**
+     * The address line of a contact or location
+     */
+    address: function (item) {
+        return (item.street ? item.street + ", " : "") + item.zip + " " + item.location;
+    },
 };
 
 var chosenSubject = {};
@@ -193,7 +212,7 @@ Secretary.printFields = function (fields) {
                 $(container).parent().children("div.input-blocked").remove();
                 $(container)
                     .parent()
-                    .prepend('<div class="input-blocked">' + title + Secretary.Search.removeInput + "</div>");
+                    .prepend($('<div class="input-blocked">').text(title).append(Secretary.Search.removeInput));
                 $(container).hide();
             },
 
@@ -204,21 +223,23 @@ Secretary.printFields = function (fields) {
                 Secretary.Search.drawBlockInput(container, item.value);
                 $("#jform_document_id").val(item.id);
 
-                $(".budget").empty();
-                $(".budget").append(
-                    '<div class="budget-total">' +
-                        item.total +
-                        " " +
-                        item.currency +
-                        "</div>" +
-                        '<div class="budget-category"><a rel="{size: {x: 800, y: 500}, handler:\'iframe\'}" href="index.php?option=com_secretary&view=document&id=' +
-                        item.id +
-                        '&tmpl=component&layout=preview" class="modal" target="_blank">' +
-                        item.category +
-                        " / " +
-                        item.created +
-                        "</a></div>",
-                );
+                // A document picked in the dialog comes without currency and date
+                var filled = function (values, glue) {
+                    return $.grep(values, Boolean).join(glue);
+                };
+                var link = $('<a target="_blank">')
+                    .attr(
+                        "href",
+                        "index.php?option=com_secretary&view=document&id=" +
+                            Number(item.id) +
+                            "&tmpl=component&layout=preview",
+                    )
+                    .text(filled([item.category, item.created], " / "));
+
+                $(".budget")
+                    .empty()
+                    .append($('<div class="budget-total">').text(filled([item.total, item.currency], " ")))
+                    .append($('<div class="budget-category">').append(link));
             },
 
             extractLast: function (term) {
@@ -256,7 +277,7 @@ Secretary.printFields = function (fields) {
                             row.find(".table-item-col-5 span").html(Number(ui.item.total));
                             row.find("input.table-item-total").val(Number(ui.item.total));
 
-                            row.find(".add-subject-as-contact span").html(ui.item.subject.fullname);
+                            row.find(".add-subject-as-contact span").text(ui.item.subject.fullname || "");
                             row.find("input.table-item-subjectid").val(Number(ui.item.subjectid));
                             Secretary.Document.calculate.total();
                             $(this).next().val(ui.item.id);
@@ -265,19 +286,10 @@ Secretary.printFields = function (fields) {
                     },
                 })
                 .autocomplete("instance")._renderItem = function (ul, item) {
-                return $("<li>")
-                    .append(
-                        '<a><span class="ui-menuitem-value">' +
-                            item.value +
-                            '</span><br><span class="ui-menuitem-sub">' +
-                            item.subject.fullname +
-                            "<br>" +
-                            item.total +
-                            " " +
-                            item.currency +
-                            "</span></a>",
-                    )
-                    .appendTo(ul);
+                return Secretary.Helpers.suggestion(ul, item.value, [
+                    item.subject.fullname || "",
+                    item.total + " " + item.currency,
+                ]);
             };
         });
 
@@ -300,19 +312,7 @@ Secretary.printFields = function (fields) {
                     },
                 })
                 .autocomplete("instance")._renderItem = function (ul, item) {
-                return $("<li>")
-                    .append(
-                        '<a><span class="ui-menuitem-value">' +
-                            item.title +
-                            '</span><br><span class="ui-menuitem-sub">' +
-                            item.street +
-                            ", " +
-                            item.zip +
-                            " " +
-                            item.location +
-                            "</span></a>",
-                    )
-                    .appendTo(ul);
+                return Secretary.Helpers.suggestion(ul, item.title, [Secretary.Helpers.address(item)]);
             };
         }
 
@@ -334,9 +334,7 @@ Secretary.printFields = function (fields) {
                     },
                 })
                 .autocomplete("instance")._renderItem = function (ul, item) {
-                return $("<li>")
-                    .append('<a><span class="ui-menuitem-value">' + item.zip + " " + item.location + "</span></a>")
-                    .appendTo(ul);
+                return Secretary.Helpers.suggestion(ul, item.zip + " " + item.location);
             };
         });
 
@@ -364,7 +362,7 @@ Secretary.printFields = function (fields) {
                         "][" +
                         name +
                         ']" value="' +
-                        key +
+                        Secretary.Helpers.htmlEntities(key) +
                         '">'
                     );
                 },
@@ -375,7 +373,7 @@ Secretary.printFields = function (fields) {
                         "][" +
                         name +
                         ']" class="fullwidth" placeholder="...">' +
-                        key +
+                        Secretary.Helpers.htmlEntities(key) +
                         "</textarea>"
                     );
                 },
@@ -388,9 +386,7 @@ Secretary.printFields = function (fields) {
                                 '<div class="added-post clearfix">' +
                                 '<div class="added-post-left">' +
                                 '<div class="added-post-title">' +
-                                subject.firstname +
-                                " " +
-                                subject.lastname +
+                                Secretary.Helpers.htmlEntities(subject.firstname + " " + subject.lastname) +
                                 Secretary.Features.input("id", "hidden", subject.id, counter) +
                                 "</div>";
                             delete subject.id;
@@ -440,7 +436,7 @@ Secretary.printFields = function (fields) {
                             '<div class="added-post clearfix">' +
                             '<div class="added-post-left">' +
                             '<div class="added-post-title">' +
-                            ui.item.value +
+                            Secretary.Helpers.htmlEntities(ui.item.value) +
                             Secretary.Features.input("id", "hidden", ui.item.id, counter) +
                             "</div>" +
                             Secretary.Features.textarea("note", "", counter) +
@@ -454,19 +450,7 @@ Secretary.printFields = function (fields) {
                     },
                 })
                 .autocomplete("instance")._renderItem = function (ul, item) {
-                return $("<li>")
-                    .append(
-                        '<a><span class="ui-menuitem-value">' +
-                            item.value +
-                            '</span><br><span class="ui-menuitem-sub">' +
-                            item.street +
-                            ", " +
-                            item.zip +
-                            " " +
-                            item.location +
-                            "</span></a>",
-                    )
-                    .appendTo(ul);
+                return Secretary.Helpers.suggestion(ul, item.value, [Secretary.Helpers.address(item)]);
             };
 
             Secretary.Features.clear();

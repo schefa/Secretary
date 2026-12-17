@@ -35,7 +35,7 @@ defined('_JEXEC') or die;
                 <div class="col-md-12">
                     <div class="control-group">
                         <div class="control-label"><?php echo $this->form->getLabel('title'); ?></div>
-                        <div class="controls"><?php echo $this->item->title; ?></div>
+                        <div class="controls"><?php echo \Secretary\Utilities\Text::html($this->item->title); ?></div>
                     </div>
                 </div>
             </div>
@@ -47,7 +47,7 @@ defined('_JEXEC') or die;
                 <div class="col-md-6">
                     <div class="control-group">
                         <div class="control-label"><?php echo $this->form->getLabel('address'); ?></div>
-                        <div class="controls"><?php echo $this->item->address; ?></div>
+                        <div class="controls"><?php echo \Secretary\Utilities\Text::formatted($this->item->address); ?></div>
                     </div>
                 </div>
                 
@@ -67,7 +67,7 @@ defined('_JEXEC') or die;
                     
                     <div class="control-group">
                         <div class="control-label"><?php echo $this->form->getLabel('slogan'); ?></div>
-                        <div class="controls"><?php echo $this->item->slogan; ?></div>
+                        <div class="controls"><?php echo \Secretary\Utilities\Text::formatted($this->item->slogan); ?></div>
                     </div>
                     
                 </div>
@@ -104,7 +104,7 @@ defined('_JEXEC') or die;
                 <div class="col-md-3">
                     <div class="control-group">
                         <div class="control-label"><label><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_BUSINESS_DEFAULTNOTE'); ?></label></div>
-                        <div class="controls"><?php echo $this->item->defaultNote; ?></div>
+                        <div class="controls"><?php echo \Secretary\Utilities\Text::formatted($this->item->defaultNote); ?></div>
                     </div>
                 </div>
             </div>

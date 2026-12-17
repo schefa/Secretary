@@ -49,198 +49,354 @@ abstract class Products
 		return ((int) $taxtype === TaxCalc::TAX_INCLUSIVE) ? $total / (1 + $rate / 100) : $total;
 	}
 
-	/** 
-	 * Updates products information
-	 * 
-	 * @return array list of products that were successfully updated
+	/**
+	 * Counts documents anew: their stored lines replace what the products
+	 * hold of them.
+	 *
+	 * @param   array  $documents_pks  Documents of the active business; empty for all of them
+	 *
+	 * @return  array  Titles of the products counted
 	 */
 	public static function updateProducts($documents_pks)
 	{
-		$result = array();
 		$ids = \Secretary\Database::ids($documents_pks);
 
 		// Without ids every document is processed; ids that are all invalid
 		// must not fall through to that.
 		if (!empty($documents_pks) && empty($ids))
 		{
-			return $result;
+			return array();
 		}
 
-		$db = \Secretary\Database::getDBO();
-		$business = \Secretary\Application::company();
-		$query = $db->getQuery(true);
-		$query->select($db->qn(array("id", "createdEntry", "catid", "items", "taxtype", "fields")));
-		$query->from($db->qn('#__secretary_documents'));
+		return self::inTransaction(function () use ($ids) {
+			self::separateEntries($ids);
 
-		// The products updated are the active business's, so the documents are too.
-		$query->where($db->qn('business') . ' = ' . (int) ($business['id'] ?? 0));
+			$result = array();
+
+			foreach (self::loadDocuments($ids) as $document)
+			{
+				$result = array_merge($result, self::countDocument($document));
+			}
+
+			return array_unique($result);
+		});
+	}
+
+	/**
+	 * Counts all or nothing: a document is taken out of the products before
+	 * it is counted again, and an error in between would lose it.
+	 *
+	 * @param   callable  $work
+	 *
+	 * @return  mixed  What it returns
+	 */
+	private static function inTransaction(callable $work)
+	{
+		$db = \Secretary\Database::getDBO();
+		$db->transactionStart();
+
+		try
+		{
+			$result = $work();
+			$db->transactionCommit();
+
+			return $result;
+		}
+		catch (\Throwable $e)
+		{
+			$db->transactionRollback();
+
+			throw $e;
+		}
+	}
+
+	/**
+	 * Gives every document a createdEntry of its own, and its counting with it.
+	 *
+	 * The counting keys a document's lines by its createdEntry. Documents made
+	 * in the same second, as copies were before Secretary 4.5.0, share one and
+	 * replaced each other's counting. The oldest keeps it, the others get the
+	 * next free ones, and all of them are counted anew. Documents without any
+	 * get one of their date.
+	 *
+	 * @param   array  $ids  Documents of the active business
+	 *
+	 * @return  void
+	 */
+	public static function separateDocuments(array $ids)
+	{
+		$ids = \Secretary\Database::ids($ids);
+
+		if (!empty($ids))
+		{
+			self::inTransaction(function () use ($ids) {
+				self::separateEntries($ids);
+			});
+		}
+	}
+
+	/**
+	 * See separateDocuments().
+	 *
+	 * @param   array  $ids  Documents of the active business; empty for all of them
+	 *
+	 * @return  void
+	 */
+	private static function separateEntries(array $ids)
+	{
+		$db      = \Secretary\Database::getDBO();
+		$entries = array();
+
+		foreach (self::loadDocuments($ids) as $document)
+		{
+			if ((int) $document->createdEntry > 0)
+			{
+				$entries[] = (int) $document->createdEntry;
+				continue;
+			}
+
+			self::setCreatedEntry($document, (int) strtotime((string) $document->created));
+			self::countDocument($document);
+		}
+
+		if (empty($entries))
+		{
+			return;
+		}
+
+		$query = $db->getQuery(true)
+			->select($db->qn('createdEntry'))
+			->from($db->qn('#__secretary_documents'))
+			->whereIn($db->qn('createdEntry'), array_values(array_unique($entries)))
+			->group($db->qn('createdEntry'))
+			->having('COUNT(*) > 1');
+
+		foreach ($db->setQuery($query)->loadColumn() as $entry)
+		{
+			// The oldest of all businesses, as the keys are free in all of them
+			$query = $db->getQuery(true)
+				->select('MIN(' . $db->qn('id') . ')')
+				->from($db->qn('#__secretary_documents'))
+				->where($db->qn('createdEntry') . ' = ' . (int) $entry);
+			$oldest = (int) $db->setQuery($query)->loadResult();
+
+			self::deleteOldProducts($entry);
+
+			foreach (self::loadDocuments(array(), (int) $entry) as $document)
+			{
+				if ((int) $document->id !== $oldest)
+				{
+					self::setCreatedEntry($document, (int) $entry);
+				}
+
+				self::countDocument($document);
+			}
+		}
+	}
+
+	/**
+	 * Documents of the active business with what the counting needs.
+	 *
+	 * @param   array         $ids    Document ids; empty for all
+	 * @param   integer|null  $entry  Only those with this createdEntry
+	 *
+	 * @return  \stdClass[]
+	 */
+	private static function loadDocuments(array $ids, $entry = null)
+	{
+		$db       = \Secretary\Database::getDBO();
+		$business = \Secretary\Application::company();
+		$query    = $db->getQuery(true)
+			->select($db->qn(array('id', 'createdEntry', 'created', 'catid', 'items', 'taxtype', 'fields')))
+			->from($db->qn('#__secretary_documents'))
+			// The products counted are the active business's, so the documents are too.
+			->where($db->qn('business') . ' = ' . (int) ($business['id'] ?? 0))
+			->order($db->qn('id'));
 
 		if (!empty($ids))
 		{
 			$query->whereIn($db->qn('id'), $ids);
 		}
 
-		$db->setQuery($query);
-		$documents_items = $db->loadObjectList();
-
-		// Loop documents
-		foreach ($documents_items as $document)
+		if ($entry !== null)
 		{
-			if ($parameter = json_decode($document->fields, true))
-			{
-				if (!empty($parameter['pUsage']) && ($document->createdEntry > 0) && ($document->catid > 0))
-				{
-					$return = false;
-					// Clears all document history in existing products
-					if ($parameter['pUsage'] == 1 || $parameter['pUsage'] == 2)
-					{
-						self::deleteOldProducts($document->createdEntry, $parameter['pUsage']);
-					}
-
-					if ($products = json_decode($document->items, true))
-					{
-						$position = 1;
-
-						// Loop Products of document
-						foreach ($products as $product)
-						{
-							// string are escaped in items. Re-escape to add new products correctly
-							$product['title'] = \Secretary\Utilities::cleaner($product['title'], true);
-							$product['description'] = \Secretary\Utilities::cleaner($product['description'], true);
-
-							if ($product['total'] == 0)
-							{
-								$product['total'] = $product['quantity'] * $product['price'];
-							}
-
-							if (empty($product['taxRate']) || $product['taxRate'] < 0)
-							{
-								$product['taxRate'] = 0;
-							}
-
-							$product['subtotal'] = self::lineSubtotal($product, $document->taxtype);
-
-							// Produktupdate
-							if ($parameter['pUsage'] == 1 || $parameter['pUsage'] == 2)
-							{
-								$return = self::addNewProduct((int) $document->createdEntry, $position, $document->catid, $product, $parameter['pUsage']);
-							}
-
-							if ($return !== false)
-							{
-								$result[] = $product['title'];
-							}
-
-							$position++;
-						}
-					}
-				}
-			}
+			$query->where($db->qn('createdEntry') . ' = ' . (int) $entry);
 		}
 
-		return array_unique($result);
+		return $db->setQuery($query)->loadObjectList();
 	}
 
 	/**
-	 * Deletes document in product history
-	 * 
-	 * @param int $document_timestamp
-	 * @param int $product_usage
+	 * Stores the first free createdEntry from a time on for a document.
+	 *
+	 * @param   \stdClass  $document  From loadDocuments()
+	 * @param   integer    $wanted    Unix time
+	 *
+	 * @return  void
 	 */
-	public static function deleteOldProducts($document_timestamp, $product_usage)
+	private static function setCreatedEntry($document, $wanted)
 	{
+		$db = \Secretary\Database::getDBO();
+		$document->createdEntry = Documents::freeCreatedEntry($wanted);
+
+		$query = $db->getQuery(true)
+			->update($db->qn('#__secretary_documents'))
+			->set($db->qn('createdEntry') . ' = ' . (int) $document->createdEntry)
+			->where($db->qn('id') . ' = ' . (int) $document->id);
+		$db->setQuery($query)->execute();
+	}
+
+	/**
+	 * Replaces what the products hold of a document by its stored lines.
+	 *
+	 * @param   \stdClass  $document  From loadDocuments()
+	 *
+	 * @return  array  Titles of the products counted
+	 */
+	private static function countDocument($document)
+	{
+		$result = array();
+		$fields = json_decode((string) $document->fields, true);
+
+		// A document that does not say what it counts as is left alone
+		if (!isset($fields['pUsage']) || (int) $document->catid < 1)
+		{
+			return $result;
+		}
+
+		$usage = (int) $fields['pUsage'];
+		self::deleteOldProducts($document->createdEntry, $usage);
+
+		if ($usage !== 1 && $usage !== 2)
+		{
+			return $result;
+		}
+
+		foreach (json_decode((string) $document->items, true) ?: array() as $position => $product)
+		{
+			// Another document in a line counts its products itself
+			if (!empty($product['id']))
+			{
+				continue;
+			}
+
+			// Older lines lack some of these, or have an empty quantity or price
+			foreach (array('quantity', 'price', 'total', 'taxRate') as $number)
+			{
+				$product[$number] = (float) ($product[$number] ?? 0);
+			}
+
+			// string are escaped in items. Re-escape to add new products correctly
+			foreach (array('title', 'description', 'pno', 'entity') as $text)
+			{
+				$product[$text] = \Secretary\Utilities::cleaner((string) ($product[$text] ?? ''), true);
+			}
+
+			if ($product['total'] == 0)
+			{
+				$product['total'] = $product['quantity'] * $product['price'];
+			}
+
+			$product['taxRate'] = max(0, $product['taxRate']);
+			$product['subtotal'] = self::lineSubtotal($product, $document->taxtype);
+
+			if (self::addNewProduct((int) $document->createdEntry, $position, $document->catid, $product, $usage) !== false)
+			{
+				$result[] = $product['title'];
+			}
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Takes a document out of a product's history.
+	 *
+	 * The history is a list of entries, the newest first:
+	 * [{"<createdEntry of the document>": [line, quantity, price, net amount, catid, usage]}]
+	 *
+	 * @param   array    $history  Decoded history; older ones have gaps in their keys
+	 * @param   integer  $entry    createdEntry of the document
+	 * @param   integer  $usage    Usage of lines stored without one
+	 *
+	 * @return  array  The history left, and what the document had added to it
+	 *                 per usage: array(1 => array(quantity, amount), 2 => ...)
+	 */
+	public static function removeFromHistory(array $history, $entry, $usage = 1)
+	{
+		$entry = (int) $entry;
+		$left  = array();
+		$added = array(1 => array(0.0, 0.0), 2 => array(0.0, 0.0));
+
+		foreach ($history as $lines)
+		{
+			if (isset($lines[$entry]))
+			{
+				$line = $lines[$entry];
+				$type = ((int) ($line[5] ?? $usage) === 2) ? 2 : 1;
+				$added[$type][0] += (float) ($line[1] ?? 0);
+				$added[$type][1] += (float) ($line[3] ?? 0);
+				unset($lines[$entry]);
+			}
+
+			if (!empty($lines))
+			{
+				$left[] = $lines;
+			}
+		}
+
+		return array($left, $added);
+	}
+
+	/**
+	 * Takes a document out of the products of the active business.
+	 *
+	 * @param   integer  $document_timestamp  createdEntry of the document
+	 * @param   integer  $product_usage       Usage of lines stored without one
+	 *
+	 * @return  void
+	 */
+	public static function deleteOldProducts($document_timestamp, $product_usage = 1)
+	{
+		$document_timestamp = (int) $document_timestamp;
+
+		if ($document_timestamp < 1)
+		{
+			return;
+		}
+
+		// By the document, not by titles: a line renamed since would stay counted.
 		$business = \Secretary\Application::company();
-		// Plan: Testen ob fuer den Entry noch Produkte gibt, dann alle Produkte loeschen, zwischendurch Daten fuer die Produkte aktualisieren
-		// Neue Strategie: Nicht nach Titel suchen, sondern nach Timestamp ID, da bei Änderungen des Titels die alten Produktinformationen bleiben wuerden
 		$db = \Secretary\Database::getDBO();
 		$query = $db->getQuery(true);
-		$query->select("id,items,history");
+		$query->select($db->qn(array('id', 'items', 'history')));
 		$query->from($db->qn("#__secretary_products"));
 		// no better solution as over an extra field
-		$query->where("business=" . intval($business['id']));
-		$query->where("year=" . date('Y', $document_timestamp));
-		$query->where("items LIKE " . $db->quote('%' . $document_timestamp . '%'));
+		$query->where($db->qn('business') . ' = ' . (int) $business['id']);
+		$query->where($db->qn('year') . ' = ' . (int) date('Y', $document_timestamp));
+		$query->where($db->qn('items') . ' LIKE ' . $db->quote('%' . $document_timestamp . '%'));
 		$db->setQuery($query);
-		$products = $db->loadObjectList();
 
-		// If exists, then delete all
-		if (!empty($products))
+		foreach ($db->loadObjectList() as $product)
 		{
-			foreach ($products as $product)
+			[$history, $added] = self::removeFromHistory(json_decode((string) $product->history, true) ?: array(), $document_timestamp, $product_usage);
+			$items = array_values(array_diff(json_decode((string) $product->items, true) ?: array(), array($document_timestamp)));
+
+			$query = $db->getQuery(true)
+				->update($db->qn('#__secretary_products'))
+				->set($db->qn('items') . ' = ' . $db->quote(json_encode($items)))
+				->set($db->qn('history') . ' = ' . $db->quote(json_encode($history)))
+				->where($db->qn('id') . ' = ' . (int) $product->id);
+
+			foreach (array('quantity' => $added[1][0], 'total' => $added[1][1], 'quantityBought' => $added[2][0], 'totalBought' => $added[2][1]) as $column => $amount)
 			{
-				// alte Strings mit veralteten Daten
-				$oldHistory = json_decode($product->history, true);
-				$oldItems = json_decode($product->items, true);
-				$oldQuantity = 0.0;
-				$oldTotal = 0.0;
-
-				/*  [ 0 = [ laufender Index [0], [1], ...
-				"einmalige timestamp für eindeutige entry-Zuordnung" = {
-				"einmalige Zeilennummer innerhalb des Entrys" = [
-				0 = "zeile",
-				1 = "quantity",
-				2 = "price",
-				3 = "total" ,
-				4 = "catid",
-				5 = "type" ] } ], ] */
-
-				// Verlauf durchgehen, Bestehende Läschen und vorhandenen Gesamtverbrauch zurücksetzen
-				for ($x = 0; $x < count($oldHistory ?? []); $x++)
+				if ($amount != 0)
 				{
-                    if (!empty($oldHistory[$x][$document_timestamp]))
-					{
-						$oldQuantity += floatval($oldHistory[$x][$document_timestamp][1]);
-						$oldTotal += floatval($oldHistory[$x][$document_timestamp][3]);
-
-						unset($oldHistory[$x][$document_timestamp]);
-					}
+					$query->set($db->qn($column) . ' = COALESCE(' . $db->qn($column) . ', 0) - ' . $amount);
 				}
-
-				// unset lässt indezes übrig, daher
-				$oldHistory = array_filter($oldHistory);
-
-				// ID aus dem Produkt entfernen
-				if (($key = array_search($document_timestamp, $oldItems)) !== false)
-				{
-					unset($oldItems[$key]);
-				}
-
-				// Produkt holen, updaten anhand der Produkt ID
-				$dQuery = $db->getQuery(true)
-					->update("#__secretary_products")
-					->set("items=" . $db->quote(json_encode($oldItems)))
-					->set("history=" . $db->quote(json_encode($oldHistory)))
-					->where("id=" . $product->id);
-
-				if ($product_usage == 1)
-				{
-					if (!empty($oldQuantity) || ($oldQuantity != 0))
-					{
-						$dQuery->set($db->qn("quantity") . '=' . $db->qn("quantity") . " - " . $oldQuantity);
-					}
-
-					if (!empty($oldTotal) || ($oldTotal != 0))
-					{
-						$dQuery->set($db->qn("total") . " = " . $db->qn("total") . " - " . $oldTotal);
-					}
-				}
-                elseif ($product_usage == 2)
-				{
-					if (!empty($oldQuantity) || ($oldQuantity != 0))
-					{
-						$dQuery->set($db->qn("quantityBought") . " = " . $db->qn("quantityBought") . " - " . $oldQuantity);
-                    }
-
-					if (!empty($oldTotal) || ($oldTotal != 0))
-					{
-						$dQuery->set($db->qn("totalBought") . '=' . $db->qn("totalBought") . " - " . $oldTotal);
-                    }
-				}
-
-				$dQuery->where("id=" . (int) $product->id);
-				$db->setQuery($dQuery);
-				$db->execute();
 			}
+
+			$db->setQuery($query)->execute();
 		}
 	}
 
@@ -275,7 +431,7 @@ abstract class Products
 		$query = $db->getQuery(true);
 		$query->select("*")
 			->from($db->qn("#__secretary_products"))
-			->where($db->qn("title") . ' LIKE "' . \Secretary\Utilities::cleaner($product['title']) . '"')
+			->where($db->qn('title') . ' LIKE ' . $db->quote($db->escape(\Secretary\Utilities::cleaner($product['title']), true), false))
 			->where($db->qn("year") . " = " . date('Y', $ptimestamp))
 			->where($db->qn("business") . '=' . intval($business['id']));
 		$db->setQuery($query);
@@ -344,7 +500,7 @@ abstract class Products
 
 				if (!empty($product['quantity']) || ($product['quantity'] != 0))
 				{
-					$query->set($db->qn("quantity") . '=' . $db->qn("quantity") . " + " . (float) $product['quantity']);
+					$query->set($db->qn("quantity") . ' = COALESCE(' . $db->qn("quantity") . ', 0) + ' . (float) $product['quantity']);
 				}
 			}
             elseif ($product_usage == 2)
@@ -356,7 +512,7 @@ abstract class Products
 
 				if (!empty($product['quantity']) || ($product['quantity'] != 0))
 				{
-					$query->set($db->qn("quantityBought") . '=' . $db->qn("quantityBought") . " + " . (float) $product['quantity']);
+					$query->set($db->qn("quantityBought") . ' = COALESCE(' . $db->qn("quantityBought") . ', 0) + ' . (float) $product['quantity']);
                 }
 			}
 
@@ -369,6 +525,9 @@ abstract class Products
 		}
         else
 		{
+			// Net, as the products show it; a line may have a price and no quantity
+			$unitPrice = ($product['quantity'] != 0) ? $ptotal / $product['quantity'] : $product['price'];
+
 			// Insert
 			$object = new stdClass;
 
@@ -389,7 +548,7 @@ abstract class Products
 			{
 				if (!empty($product['price']) || ($product['price'] != 0))
 				{
-					$object->priceSale = $db->escape($ptotal / $product['quantity']);
+					$object->priceSale = $db->escape($unitPrice);
 				}
 				
                 if (!empty($product['quantity']) || ($product['quantity'] != 0))
@@ -406,7 +565,7 @@ abstract class Products
 			{
                 if (!empty($product['price']) || ($product['price'] != 0))
 				{
-					$object->priceCost = $db->escape($ptotal / $product['quantity']);
+					$object->priceCost = $db->escape($unitPrice);
                 }
 				
                 if (!empty($product['quantity']) || ($product['quantity'] != 0))

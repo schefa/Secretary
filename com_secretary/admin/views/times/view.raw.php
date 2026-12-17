@@ -227,7 +227,6 @@ class SecretaryViewTimes extends \Joomla\CMS\MVC\View\HtmlView
 			'a.startDate' => \Joomla\CMS\Language\Text::_('COM_SECRETARY_TIMES_STARTDATE'),
 			'a.endDate' => \Joomla\CMS\Language\Text::_('COM_SECRETARY_TIMES_ENDDATE'),
 			'a.ordering' => \Joomla\CMS\Language\Text::_('COM_SECRETARY_ORDERING'),
-			'a.desc' => \Joomla\CMS\Language\Text::_('COM_SECRETARY_DESCRIPTION'),
 		);
 	}
 

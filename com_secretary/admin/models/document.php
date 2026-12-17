@@ -40,14 +40,42 @@ class SecretaryModelDocument extends \Joomla\CMS\MVC\Model\AdminModel
 		$this->time_id = $jinput->getInt('tid');
 		$this->productUsage = $jinput->getInt('pusage');
 
-		$this->subject = $jinput->getVar('subject');
-		$this->subjectIds = (!empty($this->subject)) ? json_decode($this->subject) : null;
+		// Contacts a new document is made for: an id, or a list of them as [1,2]
+		$this->subjectIds = $this->visibleContacts(json_decode((string) $jinput->getString('subject', ''), true));
+		$this->subject = (count($this->subjectIds) === 1) ? $this->subjectIds[0] : null;
 
 		$pIds = $jinput->getVar('pid');
 		$this->productIds = (!empty($pIds)) ? (array_map('intval', explode(',', $pIds))) : null;
 
 		$this->business = Secretary\Application::company();
 		parent::__construct($config);
+	}
+
+	/**
+	 * Ids of the contacts several new documents are made for
+	 *
+	 * @return  integer[]
+	 */
+	public function getSubjectIds()
+	{
+		return $this->subjectIds;
+	}
+
+	/**
+	 * Of the given contacts those the user may see: a document copies the
+	 * address of its contact.
+	 *
+	 * @param   mixed  $ids  Contact id or ids
+	 *
+	 * @return  integer[]
+	 */
+	private function visibleContacts($ids)
+	{
+		return array_values(array_filter(Secretary\Database::ids($ids), function ($id) {
+			$contact = Secretary\Database::getQuery('subjects', $id, 'id', 'id,business,created_by');
+
+			return !empty($contact) && \Secretary\Helpers\Access::canSee('subject', $contact);
+		}));
 	}
 
 	/**
@@ -217,14 +245,9 @@ class SecretaryModelDocument extends \Joomla\CMS\MVC\Model\AdminModel
 			$item->currencySymbol = !empty($item->currency) ? Secretary\Database::getQuery('currencies', $item->currency, 'currency', 'symbol', 'loadResult') : '';
 
 			// Contact
-			if (count($this->subjectIds ?? []) == 1)
+			if (empty($item->subjectid) && !empty($this->subject))
 			{
-				$this->subject = $this->subjectIds[0];
-			}
-			
-            if (empty($item->subjectid) && is_numeric($this->subject))
-			{
-				$item->subjectid = (!empty($this->subject)) ? $this->subject : '';
+				$item->subjectid = $this->subject;
 				$item->subject = \Secretary\Helpers\Subjects::convertIDtoJSON($item->subjectid);
 			}
 			// Always hand the views an array - they index into subject[1..6] and
@@ -400,7 +423,7 @@ class SecretaryModelDocument extends \Joomla\CMS\MVC\Model\AdminModel
 				
                 if (!empty($emailTemplate))
 				{
-					$item->message['subject'] = \Secretary\Helpers\Templates::transformText($emailTemplate->title, array('subject' => $item->subjectid), $item->templateInfoFields);
+					$item->message['subject'] = \Secretary\Helpers\Templates::transformTitle($emailTemplate->title, array('subject' => $item->subjectid), $item->templateInfoFields);
 					$item->message['template'] = (int) $emailTemplateId;
 				}
 			}
@@ -446,15 +469,27 @@ class SecretaryModelDocument extends \Joomla\CMS\MVC\Model\AdminModel
 				$table->load($pk);
 			}
 
-			// Multiple subjects
-			if (!empty($this->subjectIds))
+			// One new document for each of several contacts
+			if (empty($pk) && count($this->subjectIds) > 1)
 			{
+				$numberFormat = Secretary\Database::getQuery('folders', (int) $data['catid'], 'id', 'number', 'loadResult');
+
 				foreach ($this->subjectIds as $x => $subjectId)
 				{
-					$data['subject'] = \Secretary\Helpers\Subjects::convertIDtoJSON($subjectId);
-					$data['subjectid'] = $subjectId;
+					// Each from the posted data, which saving changes
+					$document = $data;
+					$document['subject'] = json_decode(\Secretary\Helpers\Subjects::convertIDtoJSON($subjectId), true);
+					$document['subjectid'] = $subjectId;
 
-					if (!$this->_save($pk, $user, $table, $data))
+					// The form has the number of the first one
+					if ($x > 0 && !empty($data['nr']) && !empty($numberFormat))
+					{
+						$document['nr'] = \Secretary\Helpers\Numbering::forCategory('documents', $data['catid'], $numberFormat);
+					}
+
+					$table = $this->getTable();
+
+					if (!$this->_save($pk, $user, $table, $document))
 					{
 						return false;
 					}

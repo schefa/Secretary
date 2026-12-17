@@ -191,7 +191,7 @@ class SecretaryViewSubject extends \Joomla\CMS\MVC\View\HtmlView
             }
 		}
 		$this->contactsCounts = count($contacts ?? []);
-		$contacts = json_encode( $contacts );
+		$contacts = \Secretary\Helpers\Connections::forScript($contacts);
 		
 		$document->addScriptDeclaration("var featuresList = ". $contacts .";");
 		

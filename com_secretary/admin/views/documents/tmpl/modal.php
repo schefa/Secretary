@@ -59,7 +59,7 @@ $listDirn  = $this->escape($this->state->get('list.direction'));
                 </td>
                 
                 <td class="left">
-                    <a class="pointer" onclick="if (window.parent) window.parent.jSelectDocument('<?php echo $item->id; ?>','<?php echo Secretary\Utilities::cleaner($item->nr); ?>','<?php echo Secretary\Utilities::cleaner( $item->created. ' / '. $item->category_title ); ?>','<?php echo Secretary\Utilities::cleaner($item->subject); ?>','<?php echo Secretary\Utilities\Number::getNumberFormat($item->total,$item->currencySymbol); ?>');">
+                    <a class="pointer" onclick="<?php echo \Secretary\HTML::_('javascript.pick', 'jSelectDocument', array((int) $item->id, \Secretary\Utilities::cleaner($item->nr, true), $item->created . ' / ' . \Secretary\Utilities::cleaner($item->category_title, true), '', \Secretary\Utilities::cleaner(\Secretary\Utilities\Number::getNumberFormat($item->total, $item->currencySymbol), true))); ?>">
                     <?php echo $item->created. ' / '. $item->category_title; ?>
                     </a>
                 </td>

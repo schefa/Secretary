@@ -106,7 +106,7 @@ $hasSubject = (!empty($this->item->subject)) ? true : false;
                                         </div>
                                     </div>
                                     <div class="pull-left secretary-documents-contact">
-                                        <?php if (!$this->multiple_subjects || count($this->jsonSubjects ?? []) <= 1)
+                                        <?php if (empty($this->contactIds))
                                         {
                                             ?>
                                             <h4 class="title"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECT') . Secretary\HTML::_('search.contacts'); ?></h4>
@@ -121,26 +121,26 @@ $hasSubject = (!empty($this->item->subject)) ? true : false;
                                                     if (!$hasSubject && empty($this->item->subject[1]))
                                                     {
                                                                                         echo 'style="display:none"';
-                                                    } ?>><span id="contact_name"><?php echo ($hasSubject ? $this->item->subject[1] : ""); ?></span><span class="clean-contact">x</span></div>
+                                                    } ?>><span id="contact_name"><?php echo $hasSubject ? \Secretary\Utilities\Text::html($this->item->subject[1], false) : ""; ?></span><span class="clean-contact">x</span></div>
                                                     <input id="jform_subject_name" <?php 
                                                     if ($hasSubject && !empty($this->item->subject[1]))
                                                     {
                                                                                         echo 'style="display:none"';
-                                                    } ?> type="text" name="jform[subject][1]" value="<?php echo ($hasSubject ? $this->item->subject[1] : ""); ?>" placeholder="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NAME'); ?>" class="hasTooltip" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NAME'); ?>" />
+                                                    } ?> type="text" name="jform[subject][1]" value="<?php echo $hasSubject ? \Secretary\Utilities\Text::html($this->item->subject[1], false) : ""; ?>" placeholder="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NAME'); ?>" class="hasTooltip" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NAME'); ?>" />
                                                 </div>
                                                 <?php echo $this->relatedContacts; ?>
                                             </div>
                                             <div class="secretary-control-group">
                                                 <div class="secretary-input-prepend clearfix">
                                                     <div class="secretary-add-on"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_STREET'); ?></div>
-                                                    <input id="jform_subject_street" type="text" name="jform[subject][2]" value="<?php echo ($hasSubject ? $this->item->subject[2] : ""); ?>" placeholder="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_STREET'); ?>" class="hasTooltip" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_STREET'); ?>" />
+                                                    <input id="jform_subject_street" type="text" name="jform[subject][2]" value="<?php echo $hasSubject ? \Secretary\Utilities\Text::html($this->item->subject[2], false) : ""; ?>" placeholder="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_STREET'); ?>" class="hasTooltip" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_STREET'); ?>" />
                                                 </div>
                                                 <table border="0">
                                                     <tr>
                                                         <td width="36%">
                                                             <div class="secretary-input-prepend clearfix">
                                                                 <div class="secretary-add-on"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_POSTCODE'); ?></div>
-                                                                <input id="jform_subject_zip" type="text" name="jform[subject][3]" value="<?php echo ($hasSubject ? $this->item->subject[3] : ""); ?>" placeholder="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_POSTCODE'); ?>" class="search-subject-zip hasTooltip input-border-radius-left" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_POSTCODE'); ?>" />
+                                                                <input id="jform_subject_zip" type="text" name="jform[subject][3]" value="<?php echo $hasSubject ? \Secretary\Utilities\Text::html($this->item->subject[3], false) : ""; ?>" placeholder="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_POSTCODE'); ?>" class="search-subject-zip hasTooltip input-border-radius-left" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_POSTCODE'); ?>" />
                                                             </div>
                                                         </td>
                                                         <td width="4%">
@@ -148,7 +148,7 @@ $hasSubject = (!empty($this->item->subject)) ? true : false;
                                                         <td width="60%">
                                                             <div class="secretary-input-prepend clearfix">
                                                                 <div class="secretary-add-on"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_LOCATION'); ?></div>
-                                                                <input id="jform_subject_location" type="text" name="jform[subject][4]" value="<?php echo ($hasSubject ? $this->item->subject[4] : ""); ?>" placeholder="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_LOCATION'); ?>" class="search-subject-location hasTooltip input-border-radius-left" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_LOCATION'); ?>" />
+                                                                <input id="jform_subject_location" type="text" name="jform[subject][4]" value="<?php echo $hasSubject ? \Secretary\Utilities\Text::html($this->item->subject[4], false) : ""; ?>" placeholder="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_LOCATION'); ?>" class="search-subject-location hasTooltip input-border-radius-left" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_LOCATION'); ?>" />
                                                             </div>
                                                         </td>
                                                     </tr>
@@ -157,7 +157,7 @@ $hasSubject = (!empty($this->item->subject)) ? true : false;
                                                     <div class="secretary-control-group-left">
                                                         <div class="secretary-input-prepend clearfix">
                                                             <div class="secretary-add-on"><span class="fa fa-phone"></span></div>
-                                                            <input class="hasTooltip" id="jform_subject_phone" type="text" name="jform[subject][5]" value="<?php echo ($hasSubject ? $this->item->subject[5] : ""); ?>" placeholder="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PHONE'); ?>" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PHONE'); ?>">
+                                                            <input class="hasTooltip" id="jform_subject_phone" type="text" name="jform[subject][5]" value="<?php echo $hasSubject ? \Secretary\Utilities\Text::html($this->item->subject[5], false) : ""; ?>" placeholder="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PHONE'); ?>" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PHONE'); ?>">
                                                         </div>
                                                     </div>
                                                     <div class="secretary-control-group-right">
@@ -165,7 +165,7 @@ $hasSubject = (!empty($this->item->subject)) ? true : false;
                                                             <div class="secretary-add-on"><span class="fa fa-envelope-o"></span></div>
                                                             <input class="hasTooltip" id="jform_subject_email" type="text" name="jform[subject][6]" value="<?php if (isset($this->item->subject[6]))
                                                             {
-                                                                echo $this->item->subject[6];
+                                                                echo \Secretary\Utilities\Text::html($this->item->subject[6], false);
                                                                                                                                                            } ?>" placeholder="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_EMAIL'); ?>" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_EMAIL'); ?>">
                                                         </div>
                                                     </div>
@@ -178,7 +178,7 @@ $hasSubject = (!empty($this->item->subject)) ? true : false;
                                             ?>
                                             <h4 class="title"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECTS'); ?></h4>
                                             <?php
-                                            foreach ($this->jsonSubjects as $x => $id)
+                                            foreach ($this->contactIds as $x => $id)
                                             {
                                                 $contact = Secretary\Database::getQuery('subjects', $id, 'id', 'firstname,lastname', 'loadAssoc');
                                                 
@@ -186,10 +186,10 @@ $hasSubject = (!empty($this->item->subject)) ? true : false;
                                                 {
                                                     echo ', ';
                                                 }
-                                                echo $contact['firstname'] . ' ' . $contact['lastname'];
+                                                echo \Secretary\Utilities\Text::html($contact['firstname'] . ' ' . $contact['lastname']);
                                             }
                                             ?>
-                                            <input name="subject" type="hidden" value="<?php echo $this->subjects; ?>" />
+                                            <input name="subject" type="hidden" value="[<?php echo implode(',', $this->contactIds); ?>]" />
                                         <?php } ?>
                                     </div>
                                 </div>
@@ -259,7 +259,7 @@ $hasSubject = (!empty($this->item->subject)) ? true : false;
                                             if (isset($this->item->message['id']))
                                             {
                                                 ?>
-                                                <input type="hidden" name="jform[fields][message][id]" value="<?php echo $this->item->message['id']; ?>" />
+                                                <input type="hidden" name="jform[fields][message][id]" value="<?php echo (int) $this->item->message['id']; ?>" />
                                             <?php } ?>
                                             <?php 
                                             if (isset($this->item->message['text']))

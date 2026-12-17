@@ -23,7 +23,7 @@ $canCheckin	= $user->authorise('core.manage', 'com_secretary');
             <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort',  'COM_SECRETARY_ENTITY_SHORT', 'a.title', $this->state->get('list.direction'), $this->state->get('list.ordering')); ?>
             </th>
             <th class='left'>
-            <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort',  'COM_SECRETARY_ENTITY_LONG', 'a.desc', $this->state->get('list.direction'), $this->state->get('list.ordering')); ?>
+            <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort',  'COM_SECRETARY_ENTITY_LONG', 'a.description', $this->state->get('list.direction'), $this->state->get('list.ordering')); ?>
             </th>
         
         </tr>

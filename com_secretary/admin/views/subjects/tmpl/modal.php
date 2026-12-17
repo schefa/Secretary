@@ -57,19 +57,19 @@ $listDirn	= $this->escape($this->state->get('list.direction'));
 				$connections = \Secretary\Helpers\Connections::getConnectionsSubjectData($item->id); ?>
 			<tr class="row<?php echo $i % 2; ?>">
 				<td>
-					<a class="pointer" onclick="if (window.parent) window.parent.jSelectUser('<?php echo addslashes($item->fullname); ?>', '<?php echo $item->street; ?>', '<?php echo $item->zip; ?>', '<?php echo $item->location; ?>', '<?php echo $item->phone; ?>', '<?php echo $item->email; ?>', '<?php echo $item->gender; ?>', '<?php echo $item->id; ?>', '<?php echo $this->escape(json_encode($connections)); ?>');">
-						<?php echo $item->lastname; ?></a>
+					<a class="pointer" onclick="<?php echo \Secretary\HTML::_('javascript.pick', 'jSelectUser', array($item->fullname, $item->street, $item->zip, $item->location, $item->phone, $item->email, (int) $item->gender, (int) $item->id, $connections)); ?>">
+						<?php echo \Secretary\Utilities\Text::html($item->lastname); ?></a>
                         <?php 
                         if (!empty($item->firstname))
                         {
-                            echo ', '. $item->firstname;
+                            echo ', ' . \Secretary\Utilities\Text::html($item->firstname);
                         } ?>
 				</td>
 				<td align="center">
-					<?php echo $item->street; ?>
+					<?php echo \Secretary\Utilities\Text::html($item->street); ?>
 				</td>
 				<td align="left">
-					<?php echo $item->zip.' '.$item->location; ?>
+					<?php echo \Secretary\Utilities\Text::html($item->zip . ' ' . $item->location); ?>
 				</td>
 			</tr>
 		<?php } ?>

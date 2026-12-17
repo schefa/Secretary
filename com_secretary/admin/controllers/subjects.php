@@ -52,7 +52,7 @@ class SecretaryControllerSubjects extends Secretary\Controller\Admin
 
 	public function addDocuments()
 	{
-		$pks	= \Secretary\Joomla::getApplication()->input->get('cid', array(), 'array');
+		$pks	= \Secretary\Database::ids(\Secretary\Joomla::getApplication()->input->get('cid', array(), 'array'));
 		$this->setRedirect(\Joomla\CMS\Router\Route::_('index.php?option=com_secretary&amp;view=document&layout=edit&amp;catid=' . $this->catid . '&amp;subject=[' . implode(",", $pks) . ']', false));
 	}
 

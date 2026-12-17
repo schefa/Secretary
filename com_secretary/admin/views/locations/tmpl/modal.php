@@ -63,7 +63,7 @@ $listDirn  = $this->escape($this->state->get('list.direction'));
                 <td>
                     <?php $extension = (!empty($this->extension)) ? "&extension=".$this->extension : ""; ?>
                     
-                    <a class="pointer" onclick="if (window.parent) window.parent.jSelectLocation('<?php echo $item->id; ?>','<?php echo Secretary\Utilities::cleaner(\Joomla\CMS\Language\Text::_($item->title)); ?>','<?php echo Secretary\Utilities::cleaner( $item->extension ); ?>','<?php echo Secretary\Utilities::cleaner($item->category); ?>');"><?php echo \Joomla\CMS\Language\Text::_($item->title); ?></a>
+                    <a class="pointer" onclick="<?php echo \Secretary\HTML::_('javascript.pick', 'jSelectLocation', array((int) $item->id, \Secretary\Utilities::cleaner(\Joomla\CMS\Language\Text::_($item->title), true), $item->extension, \Secretary\Utilities::cleaner($item->category, true))); ?>"><?php echo \Joomla\CMS\Language\Text::_($item->title); ?></a>
                 
                 </td>
                 

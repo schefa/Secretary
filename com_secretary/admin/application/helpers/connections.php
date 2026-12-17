@@ -84,6 +84,28 @@ class Connections
     }
 
     /**
+     * The connected contacts for the form's script (featuresList), which
+     * prints names and notes as plain text; names are stored HTML-encoded.
+     *
+     * @param   array  $contacts  Objects with firstname and lastname
+     *
+     * @return  string  JSON, safe in a script element
+     */
+    public static function forScript(array $contacts)
+    {
+        $plain = array();
+
+        foreach ($contacts as $key => $contact)
+        {
+            $plain[$key] = clone $contact;
+            $plain[$key]->firstname = \Secretary\Utilities::cleaner($contact->firstname, true);
+            $plain[$key]->lastname = \Secretary\Utilities::cleaner($contact->lastname, true);
+        }
+
+        return json_encode($plain, JSON_HEX_TAG);
+    }
+
+    /**
      * Method to get connections from one startpoint
      */
     public static function getConnections($extension, $one, $both = true)

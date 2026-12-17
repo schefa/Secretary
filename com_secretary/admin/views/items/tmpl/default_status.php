@@ -38,7 +38,7 @@ $canCheckin	= $user->authorise('core.manage',		'com_secretary');
             <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PREVIEW'); ?>
             </th>
             <th class='left'>
-            <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort', 'COM_SECRETARY_DESCRIPTION', 'a.desc', $this->state->get('list.direction'), $this->state->get('list.ordering')); ?>
+            <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort', 'COM_SECRETARY_DESCRIPTION', 'a.description', $this->state->get('list.direction'), $this->state->get('list.ordering')); ?>
             </th>
             <th class='left'>
             <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort', 'COM_SECRETARY_SECTION', 'a.extension', $this->state->get('list.direction'), $this->state->get('list.ordering')); ?>

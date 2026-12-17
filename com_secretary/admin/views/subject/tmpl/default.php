@@ -57,31 +57,31 @@ defined('_JEXEC') or die;
                         </div>
                         <div class="control-group">
                             <div class="control-label"><?php echo $this->form->getLabel('firstname'); ?></div>
-                            <div class="controls"><?php echo $this->item->firstname; ?></div>
+                            <div class="controls"><?php echo \Secretary\Utilities\Text::html($this->item->firstname); ?></div>
                         </div>
                         <div class="control-group">
                             <div class="control-label"><?php echo $this->form->getLabel('lastname'); ?></div>
-                            <div class="controls"><?php echo $this->item->lastname; ?></div>
+                            <div class="controls"><?php echo \Secretary\Utilities\Text::html($this->item->lastname); ?></div>
                         </div>
                         <div class="control-group">
                             <div class="control-label"><?php echo $this->form->getLabel('street'); ?></div>
-                            <div class="controls"><?php echo $this->item->street; ?></div>
+                            <div class="controls"><?php echo \Secretary\Utilities\Text::html($this->item->street); ?></div>
                         </div>
                         <div class="control-group">
                             <div class="control-label"><?php echo $this->form->getLabel('zip'); ?></div>
-                            <div class="controls"><?php echo $this->item->zip; ?></div>
+                            <div class="controls"><?php echo \Secretary\Utilities\Text::html($this->item->zip); ?></div>
                         </div>
                         <div class="control-group">
                             <div class="control-label"><?php echo $this->form->getLabel('location'); ?></div>
-                            <div class="controls"><?php echo $this->item->location; ?></div>
+                            <div class="controls"><?php echo \Secretary\Utilities\Text::html($this->item->location); ?></div>
                         </div>
                         <div class="control-group">
                             <div class="control-label"><?php echo $this->form->getLabel('email'); ?></div>
-                            <div class="controls"><?php echo $this->item->email; ?></div>
+                            <div class="controls"><?php echo \Secretary\Utilities\Text::html($this->item->email); ?></div>
                         </div>
                         <div class="control-group">
                             <div class="control-label"><?php echo $this->form->getLabel('phone'); ?></div>
-                            <div class="controls"><?php echo $this->item->phone; ?></div>
+                            <div class="controls"><?php echo \Secretary\Utilities\Text::html($this->item->phone); ?></div>
                         </div>
                         
                     </div>
@@ -142,8 +142,8 @@ defined('_JEXEC') or die;
                                         {
                                             ?>
                                     	<li>
-                                    	<a href="index.php?option=com_secretary&view=subject&id=<?php echo $connectedPersonId; ?>"><?php echo $contact->firstname .' '.$contact->lastname ?></a><br>
-                                    	<p class="secretary-desc"><?php echo $connection->note;?></p>
+                                    	<a href="index.php?option=com_secretary&view=subject&id=<?php echo $connectedPersonId; ?>"><?php echo \Secretary\Utilities\Text::html($contact->firstname . ' ' . $contact->lastname); ?></a><br>
+                                    	<p class="secretary-desc"><?php echo \Secretary\Utilities\Text::html($connection->note); ?></p>
                                     	</li>
                                     <?php }
 									}
@@ -176,13 +176,13 @@ defined('_JEXEC') or die;
                     <?php if (!empty($this->item->fields) && ($fields = json_decode($this->item->fields, true)))
                     {
                         ?>
-                        <?php foreach ($fields as $field)
+                        <?php foreach (array_filter($fields, function ($field) { return isset($field[1], $field[2]); }) as $field)
                         {
                             ?>
 
                             <div class="control-group">
-                                <div class="control-label"><label><?php echo $field[1]; ?></label></div>
-                                <div class="controls"><?php echo $field[2]; ?></div>
+                                <div class="control-label"><label><?php echo \Secretary\Utilities\Text::html($field[1]); ?></label></div>
+                                <div class="controls"><?php echo (($field[3] ?? '') === 'html') ? \Secretary\Utilities\Text::formatted($field[2], false) : \Secretary\Utilities\Text::html($field[2]); ?></div>
                             </div>
 
                         <?php } ?>

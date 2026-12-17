@@ -24,19 +24,19 @@ $features = array(
         <tr>
 
             <th width="1%" class="nowrap center hidden-phone">
-                <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort', 'JGRID_HEADING_ID', 'a.extension_id', $this->state->get('list.direction'), $this->state->get('list.ordering')); ?>
+                <?php echo \Joomla\CMS\Language\Text::_('JGRID_HEADING_ID'); ?>
             </th>
             <th class='left'>
-                <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort', 'COM_SECRETARY_NAME', 'a.name', $this->state->get('list.direction'), $this->state->get('list.ordering')); ?>
+                <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NAME'); ?>
             </th>
             <th class='left'>
-                <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort', 'COM_SECRETARY_VERSION', 'a.version', $this->state->get('list.direction'), $this->state->get('list.ordering')); ?>
+                <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_VERSION'); ?>
             </th>
             <th class='left'>
-                <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort', 'COM_SECRETARY_AUTHOR', 'a.author', $this->state->get('list.direction'), $this->state->get('list.ordering')); ?>
+                <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_AUTHOR'); ?>
             </th>
             <th class='left'>
-                <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort', 'COM_SECRETARY_STATUS', 'a.enabled', $this->state->get('list.direction'), $this->state->get('list.ordering')); ?>
+                <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_STATUS'); ?>
             </th>
 
         </tr>
