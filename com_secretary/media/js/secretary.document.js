@@ -102,15 +102,7 @@
                             },
                         })
                         .autocomplete("instance")._renderItem = function (ul, item) {
-                        return $("<li>")
-                            .append(
-                                '<a><span class="ui-menuitem-value">' +
-                                    item.value +
-                                    '</span><br><span class="ui-menuitem-sub">' +
-                                    item.price +
-                                    "</span></a>",
-                            )
-                            .appendTo(ul);
+                        return Secretary.Helpers.suggestion(ul, item.value, [item.price]);
                     };
                 });
 
@@ -313,35 +305,33 @@
         ////////////////////////////////////////////
         // Autocomplete
 
-        $("input#jform_subject_name")
-            .autocomplete({
-                source: "index.php?option=com_secretary&task=ajax.search&section=subjects",
-                minLength: 2,
-                open: function (event, ui) {
-                    $(".ui-autocomplete").css("z-index", 1000);
-                },
-                select: function (event, ui) {
-                    Secretary.selectContactData(
-                        ui.item.value,
-                        ui.item.street,
-                        ui.item.zip,
-                        ui.item.location,
-                        ui.item.phone,
-                        ui.item.email,
-                        ui.item.gender,
-                        ui.item.id,
-                        ui.item.connections,
-                    );
-                },
-            })
-            .autocomplete("instance")._renderItem = function (ul, item) {
-            var appendix = '<a><span class="ui-menuitem-value">' + item.value + "</span><br>";
-            appendix += '<span class="ui-menuitem-sub">';
-            if (item.street.length > 0) appendix += item.street + ", ";
-            appendix += item.zip + " " + item.location + "</span></a>";
-
-            return $("<li>").append(appendix).appendTo(ul);
-        };
+        // Without it one document is made for each of several contacts
+        if ($("input#jform_subject_name").length) {
+            $("input#jform_subject_name")
+                .autocomplete({
+                    source: "index.php?option=com_secretary&task=ajax.search&section=subjects",
+                    minLength: 2,
+                    open: function (event, ui) {
+                        $(".ui-autocomplete").css("z-index", 1000);
+                    },
+                    select: function (event, ui) {
+                        Secretary.selectContactData(
+                            ui.item.value,
+                            ui.item.street,
+                            ui.item.zip,
+                            ui.item.location,
+                            ui.item.phone,
+                            ui.item.email,
+                            ui.item.gender,
+                            ui.item.id,
+                            ui.item.connections,
+                        );
+                    },
+                })
+                .autocomplete("instance")._renderItem = function (ul, item) {
+                return Secretary.Helpers.suggestion(ul, item.value, [Secretary.Helpers.address(item)]);
+            };
+        }
 
         // Check Number
         $("input.inputAjaxNumber").change(function (event) {
@@ -382,9 +372,7 @@
                 },
             })
             .autocomplete("instance")._renderItem = function (ul, item) {
-            return $("<li>")
-                .append('<a><span class="ui-menuitem-value">' + item.value + "</span>")
-                .appendTo(ul);
+            return Secretary.Helpers.suggestion(ul, item.value);
         };
 
         // Calculate die Gesamtsumme je Zeile

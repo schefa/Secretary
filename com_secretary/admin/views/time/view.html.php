@@ -189,7 +189,7 @@ class SecretaryViewTime extends \Joomla\CMS\MVC\View\HtmlView
 		$this->contacts =  $contacts ;
 
 		$document = \Joomla\CMS\Factory::getDocument();
-		$document->addScriptDeclaration("var featuresList = ". json_encode( $contacts ) .";");
+		$document->addScriptDeclaration("var featuresList = ". \Secretary\Helpers\Connections::forScript($contacts) .";");
 		$document->addScriptDeclaration(\Secretary\HTML::_('javascript.submitformbutton','time'));
 	}
 }

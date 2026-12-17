@@ -57,14 +57,14 @@ $listDirn	= $this->escape($this->state->get('list.direction'));
             ?>
 			<tr class="row<?php echo $i % 2; ?>">
 				<td>
-					<a class="pointer" onclick="if (window.parent) window.parent.jSelectJUser('<?php echo addslashes($item->name); ?>', '<?php echo $item->username; ?>','<?php echo $item->id; ?>');">
-						<?php echo $item->name; ?></a>
+					<a class="pointer" onclick="<?php echo \Secretary\HTML::_('javascript.pick', 'jSelectJUser', array($item->name, $item->username, (int) $item->id)); ?>">
+						<?php echo $this->escape($item->name); ?></a>
 				</td>
 				<td align="center">
-					<?php echo $item->username; ?>
+					<?php echo $this->escape($item->username); ?>
 				</td>
 				<td align="left">
-					<?php echo $item->group_title; ?>
+					<?php echo $this->escape($item->group_title); ?>
 				</td>
 			</tr>
 		<?php } ?>

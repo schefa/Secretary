@@ -34,6 +34,17 @@ class SecretaryController extends BaseController
 		$app->input->set('layout', $layout);
 		$app->input->set('task', $task);
 
+		// Every form here sends its task field, empty or not, and most have it at
+		// the end. Without one the form did not arrive completely: the connection
+		// stalled longer than the web server waits, or it has more fields or data
+		// than PHP accepts. The page alone would look as if it had been saved.
+		// (On the site, a post to a list may be another extension's.)
+		if ($app->input->getMethod() === 'POST' && !$app->input->post->exists('task') && !$app->input->get->exists('task')
+			&& ($app->isClient('administrator') || $layout === 'edit'))
+		{
+			$app->enqueueMessage(Text::_('COM_SECRETARY_FORM_INCOMPLETE'), 'error');
+		}
+
 		$canSee = $user->authorise('core.manage', 'com_secretary');
 		
         if ($app->isClient('site'))

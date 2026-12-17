@@ -35,7 +35,7 @@ class JFormFieldSecretarySearch extends \Joomla\CMS\Form\Field\ListField
 			$value = $this->getValue($extension, $this->value);
 			\Joomla\CMS\Factory::getDocument()->addScriptDeclaration('
 				jQuery(document).ready(function(){
-					Secretary.Search.drawBlockInput("input.search-' . $extension . '","' . $value . '");
+					Secretary.Search.drawBlockInput("input.search-' . $extension . '", ' . json_encode($value, JSON_HEX_TAG) . ');
 				});
 			');
 		}
@@ -56,7 +56,7 @@ class JFormFieldSecretarySearch extends \Joomla\CMS\Form\Field\ListField
 		}
 
 		// If value is set, then make a blocked input
-		$html[] = '<input type="text" class="search-' . $extension . ' search-block-input" value="' . $value . '" ' . $module . ' />';
+		$html[] = '<input type="text" class="search-' . $extension . ' search-block-input" value="' . htmlspecialchars($value, ENT_QUOTES, 'UTF-8') . '" ' . $module . ' />';
 		$html[] = '<input id="' . $this->id . '" type="hidden" value="' . $this->value . '" name="' . $this->name . '">';
 
 		// Budget for documents connection
@@ -68,6 +68,9 @@ class JFormFieldSecretarySearch extends \Joomla\CMS\Form\Field\ListField
 		return implode('', $html);
 	}
 
+	/**
+	 * The chosen record as plain text
+	 */
 	private function getValue($extension, $value)
 	{
 		switch ($extension)
@@ -87,12 +90,12 @@ class JFormFieldSecretarySearch extends \Joomla\CMS\Form\Field\ListField
 				\Secretary\Helpers\Documents::getDocumentsPrepareRow($row, $object);
 				$result	= $row['value'];
 
-				echo '<script>var budget = ' . json_encode($row) . ';</script>';
+				echo '<script>var budget = ' . json_encode($row, JSON_HEX_TAG) . ';</script>';
 
 				break;
 
 			case 'locations':
-				$result = Secretary\Database::getQuery($extension, $value, 'id', 'title', 'loadResult');
+				$result = Secretary\Utilities::cleaner(Secretary\Database::getQuery($extension, $value, 'id', 'title', 'loadResult'), true);
 				break;
 			default:
 				$result = "";

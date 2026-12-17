@@ -67,12 +67,17 @@ class SecretaryTableDocument extends \Joomla\CMS\Table\Table
 		$data['business'] = $business['id'];
 		$data['created_by'] = (!empty($this->created_by)) ? $this->created_by : \Secretary\Joomla::getUser()->id;
 
-		// A new document's own createdEntry, before the product counting below
-		// uses it (see freeCreatedEntry()). New is what the posted id says: the
-		// form makes one document per picked contact with the same table.
+		// The document's own createdEntry, before the product counting below uses
+		// it. A stored document keeps its own, whatever the form posts, or gets
+		// one now if it still shares it with another.
 		if (empty($data['id']))
 		{
-			$data['createdEntry'] = $this->freeCreatedEntry($data['createdEntry'] ?? 0);
+			$data['createdEntry'] = \Secretary\Helpers\Documents::freeCreatedEntry($data['createdEntry'] ?? 0);
+		}
+		else
+		{
+			\Secretary\Helpers\Products::separateDocuments(array((int) $data['id']));
+			$data['createdEntry'] = (int) Secretary\Database::getQuery('documents', (int) $data['id'], 'id', 'createdEntry', 'loadResult', true);
 		}
 
 		// The deadline field is optional; an empty string is not a valid date for MySQL.
@@ -95,11 +100,9 @@ class SecretaryTableDocument extends \Joomla\CMS\Table\Table
 			$data['fields']['pUsage'] = $categoryP['pUsage'];
 		}
 
-		// Bereinigen aller alten Produktinformationen anhand des Entry
-		if (isset($data['fields']['pUsage']) && ($data['fields']['pUsage'] == 1 || $data['fields']['pUsage'] == 2))
-		{
-			\Secretary\Helpers\Products::deleteOldProducts($data['createdEntry'], $data['fields']['pUsage']);
-		}
+		// Bereinigen aller alten Produktinformationen anhand des Entry, also when
+		// the document no longer counts
+		\Secretary\Helpers\Products::deleteOldProducts($data['createdEntry'], $data['fields']['pUsage'] ?? 1);
 
 		// The form posts no line items when it has none (all removed, or none
 		// added): the stored ones go then too, and the totals are 0.
@@ -234,7 +237,7 @@ class SecretaryTableDocument extends \Joomla\CMS\Table\Table
 			{
 				$templateInfoFields = \Secretary\Helpers\Templates::getTemplateInfoFields($data);
 				$emailTemplate = \Secretary\Helpers\Templates::getTemplate($data['fields']['message']['template']);
-				$data['fields']['message']['subject'] = \Secretary\Helpers\Templates::transformText($emailTemplate->title, array('subject' => $data['subjectid']), $templateInfoFields);
+				$data['fields']['message']['subject'] = \Secretary\Helpers\Templates::transformTitle($emailTemplate->title, array('subject' => $data['subjectid']), $templateInfoFields);
 				$data['fields']['message']['text'] = \Secretary\Helpers\Templates::transformText($emailTemplate->text, array('subject' => $data['subjectid']), $templateInfoFields);
 			}
 
@@ -313,7 +316,10 @@ class SecretaryTableDocument extends \Joomla\CMS\Table\Table
 	 */
 	public function delete($pk = null)
 	{
-		$datas = Secretary\Database::getQuery('documents', $pk);
+		// Its products are taken out by its createdEntry: none other's with them
+		\Secretary\Helpers\Products::separateDocuments(array((int) $pk));
+
+		$datas = Secretary\Database::getQuery('documents', $pk, 'id', '*', 'loadObject', true);
 
 		$this->load($pk);
 
@@ -331,12 +337,8 @@ class SecretaryTableDocument extends \Joomla\CMS\Table\Table
 			\Secretary\Helpers\Activity::set('documents', 'deleted', $datas->catid, $pk, \Secretary\Joomla::getUser()->id);
 
 			// Delete Products
-			$datas->fields = json_decode($datas->fields, true);
-			
-            if ($datas->createdEntry && isset($datas->fields['pUsage']))
-			{
-				\Secretary\Helpers\Products::DeleteOldProducts($datas->createdEntry, $datas->fields['pUsage']);
-            }
+			$datas->fields = json_decode((string) $datas->fields, true);
+			\Secretary\Helpers\Products::deleteOldProducts($datas->createdEntry, $datas->fields['pUsage'] ?? 1);
 
 			$repetition = \Joomla\CMS\Table\Table::getInstance('Repetition', 'SecretaryTable');
 			$repetition->deleteRepetition($pk);
@@ -354,42 +356,10 @@ class SecretaryTableDocument extends \Joomla\CMS\Table\Table
 		// Documents made without the form (repetitions) need their own too
 		if (empty($this->id))
 		{
-			$this->createdEntry = $this->freeCreatedEntry($this->createdEntry);
+			$this->createdEntry = \Secretary\Helpers\Documents::freeCreatedEntry($this->createdEntry);
 		}
 
 		return parent::store($updateNulls);
-	}
-
-	/**
-	 * The first second from $wanted on that no document has as its
-	 * createdEntry; now if $wanted is empty. The product counting keys a
-	 * document's lines by it and the products link back to the document by
-	 * it: a copy (save as copy) or another document made in the same second
-	 * that shared it undid each other's counting when saved or deleted.
-	 *
-	 * @param   integer  $wanted  Unix time the document was made at
-	 *
-	 * @return  integer
-	 */
-	private function freeCreatedEntry($wanted)
-	{
-		$entry = ((int) $wanted > 0) ? (int) $wanted : time();
-		$db    = $this->getDbo();
-
-		while (true)
-		{
-			$query = $db->getQuery(true)
-				->select('COUNT(*)')
-				->from($db->quoteName('#__secretary_documents'))
-				->where($db->quoteName('createdEntry') . ' = ' . $entry);
-
-			if ((int) $db->setQuery($query)->loadResult() === 0)
-			{
-				return $entry;
-			}
-
-			$entry++;
-		}
 	}
 
 	/**

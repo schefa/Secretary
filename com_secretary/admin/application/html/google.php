@@ -32,7 +32,7 @@ class Google
 
         $keyString = 'key=' . $key . '&amp;';
 
-        $new      = array();
+        $points   = array();
         $html     = array();
         $html[]   = '<div id="map" class="fullwidth" style="width:100%;height:400px;"></div>';
 
@@ -40,24 +40,29 @@ class Google
 		{
             if ($item->lat != 0 && $item->lng != 0)
 			{
-                $anschrift = "";
+                $lines = array();
 
                 if ($type == 'contacts')
                 {
-                    $anschrift = addslashes(html_entity_decode($item->firstname, ENT_QUOTES)) . " " . addslashes(html_entity_decode($item->lastname, ENT_QUOTES));
+                    $lines[] = $item->firstname . ' ' . $item->lastname;
                 }
 
                 if (!empty($item->street))
                 {
-                    $anschrift .= "<br>" . addslashes(html_entity_decode($item->street, ENT_QUOTES));
+                    $lines[] = $item->street;
                 }
 
                 if (!empty($item->location))
                 {
-                    $anschrift .= "<br>" . $item->zip . " " . addslashes(html_entity_decode($item->location, ENT_QUOTES));
+                    $lines[] = $item->zip . ' ' . $item->location;
                 }
 
-                $new[] = "{'name': '" . $anschrift . "', 'lat' : '" . $item->lat . "', 'lng' : '" . $item->lng . "'},";
+                // The marker's window takes the name as HTML
+                $points[] = array(
+                    'name' => implode('<br>', array_map(array('\\Secretary\\Utilities\\Text', 'html'), $lines)),
+                    'lat'  => (float) $item->lat,
+                    'lng'  => (float) $item->lng,
+                );
             }
         }
 
@@ -67,7 +72,7 @@ class Google
         $html[] = '
 (function($) {  
 		    
-    var points = [' . implode('', $new) . '];
+    var points = ' . json_encode($points, JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE) . ';
     window.initMap = function() {
         
         var infowindow = new google.maps.InfoWindow();

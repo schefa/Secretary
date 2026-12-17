@@ -41,11 +41,17 @@
                 }
 
                 if (container.offsetWidth > 0) {
-                    // problem with hidden element
                     settings.svgWidth = parseInt(container.offsetWidth);
                 } else {
-                    var outerContainer = document.getElementsByClassName("tab-content");
-                    settings.svgWidth = outerContainer[0].offsetWidth - 30;
+                    // No width of its own: in a hidden tab, or in a column that
+                    // is empty until the chart is drawn (the print window)
+                    var outerContainer = container.parentElement;
+
+                    while (outerContainer.parentElement && !outerContainer.offsetWidth) {
+                        outerContainer = outerContainer.parentElement;
+                    }
+
+                    settings.svgWidth = outerContainer.offsetWidth - 30;
                 }
 
                 settings.windowWidth = window.innerWidth || e.clientWidth || g.clientWidth;

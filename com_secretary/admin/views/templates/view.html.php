@@ -112,7 +112,6 @@ class SecretaryViewTemplates extends \Joomla\CMS\MVC\View\HtmlView
 		return array(
 			'a.id' => \Joomla\CMS\Language\Text::_('JGRID_HEADING_ID'),
 			'a.title' => \Joomla\CMS\Language\Text::_('COM_SECRETARY_NAME'),
-			'a.desc' => \Joomla\CMS\Language\Text::_('COM_SECRETARY_DESCRIPTION'),
 			'a.business' => \Joomla\CMS\Language\Text::_('COM_SECRETARY_BUSINESS'),
 			'category' => \Joomla\CMS\Language\Text::_('COM_SECRETARY_CATEGORY'),
 			'a.state' => \Joomla\CMS\Language\Text::_('JSTATUS'),

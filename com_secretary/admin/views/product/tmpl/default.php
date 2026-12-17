@@ -53,11 +53,11 @@ $locationTitle = Secretary\Database::getQuery('locations',$this->item->location,
                 <div class="col-xs-9 control-group">
                     <div class="fullwidth control-group">
                         <div class="control-label"><?php echo $this->form->getLabel('title'); ?></div>
-                        <div class="fullwidth secretary-controls controls"><?php echo $this->item->title; ?></div>
+                        <div class="fullwidth secretary-controls controls"><?php echo \Secretary\Utilities\Text::html($this->item->title); ?></div>
                     </div>
                     <div class="fullwidth control-group">
                         <div class="control-label"><?php echo $this->form->getLabel('description'); ?></div>
-                        <div class="fullwidth secretary-controls controls"><?php echo $this->item->description; ?></div>
+                        <div class="fullwidth secretary-controls controls"><?php echo \Secretary\Utilities\Text::formatted($this->item->description); ?></div>
                     </div>
                 </div>
                 <div class="col-xs-3 control-group">
@@ -97,7 +97,7 @@ $locationTitle = Secretary\Database::getQuery('locations',$this->item->location,
                 <div class="col-md-3">
                     <div class="control-group">
                         <div class="control-label"><?php echo $this->form->getLabel('entity'); ?></div>
-                        <div class="fullwidth secretary-controls controls"><?php echo $this->item->entity; ?></div>
+                        <div class="fullwidth secretary-controls controls"><?php echo \Secretary\Utilities\Text::html($this->item->entity); ?></div>
                     </div>
                 </div>
                 <div class="col-md-3">

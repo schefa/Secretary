@@ -31,7 +31,7 @@ $status = Secretary\Database::getQuery('status',$this->item->state,'id','title',
                 
                     <div class="col-md-6">
                         <div class="control-label"><?php echo $this->form->getLabel('title'); ?></div>
-                        <div class="controls"><?php echo $this->item->title; ?></div>
+                        <div class="controls"><?php echo \Secretary\Utilities\Text::html($this->item->title); ?></div>
                     </div>
                     <div class="col-md-3">
                         <div class="control-label"><?php echo $this->form->getLabel('state'); ?></div>

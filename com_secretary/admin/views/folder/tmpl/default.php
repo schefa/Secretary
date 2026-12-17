@@ -40,13 +40,13 @@ defined('_JEXEC') or die;
                 <div class="col-md-6">
                     <div class="control-group">
                         <div class="control-label"><?php echo $this->form->getLabel('title'); ?></div>
-                        <div class="controls"><?php echo $this->item->title; ?></div>
+                        <div class="controls"><?php echo \Secretary\Utilities\Text::html($this->item->title); ?></div>
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="control-group">
                         <div class="control-label"><?php echo $this->form->getLabel('alias'); ?></div>
-                        <div class="controls"><?php echo $this->item->alias; ?></div>
+                        <div class="controls"><?php echo \Secretary\Utilities\Text::html($this->item->alias); ?></div>
                     </div>
                 </div>
                 <div class="col-md-3">
@@ -61,7 +61,7 @@ defined('_JEXEC') or die;
                 <div class="col-md-12">
                     <div class="control-group">
                         <div class="control-label"><?php echo $this->form->getLabel('description'); ?></div>
-                        <div class="controls"><?php echo $this->item->description; ?></div>
+                        <div class="controls"><?php echo \Secretary\Utilities\Text::formatted($this->item->description); ?></div>
                     </div>
                 </div>
             </div>
@@ -70,7 +70,7 @@ defined('_JEXEC') or die;
                 <div class="col-md-3">
                     <div class="control-group">
                         <div class="control-label"><?php echo $this->form->getLabel('number'); ?></div>
-                        <div class="controls"><?php echo $this->item->number; ?></div>
+                        <div class="controls"><?php echo \Secretary\Utilities\Text::html($this->item->number); ?></div>
                     </div>
                 </div>
                 

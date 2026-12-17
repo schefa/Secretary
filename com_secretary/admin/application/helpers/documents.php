@@ -262,6 +262,38 @@ class Documents
 	}
 
 	/**
+	 * The first second from $wanted on that no document has as its
+	 * createdEntry; now if $wanted is empty. The product counting keys a
+	 * document's lines by it and the products link back to the document by
+	 * it: a copy (save as copy) or another document made in the same second
+	 * that shared it undid each other's counting when saved or deleted.
+	 *
+	 * @param   integer  $wanted  Unix time the document was made at
+	 *
+	 * @return  integer
+	 */
+	public static function freeCreatedEntry($wanted)
+	{
+		$entry = ((int) $wanted > 0) ? (int) $wanted : time();
+		$db    = \Secretary\Database::getDBO();
+
+		while (true)
+		{
+			$query = $db->getQuery(true)
+				->select('COUNT(*)')
+				->from($db->qn('#__secretary_documents'))
+				->where($db->qn('createdEntry') . ' = ' . $entry);
+
+			if ((int) $db->setQuery($query)->loadResult() === 0)
+			{
+				return $entry;
+			}
+
+			$entry++;
+		}
+	}
+
+	/**
 	 * Search documents for a term
 	 * 
 	 * @param string $search term

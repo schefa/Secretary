@@ -10,6 +10,9 @@ defined('_JEXEC') or die;
 \Joomla\CMS\Form\FormHelper::addFieldPath(SECRETARY_ADMIN_PATH.'/models/fields');
 $sections = \Joomla\CMS\Form\FormHelper::loadFieldType('SecretarySections', false);
 
+// Not a choice: a new file belongs to the active business, a stored one keeps its own
+$business = \Secretary\Utilities::cleaner((string) \Secretary\Database::getQuery('businesses', (int) $this->item->business, 'id', 'title', 'loadResult'), true);
+
 ?>
 
 <?php if (!empty($this->item->id))
@@ -30,8 +33,8 @@ else
 <hr />
 
 <div class="control-group">
-    <div class="control-label"><?php echo $this->form->getLabel('business'); ?></div>
-    <div class="controls"><?php echo $this->form->getInput('business');  ?></div>
+    <div class="control-label"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_BUSINESS'); ?></div>
+    <div class="controls"><?php echo $this->escape($business); ?></div>
 </div>
 <div class="control-group">
     <div class="control-label"><?php echo $this->form->getLabel('extension'); ?></div>

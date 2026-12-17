@@ -40,4 +40,25 @@ class Javascript
         
         return $html;
     }
+
+    /**
+     * The onclick of an entry in a dialog: hands it to the page the dialog
+     * was opened from.
+     *
+     * @param   string  $function  Function of that page (jSelectUser, ...)
+     * @param   array   $values    Its arguments, as plain text
+     *
+     * @return  string  For an HTML attribute in double quotes
+     */
+    public static function pick($function, array $values)
+    {
+        $arguments = array_map(
+            function ($value) {
+                return json_encode($value, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+            },
+            $values
+        );
+
+        return htmlspecialchars('if (window.parent) window.parent.' . $function . '(' . implode(', ', $arguments) . ');', ENT_QUOTES, 'UTF-8');
+    }
 }

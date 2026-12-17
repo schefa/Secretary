@@ -24,7 +24,8 @@ elseif (empty($this->item->message['text']) && !empty($this->emailTemplate->text
 }
 else
 {
-	$messageText = \Joomla\CMS\Language\Text::_('COM_SECRETARY_EMAIL_NOTEMPLATE');
+	// The language files write umlauts as HTML entities
+	$messageText = html_entity_decode(\Joomla\CMS\Language\Text::_('COM_SECRETARY_EMAIL_NOTEMPLATE'), ENT_QUOTES, 'UTF-8');
 }
 
 ?>
@@ -36,7 +37,7 @@ else
 <?php
 if (!empty($this->item->subject[6]))
 {
-	$emailed = (isset($this->item->message['emailed']) && $this->item->message['emailed'] > 0) ? $this->item->message['emailed'] : '';
+	$emailed = (isset($this->item->message['emailed']) && $this->item->message['emailed'] > 0) ? (int) $this->item->message['emailed'] : '';
     ?>
 <form action="<?php echo \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&view=document&layout=edit&id=' . (int) $this->item->id); ?>" method="post" enctype="multipart/form-data" name="adminForm" id="document-form" class="form-validate">
 
@@ -50,7 +51,7 @@ if (!empty($this->item->subject[6]))
             <input id="jform_message_subject" class="fullwidth form-control" type="text" name="jform[fields][message][subject]" value="<?php 
             if (isset($this->item->message['subject']))
             {
-                echo $this->item->message['subject'];
+                echo htmlspecialchars($this->item->message['subject'], ENT_QUOTES, 'UTF-8');
             } ?>">
         </div>
         </div>
@@ -66,12 +67,12 @@ if (!empty($this->item->subject[6]))
     
     <div class="control-group">	
         <div class="control-label"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_MESSAGE');?></div>
-        <textarea id="jform_message_text" class="fullwidth form-control" rows="10" name="jform[fields][message][text]"><?php echo $messageText; ?></textarea>
+        <textarea id="jform_message_text" class="fullwidth form-control" rows="10" name="jform[fields][message][text]"><?php echo htmlspecialchars($messageText, ENT_QUOTES, 'UTF-8'); ?></textarea>
     </div>
     
     <input type="hidden" name="jform[fields][message][id]" value="<?php if (isset($this->item->message['id']))
     {
-        echo $this->item->message['id'];
+        echo (int) $this->item->message['id'];
                                                                   } ?>" />
     
     <div class="control-group">	
@@ -103,7 +104,7 @@ if (!empty($this->item->subject[6]))
 
     <div class="btn-group">
         
-        <a class="btn btn-success btn-email" onclick="Secretary.Ajax.call(this,'document.email',<?php echo $this->item->id; ?>);"><span class="fa fa-paper-plane"></span><?php echo \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_EMAIL_SEND_TO', $this->item->subject[1] .' ('.$this->item->subject[6].')'); ?></a>
+        <a class="btn btn-success btn-email" onclick="Secretary.Ajax.call(this,'document.email',<?php echo $this->item->id; ?>);"><span class="fa fa-paper-plane"></span><?php echo \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_EMAIL_SEND_TO', \Secretary\Utilities\Text::html($this->item->subject[1] . ' (' . $this->item->subject[6] . ')')); ?></a>
         <?php 
         if (isset($this->item->message['emailed']) && $this->item->message['emailed'] > 0)
         {

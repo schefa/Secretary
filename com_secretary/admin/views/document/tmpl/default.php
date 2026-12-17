@@ -75,28 +75,28 @@ $taxTypesOptions = array( 0 => 'COM_SECRETARY_NONE', 1 => 'COM_SECRETARY_INKLUSI
 			<h3 class="title title-edit"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECT');?></h3>
             <div class="control-group">
                 <div class="control-label"><label><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_ANREDE'); ?></label></div>
-                <div class="fullwidth secretary-controls controls"><?php echo $this->item->subject[1] ?? ''; ?></div>
+                <div class="fullwidth secretary-controls controls"><?php echo \Secretary\Utilities\Text::html($this->item->subject[1] ?? ''); ?></div>
             </div>
             <div class="control-group">
                 <div class="control-label"><label><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_STREET'); ?></label></div>
-                <div class="fullwidth secretary-controls controls"><?php echo $this->item->subject[2] ?? ''; ?></div>
+                <div class="fullwidth secretary-controls controls"><?php echo \Secretary\Utilities\Text::html($this->item->subject[2] ?? ''); ?></div>
             </div>
             <div class="control-group">
                 <div class="control-label"><label><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_LOCATION'); ?></label></div>
-                <div class="fullwidth secretary-controls controls"><?php echo ($this->item->subject[3] ?? '') . ' ' . ($this->item->subject[4] ?? ''); ?></div>
+                <div class="fullwidth secretary-controls controls"><?php echo \Secretary\Utilities\Text::html(($this->item->subject[3] ?? '') . ' ' . ($this->item->subject[4] ?? '')); ?></div>
             </div>
         </div>
         <div class="row">
         	<div class="col-md-6">
                 <div class="control-group">
                     <div class="control-label"><label><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PHONE'); ?></label></div>
-                    <div class="fullwidth secretary-controls controls"><?php echo $this->item->subject[5] ?? ''; ?></div>
+                    <div class="fullwidth secretary-controls controls"><?php echo \Secretary\Utilities\Text::html($this->item->subject[5] ?? ''); ?></div>
                 </div>
         	</div>
         	<div class="col-md-6">
                 <div class="control-group">
                     <div class="control-label"><label><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_EMAIL'); ?></label></div>
-                    <div class="fullwidth secretary-controls controls"><?php echo $this->item->subject[6] ?? ''; ?></div>
+                    <div class="fullwidth secretary-controls controls"><?php echo \Secretary\Utilities\Text::html($this->item->subject[6] ?? ''); ?></div>
                 </div>
         	</div>
         </div> 
@@ -113,14 +113,14 @@ $taxTypesOptions = array( 0 => 'COM_SECRETARY_NONE', 1 => 'COM_SECRETARY_INKLUSI
         	<div class="col-md-6">
                 <div class="control-group">
                     <div class="control-label"><?php echo $this->form->getLabel('nr');?></div>
-                    <div class="fullwidth secretary-controls controls"><?php echo $this->item->nr; ?></div>
+                    <div class="fullwidth secretary-controls controls"><?php echo \Secretary\Utilities\Text::html($this->item->nr); ?></div>
                 </div>
         	</div>
         </div>
         <div class="col-md-12">
             <div class="control-group">
                 <div class="control-label"><?php echo $this->form->getLabel('title');?></div>
-                <div class="fullwidth secretary-controls controls"><?php echo $this->item->title; ?></div>
+                <div class="fullwidth secretary-controls controls"><?php echo \Secretary\Utilities\Text::html($this->item->title); ?></div>
             </div>
         </div>
     </div>
@@ -151,16 +151,16 @@ $taxTypesOptions = array( 0 => 'COM_SECRETARY_NONE', 1 => 'COM_SECRETARY_INKLUSI
         		{
                     ?>
         		<tr>
-        			<td><?php echo $item['quantity']; ?></td>
-        			<td><?php echo $item['entity']; ?></td>
+        			<td><?php echo \Secretary\Utilities\Text::html($item['quantity'] ?? ''); ?></td>
+        			<td><?php echo \Secretary\Utilities\Text::html(\Joomla\CMS\Language\Text::_($item['entity'] ?? '')); ?></td>
         			<td><?php 
                     if (isset($item['pno']))
         			{
-                        echo $item['pno'];
+                        echo \Secretary\Utilities\Text::html($item['pno']);
                     } ?></td>
-        			<td><?php echo $item['title']; ?><br><?php echo $item['description']; ?></td>
+        			<td><?php echo \Secretary\Utilities\Text::html($item['title']); ?><br><?php echo \Secretary\Utilities\Text::formatted($item['description'] ?? ''); ?></td>
         			<td class="right"><?php echo Secretary\Utilities\Number::getNumberFormat($item['price'],$this->item->currencySymbol); ?></td>
-        			<td class="right"><?php echo $item['taxRate'].' %'; ?></td>
+        			<td class="right"><?php echo (float) ($item['taxRate'] ?? 0) . ' %'; ?></td>
         			<td class="right"><?php echo Secretary\Utilities\Number::getNumberFormat($item['total'],$this->item->currencySymbol); ?></td>
         		</tr>
         		<?php } ?>
@@ -179,7 +179,7 @@ $taxTypesOptions = array( 0 => 'COM_SECRETARY_NONE', 1 => 'COM_SECRETARY_INKLUSI
     <div class="col-md-6">
         <div class="control-group">
             <div class="control-label"><?php echo $this->form->getLabel('text');?></div>
-            <div class="fullwidth secretary-controls controls"><?php echo $this->item->text; ?></div>
+            <div class="fullwidth secretary-controls controls"><?php echo \Secretary\Utilities\Text::formatted($this->item->text); ?></div>
         </div>
     </div>
     
@@ -227,7 +227,7 @@ $taxTypesOptions = array( 0 => 'COM_SECRETARY_NONE', 1 => 'COM_SECRETARY_INKLUSI
                     <div class="fullwidth secretary-controls controls"><?php 
                     if (isset($this->defaultTemplate->title))
                     {
-                        echo $this->defaultTemplate->title;
+                        echo \Secretary\Utilities\Text::html($this->defaultTemplate->title);
                     }
                     else
                                                                        {
@@ -239,7 +239,7 @@ $taxTypesOptions = array( 0 => 'COM_SECRETARY_NONE', 1 => 'COM_SECRETARY_INKLUSI
                     <div class="fullwidth secretary-controls controls">
                     <?php if (isset($this->emailTemplate->title))
                     {
-                        echo $this->emailTemplate->title;
+                        echo \Secretary\Utilities\Text::html($this->emailTemplate->title);
                     }
                     else
                     {
@@ -294,13 +294,13 @@ $taxTypesOptions = array( 0 => 'COM_SECRETARY_NONE', 1 => 'COM_SECRETARY_INKLUSI
                     <?php if (!empty($this->item->fields) && ($fields = json_decode($this->item->fields, true)))
                     {
                         ?>
-                        <?php foreach ($fields as $field)
+                        <?php foreach (array_filter($fields, function ($field) { return isset($field[1], $field[2]); }) as $field)
                         {
                             ?>
                                     
                             <div class="control-group">
-                                <div class="control-label"><label><?php echo $field[1]; ?></label></div>
-                                <div class="controls"><?php echo Secretary\Utilities::cleaner($field[2],true); ?></div>
+                                <div class="control-label"><label><?php echo \Secretary\Utilities\Text::html($field[1]); ?></label></div>
+                                <div class="controls"><?php echo (($field[3] ?? '') === 'html') ? \Secretary\Utilities\Text::formatted($field[2], false) : \Secretary\Utilities\Text::html($field[2]); ?></div>
                             </div>
     
                         <?php } ?>

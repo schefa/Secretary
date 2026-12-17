@@ -101,8 +101,9 @@ class SecretaryModelTemplates extends \Joomla\CMS\MVC\Model\ListModel
         
         if (!empty($search))
 		{
-            $search = $db->Quote('%' . $db->escape($search, true) . '%');
-            $query->where(' ( a.title LIKE ' . $search . ') OR ( a.desc LIKE ' . $search . ')');
+            // Stored HTML-encoded
+            $search = $db->quote('%' . $db->escape(htmlentities($search, ENT_QUOTES), true) . '%', false);
+            $query->where('a.title LIKE ' . $search);
         }
 
         // Filter by a single or group of folders.

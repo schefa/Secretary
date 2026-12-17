@@ -73,7 +73,7 @@ $canCheckin	= $user->authorise('core.manage', 'com_secretary');
         <td colspan="4">
             <div class="pull-left"><?php echo $this->pagination->getListFooter(); ?></div>
             <div class="pull-right clearfix">
-            <select name="sortTable" id="sortTable" class="" onchange="Joomla.orderTable()"><option value=""><?php echo \Joomla\CMS\Language\Text::_('JGLOBAL_SORT_BY');?></option><?php echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', $this->getSortFieldsEntities(), 'value', 'text', $this->state->get('list.ordering'));?></select>
+            <select name="sortTable" id="sortTable" class="" onchange="Joomla.orderTable()"><option value=""><?php echo \Joomla\CMS\Language\Text::_('JGLOBAL_SORT_BY');?></option><?php echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', $this->getSortFieldsCurrencies(), 'value', 'text', $this->state->get('list.ordering'));?></select>
             </div>
             <div class="pull-right limit-box clearfix"><span class="pagination-filter-text"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_LIMIT');?></span><?php echo $this->pagination->getLimitBox(); ?></div>
         </td>

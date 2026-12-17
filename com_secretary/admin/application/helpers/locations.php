@@ -80,9 +80,9 @@ class Locations
 			$json[] = array(
 				'id'       => $result->id,
 				'title'    => \Secretary\Utilities::cleaner($result->title, true),
-				'street'   => $result->street,
-				'zip'      => $result->zip,
-				'location' => $result->location,
+				'street'   => \Secretary\Utilities::cleaner($result->street, true),
+				'zip'      => \Secretary\Utilities::cleaner($result->zip, true),
+				'location' => \Secretary\Utilities::cleaner($result->location, true),
 			);
 		}
 
