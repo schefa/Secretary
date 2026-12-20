@@ -6,10 +6,6 @@ name: E2E
 on:
   workflow_dispatch:
   workflow_call:
-  # Temporary: workflow_dispatch only works once this file is on master, so
-  # the branch runs it on push. Remove before merging.
-  push:
-    branches: [feat/e2e]
 
 permissions:
   contents: read
