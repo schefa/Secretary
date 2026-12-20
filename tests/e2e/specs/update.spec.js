@@ -100,7 +100,11 @@ for (const [site, { name, update }] of Object.entries(WAYS)) {
             // The old release's warnings are not what this is about.
             phpErrors(site);
             before = await counts(db);
-            expect(before).toMatchObject({ documents: 1, products: 1, uploads: 1 });
+            expect(before).toMatchObject({ documents: 1, uploads: 1 });
+            // How many depends on the release: 4.5.0 adds the document's line as
+            // a product of its own ("Old item") to "Old product", 4.4.0 has only
+            // the line's.
+            expect(before.products).toBeGreaterThan(0);
         });
 
         test("the update", async ({ openAdmin }) => {
