@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag to create for this release (e.g. v1.2.3)"
+        description: "Tag to create for this release: a release number newer than the last one, without a v (e.g. 4.5.1)"
         required: true
         type: string
 
@@ -20,6 +20,32 @@ jobs:
         run: |
           echo "Only the repository owner (${{ github.repository_owner }}) can trigger this workflow."
           exit 1
+
+      # Before anything changes: the release job pushes the version bump first
+      # and creates the tag after it, so a tag it cannot create would leave the
+      # bump behind. The update feeds take this release, and Joomla's updater
+      # offers only a newer one.
+      - name: Check the tag
+        env:
+          TAG: ${{ inputs.tag }}
+          REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ ! "$TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::The tag must be a release number such as 4.5.1, without a v: '$TAG'"
+            exit 1
+          fi
+          tags=$(gh api --paginate "repos/$REPOSITORY/git/matching-refs/tags" --jq '.[].ref | ltrimstr("refs/tags/")')
+          if printf '%s\n' "$tags" | grep -Fqx "$TAG"; then
+            echo "::error::The tag $TAG exists already."
+            exit 1
+          fi
+          newest=$(printf '%s\n' "$tags" | grep -Ex '[0-9]+\.[0-9]+\.[0-9]+' | sort -V | tail -n 1 || true)
+          if [ -n "$newest" ] && [ "$(printf '%s\n%s\n' "$newest" "$TAG" | sort -V | tail -n 1)" != "$TAG" ]; then
+            echo "::error::$TAG is older than the last release, $newest."
+            exit 1
+          fi
+          echo "Releasing $TAG, the last release is ${newest:-none}."
 
   lint:
     needs: authorize
