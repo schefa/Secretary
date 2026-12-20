@@ -13,8 +13,18 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
 PACKAGES="$HERE/.packages"
 
-# The release the update tests start from: the last one before this commit.
-E2E_FROM="${E2E_FROM:-$(git -C "$REPO" describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)}"
+# The release the update tests start from: the last one before the packages.
+# Without changes to the component or the module, the packages are this
+# commit's, which may be a release itself: the last tag before it, then.
+# With changes, they come after this commit: its own tag counts too, so that
+# fixes on top of a release are tested as an update from that release.
+if [ -z "${E2E_FROM:-}" ]; then
+	since=HEAD^
+	if [ -n "$(git -C "$REPO" status --porcelain -- com_secretary mod_secretary_dashboard)" ]; then
+		since=HEAD
+	fi
+	E2E_FROM="$(git -C "$REPO" describe --tags --abbrev=0 "$since" 2>/dev/null || true)"
+fi
 if [ -z "$E2E_FROM" ]; then
 	echo "No earlier release found. The update tests need the tags: git fetch --tags --unshallow" >&2
 	exit 1

@@ -82,7 +82,7 @@ make e2e    # end-to-end tests of the packages in throwaway Joomla sites (tests/
 
 `make test` also runs as a gate in the release workflow, alongside lint.
 
-`make e2e` needs only Docker. It builds the packages from the working tree, installs them into a fresh Joomla site and updates the previous release (the last tag before the current commit) to them twice: through Joomla's installer, and by replacing the files and running `install/finalise.php`, as a deployment does. Then it tests the component in a real browser (Playwright) as different users: permissions, the separation of businesses, sign-ups, uploads, e-mails, product counting, and that no page lets markup from a record through. Every PHP warning fails the test it happened in. The sites have no network access and are removed afterwards. Arguments go to Playwright, and `E2E_FROM` sets the release the update starts from:
+`make e2e` needs only Docker. It builds the packages from the working tree, installs them into a fresh Joomla site and updates the previous release to them twice (the last tag before the current commit, or the current commit's own tag when the component or the module has uncommitted changes): through Joomla's installer, and by replacing the files and running `install/finalise.php`, as a deployment does. Then it tests the component in a real browser (Playwright) as different users: permissions, the separation of businesses, sign-ups, uploads, e-mails, product counting, and that no page lets markup from a record through. Every PHP warning fails the test it happened in. The sites have no network access and are removed afterwards. Arguments go to Playwright, and `E2E_FROM` sets the release the update starts from:
 
 ```
 make e2e ARGS="specs/uploads.spec.js"
