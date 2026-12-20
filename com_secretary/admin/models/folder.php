@@ -132,7 +132,7 @@ class SecretaryModelFolder extends \Joomla\CMS\MVC\Model\AdminModel
 			if (in_array($result->extension, array('documents', 'subjects', 'products')))
 			{
 				$newFields = array();
-				$fields = json_decode($result->fields);
+				$fields = json_decode((string) $result->fields);
 				
                 if (count($fields ?? []) > 0)
 				{
@@ -160,7 +160,7 @@ class SecretaryModelFolder extends \Joomla\CMS\MVC\Model\AdminModel
                 }
 			}
 
-			if ($result->extension == 'documents' && $fields = json_decode($result->fields))
+			if ($result->extension == 'documents' && $fields = json_decode((string) $result->fields))
 			{
 				$newFields = array();
 				

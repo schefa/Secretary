@@ -124,7 +124,7 @@ $user = \Secretary\Joomla::getUser();
                             foreach ($rows AS $key => $value)
                             {
                                 $type[]	= \Joomla\CMS\HTML\HTMLHelper::_('select.option',	$key, \Joomla\CMS\Language\Text::_($value)); }
-                            echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', $type, 'value', 'text', $this->item->repetition['type'] , true);
+                            echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', $type, 'value', 'text', $this->item->repetition['type'] ?? '', true);
                             ?>
                         </select>
                         </td>

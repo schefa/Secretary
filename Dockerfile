@@ -17,6 +17,8 @@
 #            Tagged joomla:<version>, also the name of Docker Hub's official
 #            image (hence `pull_policy: build` in compose). Runs the dev site
 #            `dev` (joomla-dev.localhost) with Secretary bind-mounted.
+#   e2e      joomla with the installer back. Tagged joomla-e2e:<version>. Runs
+#            the throwaway sites of `make e2e` (tests/e2e).
 
 # ─────────────────────────────────────────────────────────────────────────────
 # base - Joomla 6 with its web installer
@@ -97,3 +99,16 @@ RUN rm -rf /var/www/html/installation
 # The database half of a core update, for when the image brings a newer
 # release than the database records; bootstrap-dev.sh runs it on every `make up`.
 COPY --chmod=755 ./deploy/scripts/finalise-update.php /usr/local/bin/joomla-finalise-update
+
+# ─────────────────────────────────────────────────────────────────────────────
+# e2e - the sites of the end-to-end tests
+# ─────────────────────────────────────────────────────────────────────────────
+# Each run installs Joomla itself, so the installer has to be there. Apache
+# starts as root, as in the base image, and serves as the files' owner, so that
+# Joomla's extension installer can write them.
+FROM joomla AS e2e
+
+COPY --from=base --chown=schefa:schefa /var/www/html/installation /var/www/html/installation
+
+ENV APACHE_RUN_USER=schefa APACHE_RUN_GROUP=schefa
+USER root

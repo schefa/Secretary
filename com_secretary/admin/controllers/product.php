@@ -12,6 +12,8 @@ class SecretaryControllerProduct extends Secretary\Controller\Form
 {
 
 	protected $app;
+	protected $catid;
+	protected $fileId;
 
 	public function __construct()
 	{

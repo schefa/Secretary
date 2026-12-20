@@ -77,9 +77,21 @@ From then on, every `git commit` runs the hooks against your staged files. If a 
 
 ```
 make test   # PHPUnit tests for com_secretary's server-side logic (tests)
+make e2e    # end-to-end tests of the packages in throwaway Joomla sites (tests/e2e)
 ```
 
-Also runs as a gate in the release workflow, alongside lint.
+`make test` also runs as a gate in the release workflow, alongside lint.
+
+`make e2e` needs only Docker. It builds the packages from the working tree, installs them into a fresh Joomla site and updates the previous release (the last tag before the current commit) to them twice: through Joomla's installer, and by replacing the files and running `install/finalise.php`, as a deployment does. Then it tests the component in a real browser (Playwright) as different users: permissions, the separation of businesses, sign-ups, uploads, e-mails, product counting, and that no page lets markup from a record through. Every PHP warning fails the test it happened in. The sites have no network access and are removed afterwards. Arguments go to Playwright, and `E2E_FROM` sets the release the update starts from:
+
+```
+make e2e ARGS="specs/uploads.spec.js"
+make e2e E2E_FROM=4.3.0 ARGS="--project update"
+```
+
+The report of the last run is in `tests/e2e/results/report`.
+
+`make e2e` is a gate in the release workflow too, and the E2E workflow runs it by hand. On GitHub the report and the traces of failed tests are the run's `e2e-report` artifact.
 
 ## Support
 

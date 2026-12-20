@@ -20,7 +20,10 @@ class SecretaryController extends BaseController
 	 */
 	public function display($cachable = false, $urlparams = false)
 	{
-		$raws = array('preview', 'modal', 'modaljusers', 'raw', 'xrechnung');
+		// Layouts and formats that are the whole answer, without the sidebar and
+		// footer around them: popups, fragments and files (a PDF passed through
+		// as it is, for one).
+		$raws = array('preview', 'modal', 'modaljusers', 'raw', 'xrechnung', 'pdf');
 
 		$app = \Secretary\Joomla::getApplication();
 		$user = \Secretary\Joomla::getUser();

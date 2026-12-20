@@ -110,7 +110,8 @@ class SecretaryTableTask extends \Joomla\CMS\Table\Table
 		
         if ($result)
 		{
-			\Secretary\Helpers\Activity::set('tasks', 'deleted', $this->catid, $pk);
+			// A task's activities record its project.
+			\Secretary\Helpers\Activity::set('tasks', 'deleted', $this->projectID, $pk);
 		}
 		
         return $result;

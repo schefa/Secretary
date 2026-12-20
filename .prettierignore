@@ -7,6 +7,9 @@ mod_secretary_dashboard/LICENSE.txt
 deploy/joomla-dev/
 _package/
 
+# Written by npm.
+package-lock.json
+
 # Minified vendor bundles, wherever they end up.
 *.min.js
 *.min.css

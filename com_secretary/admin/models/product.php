@@ -229,7 +229,7 @@ class SecretaryModelProduct extends \Joomla\CMS\MVC\Model\AdminModel
 			}
             elseif (empty($this->fileId) && $user->authorise('core.upload', 'com_secretary'))
 			{
-				\Secretary\Helpers\Uploads::upload('product', 'products', $data['upload_title'], $newID);
+				\Secretary\Helpers\Uploads::upload('product', 'products', $data['upload_title'] ?? '', $newID);
 			}
 
 			// Activity

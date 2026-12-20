@@ -1,0 +1,170 @@
+// From the previous release (E2E_FROM) to the packages, in the two ways a site
+// gets there: through Joomla's installer, and by a deployment that only
+// replaces the files and then runs install/finalise.php.
+const fs = require("node:fs");
+const { test, expect, Database, pdfFile, phpErrors, runOn, uploads } = require("../support/test");
+const {
+    columns,
+    fileVersions,
+    installPackages,
+    newestScript,
+    recordedVersions,
+    schemaVersion,
+} = require("../support/installer");
+const { NEW_RECORDS, PAGES } = require("../support/pages");
+
+const customCss = (site) => `/sites/${site}/media/secretary/css/custom.css`;
+const TABLES = ["businesses", "connections", "documents", "folders", "products", "subjects", "templates", "uploads"];
+const counts = async (db) =>
+    Object.fromEntries(await Promise.all(TABLES.map(async (table) => [table, await db.count(table)])));
+
+const WAYS = {
+    updated: { name: "through Joomla's installer", update: (page) => installPackages(page, "updated", "new") },
+    deployed: {
+        name: "by replacing the files and finalising",
+        update: async () => {
+            for (const command of ["replace-files", "finalise"]) {
+                const { code, output } = await runOn("deployed", command);
+                expect(code, `${command}: ${output}`).toBe(0);
+            }
+        },
+    },
+};
+
+for (const [site, { name, update }] of Object.entries(WAYS)) {
+    test.describe(`an update ${name}`, () => {
+        test.describe.configure({ mode: "serial" });
+
+        let db;
+        let before;
+
+        test.beforeAll(async () => {
+            db = await Database.connect(site);
+        });
+
+        test.afterAll(() => db.close());
+
+        test(`a site of release ${process.env.E2E_FROM} with records`, async ({ openAdmin, as }) => {
+            test.setTimeout(240_000);
+            const page = await openAdmin(site);
+            await installPackages(page, site, "old");
+            await page.secretary("view=dashboard");
+            await Promise.all([page.waitForEvent("load"), page.locator('a[href*="csample"]').click()]);
+
+            const admin = await as("admin", "admin", site);
+            await admin.save("task=subject.add", "subject.apply", {
+                lastname: "Supplier",
+                firstname: "Old",
+                gender: 1,
+            });
+            const supplier = await db.value("SELECT id FROM #__secretary_subjects WHERE lastname = 'Supplier'");
+            await admin.save("task=product.add", "product.apply", {
+                title: "Old product",
+                features: [{ id: supplier, note: "Supplier" }],
+            });
+            const category = await db.value("SELECT MIN(id) FROM #__secretary_folders WHERE extension = 'documents'");
+            await admin.save(`task=document.add&catid=${category}`, "document.apply", {
+                title: "Old document",
+                subjectid: supplier,
+                subject: { 1: "Old Supplier" },
+                items: [
+                    {
+                        title: "Old item",
+                        description: "",
+                        pno: "",
+                        quantity: 1,
+                        entity: "",
+                        price: 10,
+                        taxRate: 19,
+                        total: 10,
+                    },
+                ],
+            });
+            // A stored file, as the site keeps it. Through the form, older releases
+            // stored the file but lost its row under strict SQL.
+            const document = await db.value("SELECT MAX(id) FROM #__secretary_documents");
+            const upload = await db.insert("uploads", {
+                business: 1,
+                extension: "documents",
+                itemID: document,
+                title: `${document}_kept.pdf`,
+                folder: "document",
+                created: "2026-01-01",
+                description: "",
+            });
+            await db.run("UPDATE #__secretary_documents SET upload = ? WHERE id = ?", [upload, document]);
+            fs.mkdirSync(`${uploads(site)}/1/document`, { recursive: true });
+            fs.writeFileSync(`${uploads(site)}/1/document/${document}_kept.pdf`, pdfFile().content);
+            fs.appendFileSync(customCss(site), "\n/* the site's own */\n");
+
+            // The old release's warnings are not what this is about.
+            phpErrors(site);
+            before = await counts(db);
+            expect(before).toMatchObject({ documents: 1, products: 1, uploads: 1 });
+        });
+
+        test("the update", async ({ openAdmin }) => {
+            test.setTimeout(240_000);
+            await update(await openAdmin(site));
+
+            expect(await recordedVersions(db)).toEqual(fileVersions(site));
+            expect(await schemaVersion(db)).toBe(newestScript(site));
+            expect(await runOn(site, "database")).toMatchObject({
+                code: 0,
+                output: expect.not.stringContaining("com_secretary"),
+            });
+        });
+
+        test("the tables are those of a fresh installation", async ({ db: fresh }) => {
+            expect(await columns(db)).toEqual(await columns(fresh));
+        });
+
+        test("records, stored files and the site's own styles are kept", async () => {
+            expect(await counts(db)).toEqual(before);
+            expect(fs.readFileSync(customCss(site), "utf8")).toContain("the site's own");
+
+            const [[business, folder, title]] = await db.rows(
+                "SELECT business, folder, title FROM #__secretary_uploads",
+            );
+            expect(fs.existsSync(`${uploads(site)}/${business}/${folder}/${title}`), title).toBe(true);
+            expect(fs.existsSync(`${uploads(site)}/.htaccess`)).toBe(true);
+        });
+
+        test("every permission entry has its place", async () => {
+            const lost = await db.column(
+                `SELECT name FROM #__assets child WHERE name LIKE 'com_secretary.%'
+                 AND NOT EXISTS (SELECT 1 FROM #__assets parent WHERE parent.id = child.parent_id
+                     AND parent.name LIKE 'com_secretary%' AND parent.lft < child.lft AND parent.rgt > child.rgt)`,
+            );
+            expect(lost).toEqual([]);
+        });
+
+        test("every page opens", async ({ as }) => {
+            const admin = await as("admin", "admin", site);
+
+            for (const query of [...PAGES, "view=document&id=1", "view=document&layout=edit&id=1"]) {
+                expect.soft((await admin.get(query)).status, query).toBe(200);
+            }
+        });
+
+        test("every form saves a new record", async ({ as }) => {
+            const admin = await as("admin", "admin", site);
+
+            for (const { name: kind, task, query, table, field, values } of NEW_RECORDS) {
+                const title = `New ${kind}`;
+                const reply = await admin.save(`task=${task}.add${query}`, `${task}.apply`, {
+                    ...values,
+                    [field]: title,
+                });
+                expect.soft(await db.count(table, `${field} = '${title}'`), `${kind}: ${reply.messages}`).toBe(1);
+            }
+        });
+
+        test("finalising again changes nothing", async () => {
+            const { code, output } = await runOn(site, "finalise");
+            expect(code, output).toBe(0);
+            expect(await schemaVersion(db)).toBe(newestScript(site));
+            expect(await columns(db)).toHaveLength((await columns(db)).length);
+        });
+    });
+}

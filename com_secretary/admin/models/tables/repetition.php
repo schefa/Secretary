@@ -33,7 +33,8 @@ class SecretaryTableRepetition extends \Joomla\CMS\Table\Table
         
         if ($result)
 		{
-            \Secretary\Helpers\Activity::set('repetition', 'deleted', $this->catid, $pk);
+            // A repetition has no category.
+            \Secretary\Helpers\Activity::set('repetition', 'deleted', 0, $pk);
         }
         
         return $result;

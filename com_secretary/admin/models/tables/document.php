@@ -92,13 +92,9 @@ class SecretaryTableDocument extends \Joomla\CMS\Table\Table
 		$totalRow = array(0 => 0);
 		$position = 0;
 
-		// bei anfänglich leerer catid kann es sein, dass der Produktverbrauch vergessen wurde (aber: was ist, wenn absichtlich?), dennoch:
-		if (empty($data['id']) && !empty($data['catid']) && ($data['fields']['pUsage'] == 0))
-		{
-			$categoryP = Secretary\Database::getQuery('folders', $data['catid'], 'id', 'fields', 'loadResult');
-			$categoryP = json_decode($categoryP, true);
-			$data['fields']['pUsage'] = $categoryP['pUsage'];
-		}
+		// The product usage as the form posts it: a new document's form starts
+		// with its category's, and "none" is a choice too.
+		$data['fields']['pUsage'] = (int) ($data['fields']['pUsage'] ?? 0);
 
 		// Bereinigen aller alten Produktinformationen anhand des Entry, also when
 		// the document no longer counts

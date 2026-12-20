@@ -13,6 +13,8 @@ class SecretaryControllerItem extends Secretary\Controller\Form
 
 	protected $app;
 	protected $baseurl = null;
+	protected $extension;
+	protected $module;
 
 	public function __construct($config = array())
 	{

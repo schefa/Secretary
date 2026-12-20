@@ -61,8 +61,12 @@ jobs:
         working-directory: tests
         run: vendor/bin/phpunit
 
+  e2e:
+    needs: authorize
+    uses: ./.github/workflows/e2e.yml
+
   release:
-    needs: [authorize, lint, test]
+    needs: [authorize, lint, test, e2e]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

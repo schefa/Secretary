@@ -29,7 +29,8 @@ class Subjects
 	{
 		foreach ($array as $i => $a)
 		{
-			$array[$i] = \Secretary\Utilities::cleaner(trim($a));
+			// Columns a contact never filled in are NULL
+			$array[$i] = \Secretary\Utilities::cleaner(trim((string) $a));
 		}
 		
         return $array;

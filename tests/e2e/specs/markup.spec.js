@@ -1,0 +1,263 @@
+// Text with markup in every text field of the records, as the forms store it
+// (HTML-encoded), must stay text on every page: in a real browser, no script
+// of it runs and no attribute of it lands in an element.
+const { test, expect } = require("../support/test");
+const { PAGES } = require("../support/pages");
+
+/** Text that runs window.qa.push(label) if a page lets its markup through. */
+const mark = (label) =>
+    `Marked &lt;img src=x onerror=window.qa.push(&quot;${label}&quot;)&gt; &quot; onmouseover=&quot;1`;
+const field = (label) => JSON.stringify([[1, mark(`${label} label`), mark(`${label} value`), "text"]]);
+
+async function plantMarkup(db) {
+    const ids = {};
+    await db.run("UPDATE #__secretary_businesses SET title = ?, slogan = ?, address = ? WHERE id = 1", [
+        mark("business"),
+        mark("slogan"),
+        mark("address"),
+    ]);
+    await db.run(
+        "UPDATE #__secretary_subjects SET lastname = ?, street = ?, zip = ?, location = ?, phone = ?, email = ?, number = ?, fields = ? WHERE id = 1",
+        [
+            mark("contact"),
+            mark("street"),
+            mark("zip"),
+            mark("place"),
+            mark("phone"),
+            mark("email"),
+            mark("number"),
+            field("contact"),
+        ],
+    );
+    await db.run("UPDATE #__secretary_documents SET title = ?, text = ?, fields = ?, items = ? WHERE id = 2", [
+        mark("document"),
+        mark("text"),
+        field("document"),
+        JSON.stringify([
+            {
+                title: mark("item"),
+                description: mark("item description"),
+                pno: mark("pno"),
+                entity: mark("entity"),
+                quantity: 1,
+                price: 1,
+                total: 1,
+                taxRate: 0,
+            },
+        ]),
+    ]);
+    await db.run(
+        "UPDATE #__secretary_products SET title = ?, description = ?, nr = ?, entity = ?, fields = ? WHERE id = 1",
+        [
+            mark("product"),
+            mark("product description"),
+            mark("product number"),
+            mark("product entity"),
+            field("product"),
+        ],
+    );
+    await db.run(
+        "UPDATE #__secretary_locations SET title = ?, street = ?, zip = ?, location = ?, country = ? WHERE id = 1",
+        [mark("location"), mark("location street"), mark("location zip"), mark("location place"), mark("country")],
+    );
+    await db.run("UPDATE #__secretary_folders SET title = ?, alias = ?, description = ? WHERE id = 2", [
+        mark("category"),
+        mark("alias"),
+        mark("category description"),
+    ]);
+    await db.run("UPDATE #__secretary_times SET title = ?, contacts = ? WHERE id = 2", [
+        mark("event"),
+        JSON.stringify([{ id: "2", note: mark("note") }]),
+    ]);
+    await db.run("UPDATE #__secretary_times SET title = ?, text = ? WHERE id = 1", [
+        mark("project"),
+        mark("project text"),
+    ]);
+    await db.run("UPDATE #__secretary_tasks SET title = ?, text = ? WHERE id = 1", [mark("task"), mark("task text")]);
+    await db.run("UPDATE #__secretary_templates SET title = ? WHERE id = 1", [mark("template")]);
+    ids.place = await db.insert("locations", {
+        business: 1,
+        extension: "times",
+        catid: 0,
+        state: 2,
+        title: mark("event location"),
+        street: mark("event street"),
+        zip: "1",
+        location: mark("event place"),
+        fields: "",
+    });
+    ids.entity = await db.insert("entities", { title: mark("entity"), description: mark("entity description") });
+    ids.status = await db.insert("status", {
+        title: mark("status"),
+        description: mark("status description"),
+        extension: "documents",
+    });
+    ids.field = await db.insert("fields", {
+        title: mark("field"),
+        description: mark("field description"),
+        type: "text",
+        extension: "documents",
+        values: "",
+        standard: mark("standard"),
+    });
+    ids.upload = await db.insert("uploads", {
+        business: 1,
+        title: mark("upload"),
+        extension: "documents",
+        itemID: 2,
+        folder: "document",
+        description: "",
+    });
+    await db.run(
+        "INSERT INTO #__users SET name = ?, username = 'marked', email = 'marked@example.invalid', password = '', params = '{}', registerDate = NOW()",
+        [`Marked O'Brien " onmouseover=window.qa.push(9) <img src=x onerror=window.qa.push("user")>`],
+    );
+
+    return ids;
+}
+
+/** The pages that show the marked records, besides those of PAGES. */
+const recordPages = (ids) => [
+    "view=subjects&filter_search=Marked",
+    "view=subjects&layout=modal&tmpl=component&filter_search=Marked",
+    "view=subjects&layout=modaljusers&tmpl=component&filter_search=marked",
+    "view=subject&id=1",
+    "task=subject.edit&id=1",
+    "view=subject&layout=modal&tmpl=component&id=1",
+    "view=documents&catid=0&filter_search=Marked",
+    "view=documents&catid=2",
+    "view=documents&layout=modal&tmpl=component&filter_search=Marked",
+    "view=documents&catid=0&layout=deadline",
+    "view=document&id=2",
+    "task=document.edit&id=2&catid=2",
+    "view=document&layout=preview&tmpl=component&id=2",
+    "view=document&layout=email&tmpl=component&id=2",
+    "task=document.add&catid=2&subject=%5B1,2%5D",
+    "view=products&filter_search=Marked",
+    "view=product&id=1",
+    "task=product.edit&id=1",
+    "view=locations&extension=documents&filter_search=Marked",
+    "view=locations&layout=modal&tmpl=component&extension=documents&filter_search=Marked",
+    "view=location&id=1",
+    "task=location.edit&id=1&extension=documents",
+    "view=locations&extension=times&filter_search=Marked",
+    `view=location&id=${ids.place}`,
+    "view=folder&extension=documents&id=2",
+    "task=folder.edit&extension=documents&id=2",
+    "view=time&extension=events&id=2",
+    "task=time.edit&extension=events&id=2",
+    "view=time&extension=projects&id=1",
+    "task=time.edit&extension=projects&id=1",
+    "view=time&extension=tasks&id=1&pid=1",
+    "task=time.edit&extension=tasks&id=1&pid=1",
+    ...["list", "day", "week", "month", "year"].map((section) => `view=times&extension=events&section=${section}`),
+    "view=times&extension=projects",
+    "view=times&extension=tasks",
+    "view=business&id=1",
+    "task=business.edit&id=1",
+    "task=template.edit&id=1",
+    `task=item.edit&extension=entities&id=${ids.entity}`,
+    `task=item.edit&extension=status&id=${ids.status}`,
+    `task=item.edit&extension=fields&id=${ids.field}`,
+    `task=item.edit&extension=uploads&id=${ids.upload}`,
+    "view=reports&extension=subjects",
+];
+
+test("no page runs the markup of a record", async ({ db, adminPage: page }) => {
+    test.setTimeout(180_000);
+    const ids = await plantMarkup(db);
+    await page.addInitScript(() => {
+        window.qa = [];
+    });
+
+    const findings = [];
+
+    for (const query of [...PAGES, ...recordPages(ids)]) {
+        const errors = [];
+        const onError = (error) => errors.push(error.message);
+        page.on("pageerror", onError);
+        const response = await page.secretary(query);
+        const ran = await page.evaluate(() => [
+            ...window.qa,
+            ...[...document.querySelectorAll('[onmouseover="1"]')].map(
+                (element) => `attribute of ${element.tagName} ${element.name || element.id}`,
+            ),
+        ]);
+        page.off("pageerror", onError);
+
+        if (ran.length || response.status() !== 200 || errors.length) {
+            findings.push({ query, status: response.status(), ran, errors });
+        }
+    }
+
+    expect(findings).toEqual([]);
+});
+
+test("the pick dialogs hand the marked names over as text", async ({ db, adminPage: page }) => {
+    await plantMarkup(db);
+
+    for (const [query, callback] of [
+        ["view=subjects&layout=modal&tmpl=component&filter_search=Marked", "jSelectUser"],
+        ["view=documents&layout=modal&tmpl=component&filter_search=Marked", "jSelectDocument"],
+        ["view=locations&layout=modal&tmpl=component&extension=documents&filter_search=Marked", "jSelectLocation"],
+        ["view=subjects&layout=modaljusers&tmpl=component&filter_search=marked", "jSelectJUser"],
+    ]) {
+        await page.secretary(query);
+        const result = await page.evaluate((name) => {
+            const got = [];
+            window.qa = [];
+            window[name] = (...args) => got.push(args);
+            window.parent[name] = window[name];
+            const entry = [...document.querySelectorAll("a.pointer")].find((link) =>
+                /Marked/i.test(link.textContent + link.getAttribute("onclick")),
+            );
+            entry?.click();
+
+            return { found: Boolean(entry), got, ran: window.qa };
+        }, callback);
+
+        expect(result.found, query).toBe(true);
+        expect(result.ran, query).toEqual([]);
+        expect(JSON.stringify(result.got), query).toContain("Marked");
+    }
+});
+
+test("the search boxes show the marked names as text", async ({ db, adminPage: page }) => {
+    await plantMarkup(db);
+
+    /** Types into a search box and returns its suggestions; picks the first. */
+    const search = async (selector) => {
+        const input = page.locator(selector).first();
+        // Some boxes wait in a closed part of the form.
+        await input.evaluate((element) => {
+            for (let node = element; node && node !== document.body; node = node.parentElement) {
+                if (getComputedStyle(node).display === "none") {
+                    node.style.display = "block";
+                }
+            }
+        });
+        await input.fill("");
+        await input.pressSequentially("Marked", { delay: 30 });
+        const suggestions = page.locator("ul.ui-autocomplete li:visible");
+        await suggestions.first().waitFor();
+        const shown = await suggestions.allTextContents();
+        await suggestions.first().click();
+
+        return shown.join(" ");
+    };
+    const ran = () => page.evaluate(() => window.qa.splice(0));
+    await page.addInitScript(() => {
+        window.qa = [];
+    });
+
+    await page.secretary("task=document.add&catid=2");
+    expect(await search("#jform_subject_name")).toContain("Marked <img src=x");
+    expect(await search('input.table-item-title.pro[name="jform[items][0][title]"]')).toContain("Marked <img src=x");
+    expect(await ran()).toEqual([]);
+    expect(await page.locator('[onmouseover="1"]').count()).toBe(0);
+
+    await page.secretary("task=time.add&extension=events");
+    expect(await search("input.search-locations")).toContain("Marked <img src=x");
+    expect(await ran()).toEqual([]);
+    expect(await page.locator('[onmouseover="1"]').count()).toBe(0);
+});

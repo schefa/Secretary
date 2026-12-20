@@ -12,6 +12,11 @@ class SecretaryControllerTime extends Secretary\Controller\Form
 {
 
 	protected $app;
+	protected $catid;
+	protected $extension;
+	protected $locationid;
+	protected $pid;
+	protected $section;
 
 	public function __construct()
 	{

@@ -45,6 +45,9 @@ build/base:
 build/joomla:
 	docker build --target joomla --build-arg JOOMLA_VERSION=$(JOOMLA_VERSION) -t joomla:$(JOOMLA_VERSION) -f Dockerfile .
 
+build/e2e:
+	docker build --target e2e --build-arg JOOMLA_VERSION=$(JOOMLA_VERSION) -t joomla-e2e:$(JOOMLA_VERSION) -f Dockerfile .
+
 build: build/base build/joomla
 
 # --- Joomla extension packaging --------------------------------------------
@@ -89,11 +92,17 @@ test: build/base
 	docker run --rm -v $(CURDIR):/work -w /work/tests joomla-base:$(JOOMLA_VERSION) \
 		sh -c "composer install --quiet && vendor/bin/phpunit"
 
+# End-to-end tests of the packages in throwaway Joomla sites, in a real
+# browser. ARGS goes to Playwright: make e2e ARGS="specs/uploads.spec.js".
+# E2E_FROM is the release the update tests start from (default: the last one).
+e2e: build/e2e
+	./tests/e2e/run.sh $(ARGS)
+
 # --- Documentation ----------------------------------------------------------
 wiki:
 	./deploy/scripts/sync-wiki.sh
 
 .PHONY: all up stop \
-	build/base build/joomla6 build/secretary \
+	build/base build/joomla6 build/secretary build/e2e \
 	secretary secretary/module schefa/template \
-	lint lint/fix test wiki
+	lint lint/fix test e2e wiki

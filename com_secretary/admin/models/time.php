@@ -391,12 +391,14 @@ class SecretaryModelTime extends \Joomla\CMS\MVC\Model\AdminModel
 			
             if ($user->authorise('core.upload', 'com_secretary'))
 			{
-				\Secretary\Helpers\Uploads::upload('time', 'times', $data['upload_title'], $newID);
+				\Secretary\Helpers\Uploads::upload('time', 'times', $data['upload_title'] ?? '', $newID);
 			}
 
 			// Aktivität
 			$activityAction = ($pk > 0) ? 'edited' : 'created';
-			\Secretary\Helpers\Activity::set($this->extension, $activityAction, $data['catid'], $newID, $user->id);
+			// A task's activities record its project.
+			$activityCatid = ($this->extension === 'tasks') ? ($data['projectID'] ?? 0) : ($data['catid'] ?? 0);
+			\Secretary\Helpers\Activity::set($this->extension, $activityAction, $activityCatid, $newID, $user->id);
 
 			// Update Connections so that subjects can access
 			$connection = new \Secretary\Helpers\Connections($this->extension, $newID);

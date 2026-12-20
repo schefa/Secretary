@@ -279,26 +279,24 @@ class SecretaryModelSubjects extends \Joomla\CMS\MVC\Model\ListModel
             }
             // END Permission
 
-            // firstname/lastname/street/zip/location/phone/email are stored in cleaner()'s
-            // HTML-entity-encoded form; decode them back here (once, centrally for the whole
-            // list) rather than leaving every template that displays these fields to rely on
-            // the browser happening to decode entities in text/attribute contexts on its own.
-            $item->firstname   = \Secretary\Utilities::cleaner($item->firstname, true);
-            $item->lastname    = \Secretary\Utilities::cleaner($item->lastname, true);
-            $item->street      = \Secretary\Utilities::cleaner($item->street, true);
-            $item->zip         = \Secretary\Utilities::cleaner($item->zip, true);
-            $item->location    = \Secretary\Utilities::cleaner($item->location, true);
-            $item->phone       = \Secretary\Utilities::cleaner($item->phone, true);
-            $item->email       = \Secretary\Utilities::cleaner($item->email, true);
-
+            // The dialog "modaljusers" lists Joomla's users, which have none of this.
             if ($this->layout !== 'modaljusers')
             {
-                $item->fullname = (!empty($item->firstname)) ? trim($item->firstname . ' ' . $item->lastname) : trim($item->lastname);
-            }
+                // firstname/lastname/street/zip/location/phone/email are stored in cleaner()'s
+                // HTML-entity-encoded form; decode them back here (once, centrally for the whole
+                // list) rather than leaving every template that displays these fields to rely on
+                // the browser happening to decode entities in text/attribute contexts on its own.
+                $item->firstname   = \Secretary\Utilities::cleaner($item->firstname, true);
+                $item->lastname    = \Secretary\Utilities::cleaner($item->lastname, true);
+                $item->street      = \Secretary\Utilities::cleaner($item->street, true);
+                $item->zip         = \Secretary\Utilities::cleaner($item->zip, true);
+                $item->location    = \Secretary\Utilities::cleaner($item->location, true);
+                $item->phone       = \Secretary\Utilities::cleaner($item->phone, true);
+                $item->email       = \Secretary\Utilities::cleaner($item->email, true);
 
-            // Prepare contacts locations stats
-            if ($this->layout !== 'modaljusers')
-			{
+                $item->fullname = (!empty($item->firstname)) ? trim($item->firstname . ' ' . $item->lastname) : trim($item->lastname);
+
+                // Prepare contacts locations stats
                 $zip = trim($item->zip);
                 
                 if (!isset($contact_locations[$zip]))

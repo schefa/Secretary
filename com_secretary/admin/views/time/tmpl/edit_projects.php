@@ -103,7 +103,7 @@ $user = \Secretary\Joomla::getUser();
                 } ?></option>
             </select>
             
-            <div class="repetition-container clearfix <?php if ($this->item->repetition['check'] == 1)
+            <div class="repetition-container clearfix <?php if (($this->item->repetition['check'] ?? 0) == 1)
             {
                 echo 'out';}?>">
                         
@@ -142,7 +142,7 @@ $user = \Secretary\Joomla::getUser();
                             foreach ($rows AS $key => $value)
                             {
                                 $type[]	= \Joomla\CMS\HTML\HTMLHelper::_('select.option',	$key, \Joomla\CMS\Language\Text::_($value)); }
-                            echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', $type, 'value', 'text', $this->item->repetition['type'] , true);
+                            echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', $type, 'value', 'text', $this->item->repetition['type'] ?? '', true);
                             ?>
                         </select>
                         </td>

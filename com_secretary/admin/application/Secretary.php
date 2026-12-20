@@ -143,9 +143,13 @@ class Application
     }
 
     /**
-     * Get latest version via webservice
-     * 
-     * @return string latest version
+     * Get latest version via webservice, for the optional "update available" notice
+     *
+     * Every backend page asks for it, so a server that cannot reach GitHub must
+     * not hold the page up: one attempt of a few seconds, and its failure is
+     * kept in the cache like an answer.
+     *
+     * @return string latest version, empty when it is not known
      */
     public static function getLatestVersion()
     {
@@ -159,28 +163,43 @@ class Application
 
         $cache->setCaching(1);
 
-        if (!($cache->get($key)))
-			{
-            try
-				{
-                if ($xml_obj = simplexml_load_file("https://raw.githubusercontent.com/schefa/Secretary/refs/heads/master/secretary.xml"))
-					{
-                    self::$lastversion = (string) $xml_obj->update->version;
-                    $cache->store(self::$lastversion, $key, "com_secretary");
-                }
-            }
-            catch (\Exception $e)
-				{
-                // This runs on every backend page load (via latestVersionMsg()/footer()) to
-                // show an optional "update available" notice - a transient network/GitHub
-                // failure here must not take down the whole admin, so it's swallowed and
-                // falls through to the cache-miss fallback below.
-            }
+        self::$lastversion = $cache->get($key);
+
+        if (self::$lastversion === false)
+        {
+            self::$lastversion = self::fetchLatestVersion();
+            $cache->store(self::$lastversion, $key, 'com_secretary');
         }
 
-        self::$lastversion = $cache->get($key);
-        
         return self::$lastversion;
+    }
+
+    /**
+     * Reads the latest version from the update feed
+     *
+     * @return string latest version, empty when the feed cannot be read
+     */
+    private static function fetchLatestVersion()
+    {
+        $errors = libxml_use_internal_errors(true);
+
+        try
+        {
+            $http = (new \Joomla\Http\HttpFactory)->getHttp();
+            $response = $http->get('https://raw.githubusercontent.com/schefa/Secretary/refs/heads/master/secretary.xml', array(), 3);
+            $xml = $response->getStatusCode() === 200 ? simplexml_load_string((string) $response->getBody()) : false;
+
+            return $xml ? (string) $xml->update->version : '';
+        }
+        catch (\Exception $e)
+        {
+            return '';
+        }
+        finally
+        {
+            libxml_clear_errors();
+            libxml_use_internal_errors($errors);
+        }
     }
 
     /**

@@ -256,8 +256,9 @@ class Times
                 <div class="time-calender-td">
                     <div class="time-calender-container">
                         <?php
-                        $nextTimeStart    = strtotime($task->startDate);
-                        $nextTimeTill    = strtotime($task->endDate);
+                        // Tasks may have no dates.
+                        $nextTimeStart    = strtotime((string) $task->startDate);
+                        $nextTimeTill    = strtotime((string) $task->endDate);
 
                         if ($nextTimeStart > 0)
                         {

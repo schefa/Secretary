@@ -414,7 +414,8 @@ class Uploads
 		}
         elseif (File::upload($files['tmp_name'], $uploadPath))
 		{
-			$app->enqueueMessage(\Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_UPLOAD_SUCCESSFUL', $files['name']), 'notice');
+			// Messages are HTML: a file's name is text.
+			$app->enqueueMessage(\Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_UPLOAD_SUCCESSFUL', htmlspecialchars($files['name'], ENT_QUOTES, 'UTF-8')), 'notice');
 
 			// Without a record the caller stores the upload's row (the uploads list's form)
 			if (!empty($itemID))

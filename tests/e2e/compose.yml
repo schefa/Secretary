@@ -1,0 +1,104 @@
+# The throwaway stack of `make e2e`. run.sh starts it, installs Joomla into the
+# three sites and removes everything again, volumes included.
+#
+#   site      Secretary installed from the packages, then every test of it
+#   updated   the previous release, updated through Joomla's installer
+#   deployed  the previous release, its files replaced by a deployment and the
+#             database finished by install/finalise.php
+#
+# The network has no way out: a site cannot call home, and no port is
+# published. Passwords are made up by run.sh for each run and never stored.
+name: secretary-e2e
+
+x-site: &site
+    image: joomla-e2e:${JOOMLA_VERSION:?run this through make e2e}
+    pull_policy: never
+    networks: [stack]
+    environment:
+        E2E_PASSWORD: ${E2E_PASSWORD:?run this through make e2e}
+        E2E_DB_PASSWORD: ${E2E_DB_PASSWORD:?run this through make e2e}
+    depends_on:
+        db:
+            condition: service_healthy
+    healthcheck:
+        test: ["CMD-SHELL", "curl -sf -o /dev/null http://localhost/LICENSE.txt"]
+        interval: 2s
+        retries: 30
+
+services:
+    db:
+        image: mysql:8.0.46
+        command: ["--skip-log-bin", "--innodb-flush-log-at-trx-commit=0", "--max-connections=60"]
+        environment:
+            MYSQL_ROOT_PASSWORD: ${E2E_DB_PASSWORD:?run this through make e2e}
+        tmpfs:
+            - /var/lib/mysql
+        networks: [stack]
+        # Over TCP: the server of the image's first-boot setup listens on its
+        # socket only, and would be reported as ready.
+        healthcheck:
+            test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_ROOT_PASSWORD mysqladmin ping -h127.0.0.1 -uroot --silent"]
+            interval: 2s
+            retries: 60
+
+    site:
+        <<: *site
+        volumes:
+            - site:/var/www/html
+            - ./site:/opt/e2e:ro
+            - ./site/php.ini:/usr/local/etc/php/conf.d/zz-e2e.ini:ro
+            - ./site/fixture.php:/var/www/html/fixture.php:ro
+
+    updated:
+        <<: *site
+        volumes:
+            - updated:/var/www/html
+            - ./site:/opt/e2e:ro
+            - ./site/php.ini:/usr/local/etc/php/conf.d/zz-e2e.ini:ro
+            - ./site/fixture.php:/var/www/html/fixture.php:ro
+
+    deployed:
+        <<: *site
+        volumes:
+            - deployed:/var/www/html
+            - ./site:/opt/e2e:ro
+            - ./site/php.ini:/usr/local/etc/php/conf.d/zz-e2e.ini:ro
+            - ./site/fixture.php:/var/www/html/fixture.php:ro
+            - ./.packages:/packages:ro
+
+    # Catches every e-mail of the sites; the tests read them through its API.
+    mail:
+        image: axllent/mailpit:v1.35.1
+        networks: [stack]
+
+    # The test runner. The sites' document roots are mounted for what the
+    # browser cannot see: stored files and PHP's error log.
+    tests:
+        image: secretary-e2e-tests
+        build: .
+        profiles: [tests]
+        init: true
+        # Chromium needs more shared memory than Docker's 64 MB.
+        ipc: host
+        networks: [stack]
+        environment:
+            CI: ${CI:-}
+            E2E_PASSWORD: ${E2E_PASSWORD:?run this through make e2e}
+            E2E_DB_PASSWORD: ${E2E_DB_PASSWORD:?run this through make e2e}
+            E2E_FROM: ${E2E_FROM:-}
+            E2E_NO_DEPS: ${E2E_NO_DEPS:-}
+        volumes:
+            - .:/e2e
+            - ./.packages:/packages:ro
+            - site:/sites/site
+            - updated:/sites/updated
+            - deployed:/sites/deployed
+
+networks:
+    stack:
+        internal: true
+
+volumes:
+    site:
+    updated:
+    deployed:

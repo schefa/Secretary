@@ -1,0 +1,10 @@
+{
+    "name": "secretary-e2e",
+    "description": "End-to-end tests of com_secretary and mod_secretary_dashboard, run by `make e2e`.",
+    "private": true,
+    "license": "GPL-3.0-or-later",
+    "devDependencies": {
+        "@playwright/test": "1.66.0",
+        "mysql2": "3.27.0"
+    }
+}

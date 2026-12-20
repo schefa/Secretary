@@ -9,3 +9,5 @@
 deploy/traefik/access.log
 *.pdf
 .DS_Store
+/tests/e2e/.packages/
+/tests/e2e/results/

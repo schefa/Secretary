@@ -12,6 +12,8 @@ class SecretaryControllerTemplate extends Secretary\Controller\Form
 {
 
 	protected $app;
+	protected $catid;
+	protected $extension;
 
 	function __construct()
 	{

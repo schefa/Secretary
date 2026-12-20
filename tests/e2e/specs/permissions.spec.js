@@ -1,0 +1,419 @@
+// Who may do what, with every request sent as that user's browser would send
+// it, including requests that no button of theirs sends. The users and their
+// rights are described in site/seed.php.
+const { test, expect } = require("../support/test");
+
+const title = (db, table, id) => db.field(table, id, "title");
+
+test.describe("tasks that change data need the form token", () => {
+    test("repetitions are not created by a link", async ({ as, db }) => {
+        const admin = await as("admin");
+        const before = await db.count("times");
+        await admin.get("task=times.updateRepetitions");
+        expect(await db.count("times")).toBe(before);
+    });
+
+    test("e-mails are not sent by a link", async ({ as }) => {
+        const admin = await as("admin");
+
+        for (const task of ["document.email", "document.testemail"]) {
+            const reply = JSON.parse((await admin.get(`task=${task}&id=1`)).html);
+            expect(reply, task).toMatchObject({ result: false, msgClass: "error" });
+        }
+    });
+
+    test("a document is not marked paid by a link", async ({ as, db }) => {
+        const admin = await as("admin");
+        await admin.get("task=documents.acquit&cid=1&catid=2");
+        expect(await db.field("documents", 1, "paid")).toBe(0);
+    });
+
+    test("users are not imported as contacts by a link", async ({ as, db }) => {
+        const before = await db.count("subjects");
+        await (await as("carol", "site")).get("task=subjects.importUsers");
+        await (await as("admin")).forge("view=subjects", "subjects.importUsers");
+        expect(await db.count("subjects")).toBe(before);
+    });
+
+    test("a translation is not shared without the token", async ({ as }) => {
+        const reply = await (
+            await as("admin")
+        ).forge("", "language.share", { "jform[values][COM_SECRETARY_X]": "Planted" });
+        expect(reply.html).not.toContain("Planted");
+    });
+
+    test("with the token, all of them work", async ({ as, db }) => {
+        const admin = await as("admin");
+        const times = await db.count("times");
+        await admin.post("view=times", "times.updateRepetitions");
+        expect(await db.count("times")).toBeGreaterThan(times);
+
+        await admin.link("task=documents.acquit&cid=1&catid=2");
+        expect(await db.field("documents", 1, "paid")).toBe(119);
+
+        const contacts = await db.count("subjects");
+        await admin.post("view=subjects", "subjects.importUsers");
+        expect(await db.count("subjects")).toBeGreaterThan(contacts);
+
+        const shared = await admin.post("", "language.share", {
+            filter_language: "de-DE",
+            "jform[values][COM_SECRETARY_X]": "Shared",
+        });
+        expect(shared.html).toContain('COM_SECRETARY_X="Shared"');
+    });
+});
+
+test.describe("records of other users", () => {
+    test("staff cannot save the Super User's document, not even as its author", async ({ as, db, seed }) => {
+        const staff = await as("staff");
+        const reply = await staff.save(
+            "task=document.edit&id=2&catid=2",
+            "document.apply",
+            { id: 1, nr: "R-1", title: "Changed by staff", created_by: seed.user.staff },
+            { to: "view=document&layout=edit&id=1&catid=2" },
+        );
+        expect(reply.messages).toContain("Save not permitted");
+        expect(await title(db, "documents", 1)).toBe("Secret invoice");
+    });
+
+    test("staff can neither open nor save a task of the Super User's project", async ({ as, db }) => {
+        const staff = await as("staff");
+        expect((await staff.get("task=time.edit&id=1&extension=tasks&pid=1")).messages).toContain("Edit not permitted");
+
+        await staff.save(
+            "task=time.edit&id=2&extension=tasks&pid=3",
+            "time.apply",
+            { title: "Changed by staff" },
+            {
+                to: "view=time&layout=edit&id=1&extension=tasks&pid=1",
+            },
+        );
+        expect(await title(db, "tasks", 1)).toBe("Secret task");
+    });
+
+    test("a copy does not take the tasks of a project named in the address", async ({ as, db }) => {
+        const tasks = await db.count("tasks", "title = 'Secret task'");
+        const staff = await as("staff");
+        await staff.save(
+            "task=time.add&extension=projects",
+            "time.save2copy",
+            { title: "Copy by staff" },
+            {
+                to: "view=time&layout=edit&id=1&extension=projects",
+            },
+        );
+        await (
+            await as("carol", "site")
+        ).post("task=time.save2copy&id=1", "time.save2copy", { "jform[title]": "x", "jform[extension]": "projects" });
+        expect(await db.count("tasks", "title = 'Secret task'")).toBe(tasks);
+    });
+
+    test("staff cannot add, move or copy tasks into the Super User's project", async ({ as, db }) => {
+        const staff = await as("staff");
+        expect((await staff.get("task=time.add&extension=tasks&pid=1")).messages).toContain(
+            "Create record not permitted",
+        );
+
+        await staff.save(
+            "task=time.add&extension=tasks&pid=3",
+            "time.save",
+            { projectID: 1, title: "Staff in project 1" },
+            {
+                to: "view=time&layout=edit&extension=tasks&pid=1",
+            },
+        );
+        await staff.save("task=time.edit&id=2&extension=tasks&pid=3", "time.apply", { projectID: 1 });
+        await staff.save("task=time.edit&id=2&extension=tasks&pid=3", "time.save2copy", {
+            projectID: 1,
+            title: "Copy in project 1",
+        });
+
+        expect(await db.count("tasks", "projectID = 1")).toBe(1);
+        expect(await db.field("tasks", 2, "projectID")).toBe(3);
+    });
+
+    test("the status button changes only what the user may change", async ({ as, db }) => {
+        const editor = await as("editor");
+        const staff = await as("staff");
+        await editor.post("", "ajax.setStates", { section: "messages", id: 1 });
+        expect(await db.field("messages", 1, "state")).toBe(9);
+
+        await staff.post("", "ajax.setStates", { section: "documents", id: 1 });
+        expect(await db.field("documents", 1, "state")).toBe(5);
+
+        await staff.post("", "ajax.setStates", { section: "documents", id: 2 });
+        await editor.post("", "ajax.setStates", { section: "documents", id: 1 });
+        expect(await db.column("SELECT state FROM #__secretary_documents WHERE id IN (1, 2) ORDER BY id")).toEqual([
+            6, 6,
+        ]);
+    });
+
+    test("a customer cannot stop the timer of a task", async ({ as, db }) => {
+        await (await as("carol", "site")).link("task=ajax.projectTimer&action=stop&itemID=1&pid=1");
+        expect(await db.field("tasks", 1, "totaltime")).toBe(3600);
+    });
+
+    test("a team member stops their timer", async ({ as, db }) => {
+        await db.run("UPDATE #__secretary_activities SET created = NOW() - INTERVAL 1 HOUR WHERE id = 1");
+        const reply = await (await as("editor")).link("task=ajax.projectTimer&action=stop&itemID=1&pid=1");
+        // One hour before plus the hour since the start, give or take the seconds of the test
+        expect(reply.html).toBe("2 h");
+        const total = await db.field("tasks", 1, "totaltime");
+        expect(total).toBeGreaterThanOrEqual(7200);
+        expect(total).toBeLessThan(7215);
+    });
+
+    test("the place search finds only the contacts a user may see", async ({ as }) => {
+        const carol = await as("carol", "site");
+        const zips = async (client, term) =>
+            JSON.parse((await client.get(`task=ajax.searchSubjectLocation&type=zip&term=${term}`)).html);
+        expect(await zips(carol, 9)).toEqual([]);
+        expect(await zips(carol, 1)).toEqual([expect.objectContaining({ zip: "11111" })]);
+        expect(await zips(await as("editor"), 9)).toEqual([expect.objectContaining({ zip: "99999" })]);
+    });
+
+    test("the e-mail text of a document changes only with Edit on it", async ({ as, db }) => {
+        const update = async (client, id, subject) =>
+            client.post(`task=ajax.update&table=documents&id=${id}`, "ajax.update", {
+                "jform[fields][message][subject]": subject,
+                "jform[fields][message][text]": "x",
+            });
+        await update(await as("editor"), 1, "By editor");
+        expect(JSON.parse(await db.field("documents", 1, "fields")).message.subject).toBe("Your invoice");
+
+        await update(await as("staff"), 2, "By staff");
+        expect(JSON.parse(await db.field("documents", 2, "fields")).message.subject).toBe("By staff");
+    });
+
+    test("progress changes only with Edit on the task", async ({ as, db }) => {
+        const progress = (client, id, value) =>
+            client.link(`task=ajax.saveProgress&value=${value}&id=${id}&extension=tasks`);
+        const editor = await as("editor");
+        await progress(editor, 1, 99);
+        await progress(await as("staff"), 1, 77);
+        expect(await db.field("tasks", 1, "progress")).toBe(10);
+
+        expect((await progress(editor, 2, 55)).html).toContain("Successfully saved");
+        expect(await db.field("tasks", 2, "progress")).toBe(55);
+    });
+
+    test("whether a number is taken is told only to those who may create documents", async ({ as }) => {
+        const taken = async (client, catid, id) =>
+            (await client.get(`task=ajax.checkDocumentNumber&nr=7&catid=${catid}&id=${id}`)).html.includes(
+                "number-in-use",
+            );
+        expect(await taken(await as("carol", "site"), 2, 0)).toBe(false);
+        expect(await taken(await as("staff"), 100, 0)).toBe(false);
+        expect(await taken(await as("staff"), 2, 0)).toBe(true);
+        expect(await taken(await as("admin"), 2, 3)).toBe(false);
+    });
+});
+
+test.describe("rules on a section or a record", () => {
+    test("Edit denied on the events section holds against Edit on the component", async ({ as, db, seed }) => {
+        await db.rules("com_secretary.time", { "core.show": { 1: 1 }, "core.edit": { [seed.group.Editors]: 0 } });
+        const editor = await as("editor");
+        await editor.save(
+            "task=time.add&extension=events",
+            "time.apply",
+            { id: 2, location_id: 0, document_id: 0, title: "Changed by editor" },
+            {
+                to: "view=time&layout=edit&id=2&extension=events",
+            },
+        );
+        await editor.post("view=documents", "times.saveOrder", { "order[2]": 0, "order[1]": 0 });
+        expect(await title(db, "times", 2)).toBe("Weekly event");
+        expect(await db.column("SELECT ordering FROM #__secretary_times WHERE id IN (1, 2) ORDER BY id")).toEqual([
+            1, 1,
+        ]);
+    });
+
+    test("Edit denied on templates holds", async ({ as, db, seed }) => {
+        await db.rules("com_secretary.template", { "core.edit": { [seed.group.Editors]: 0 } });
+        const editor = await as("editor");
+        expect((await editor.get("task=template.edit&id=1")).messages).toContain("Edit not permitted");
+
+        await editor.save(
+            "task=template.add&extension=documents",
+            "template.apply",
+            { id: 1, title: "Changed by editor" },
+            {
+                to: "view=template&layout=edit&id=1",
+            },
+        );
+        expect(await title(db, "templates", 1)).toBe("Alpha template");
+    });
+
+    test("the status button follows the rules of templates, also for a template without its own entry", async ({
+        as,
+        db,
+        seed,
+    }) => {
+        // Edit alone also allows it.
+        await db.rules("com_secretary.template", {
+            "core.edit": { [seed.group.Editors]: 0 },
+            "core.edit.state": { [seed.group.Editors]: 0 },
+        });
+        await db.run("DELETE FROM #__assets WHERE name = 'com_secretary.template.1'");
+        await db.run("UPDATE #__secretary_templates SET asset_id = 0 WHERE id = 1");
+        await (await as("editor")).post("", "ajax.setStates", { section: "templates", id: 1 });
+        expect(await db.field("templates", 1, "state")).toBe(19);
+    });
+
+    test("Create denied on products holds for the button and for the form", async ({ as, db }) => {
+        const staff = await as("staff");
+        expect((await staff.get("task=product.add")).messages).toContain("Create record not permitted");
+        await staff.save(
+            "view=product&layout=edit&id=1",
+            "product.save",
+            { id: 0, title: "Staff product" },
+            { to: "view=product&layout=edit" },
+        );
+        expect(await db.count("products")).toBe(2);
+    });
+
+    test("the fields, a system setting, are for administrators", async ({ as, db }) => {
+        expect((await (await as("editor")).get("task=item.edit&extension=fields&id=1")).messages).toContain(
+            "Edit not permitted",
+        );
+
+        const admin = await as("admin");
+        const reply = await admin.save("task=item.edit&extension=fields&id=1", "item.apply", {
+            description: "Admin field",
+        });
+        expect(reply.messages).toContain("Successfully saved");
+        expect(await db.value("SELECT description FROM #__secretary_fields WHERE id = 1")).toBe("Admin field");
+    });
+
+    test("rebuilding the categories is not open on the site", async ({ as }) => {
+        const reply = await (
+            await as("carol", "site")
+        ).post("view=folders", "folders.rebuild", { extension: "documents" });
+        expect(reply.status).toBe(404);
+    });
+});
+
+test.describe("what users may do keeps working", () => {
+    test("staff saves its own document, task and a new location", async ({ as, db }) => {
+        const staff = await as("staff");
+        await staff.save("task=document.edit&id=2&catid=2", "document.apply", { title: "Own of staff" });
+        await staff.save("task=time.edit&id=2&extension=tasks&pid=3", "time.apply", { title: "Own task of staff" });
+        await staff.save("task=time.add&extension=tasks&pid=3", "time.save", {
+            projectID: 3,
+            title: "New task of staff",
+        });
+        await staff.save("task=location.add", "location.save", { title: "Place of staff" });
+
+        expect(await title(db, "documents", 2)).toBe("Own of staff");
+        expect(await title(db, "tasks", 2)).toBe("Own task of staff");
+        expect(await db.count("tasks", "projectID = 3")).toBe(2);
+        expect(await db.count("locations", "title = 'Place of staff'")).toBe(1);
+    });
+
+    test("staff copies its own project with its tasks", async ({ as, db }) => {
+        const tasks = await db.count("tasks");
+        await (
+            await as("staff")
+        ).save("task=time.edit&id=3&extension=projects", "time.save2copy", { title: "Staff project copy" });
+        expect(await db.count("tasks")).toBe(tasks + 1);
+    });
+
+    test("the editor saves records of every section", async ({ as, db }) => {
+        const editor = await as("editor");
+
+        for (const [section, table, column, id, query] of [
+            ["document", "documents", "title", 2, "&catid=2"],
+            ["subject", "subjects", "lastname", 2, ""],
+            ["product", "products", "title", 1, ""],
+            ["location", "locations", "title", 1, ""],
+            ["folder", "folders", "title", 2, "&extension=documents"],
+            ["template", "templates", "title", 1, ""],
+            ["time", "times", "title", 3, "&extension=projects"],
+        ]) {
+            const reply = await editor.save(`task=${section}.edit&id=${id}${query}`, `${section}.apply`, {
+                [column]: `Editor ${section}`,
+            });
+            expect.soft(await db.field(table, id, column), `${section}: ${reply.messages}`).toBe(`Editor ${section}`);
+        }
+    });
+
+    test("the editor adds a task to the Super User's project and changes a document's state, payment, lock and existence", async ({
+        as,
+        db,
+        seed,
+    }) => {
+        const editor = await as("editor");
+        await editor.save("task=time.add&extension=tasks&pid=1", "time.save", {
+            projectID: 1,
+            title: "Task of editor",
+        });
+        expect(await db.count("tasks", "projectID = 1")).toBe(2);
+
+        await editor.post("view=documents", "document.batch", { "cid[]": 2, "batch[states]": 6 });
+        expect(await db.field("documents", 2, "state")).toBe(6);
+        await editor.link("task=documents.acquit&cid=2&catid=2");
+        expect(await db.field("documents", 2, "paid")).toBe(238);
+        await db.run("UPDATE #__secretary_documents SET checked_out = ?, checked_out_time = NOW() WHERE id = 2", [
+            seed.user.admin,
+        ]);
+        await editor.post("view=documents", "documents.checkin", { "cid[]": 2 });
+        expect(await db.field("documents", 2, "checked_out")).toBe(0);
+        await editor.post("view=documents", "documents.delete", { "cid[]": 2 });
+        expect(await db.count("documents", "id = 2")).toBe(0);
+    });
+
+    test("users see their own records, on the site too", async ({ as }) => {
+        const staff = await as("staff");
+        expect((await staff.get("view=document&id=2")).shown("Staff invoice")).toHaveLength(1);
+        expect((await staff.get("view=document&format=raw&id=2")).shown("Staff invoice")).toHaveLength(1);
+        expect((await (await as("staff", "site")).get("view=document&id=2")).shown("Staff invoice")).toHaveLength(1);
+        expect((await (await as("carol", "site")).get("view=subject&id=1")).shown("Caroltown")).toHaveLength(1);
+    });
+
+    test("a section's view needs Show on it", async ({ as }) => {
+        const staff = await as("staff");
+        expect((await staff.get("view=time&id=1&extension=tasks&pid=1")).shown("Secret task")).toEqual([]);
+        expect((await staff.get("view=time&layout=edit&id=1&extension=tasks&pid=1")).shown("Secret task")).toEqual([]);
+        expect(
+            (await (await as("carol", "site")).get("view=time&id=1&extension=tasks&pid=1")).shown("Secret task"),
+        ).toEqual([]);
+
+        const editor = await as("editor");
+        expect((await editor.get("view=time&id=1&extension=tasks&pid=1")).shown("Secret task")).toHaveLength(1);
+        expect((await editor.get("view=time&layout=edit&id=1&extension=tasks&pid=1")).shown("Secret task")).toEqual([]);
+    });
+
+    test("a Manager without access to the backend gets no page of it", async ({ as, db, seed }) => {
+        const root = JSON.parse(await db.value("SELECT rules FROM #__assets WHERE name = 'root.1'"));
+        delete root["core.login.admin"][seed.group.Staff];
+        await db.rules("root.1", root);
+
+        const staff = await as(null);
+        const reply = await staff.send("/administrator/index.php", {
+            username: "staff",
+            passwd: process.env.E2E_PASSWORD,
+            option: "com_login",
+            task: "login",
+            [await staff.token()]: 1,
+        });
+        expect(reply.html).toMatch(/name="passwd"/);
+    });
+
+    test("a registered user cannot run the backend's tasks on the site", async ({ as, db }) => {
+        const regina = await as("regina", "site");
+        const documents = await db.count("documents");
+
+        for (const [task, data] of [
+            ["documents.updateRepetitions", { "cid[]": 3 }],
+            ["times.updateRepetitions", {}],
+            ["businesses.setDefault", { id: 2 }],
+            ["documents.deleteRepetitions", { "cid[]": 3 }],
+        ]) {
+            expect.soft((await regina.post("", task, data)).status, task).toBe(403);
+        }
+
+        expect(await db.count("documents")).toBe(documents);
+        expect(await db.count("repetition")).toBe(4);
+        expect(await db.value("SELECT id FROM #__secretary_businesses WHERE home = 1")).toBe(1);
+    });
+});

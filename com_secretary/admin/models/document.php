@@ -597,7 +597,7 @@ class SecretaryModelDocument extends \Joomla\CMS\MVC\Model\AdminModel
 		$newFields = array();
 		$contact_fields = Secretary\Database::getQuery('subjects', intval($item['subjectid']), 'id', 'fields', 'loadResult');
 
-		if (($item['id'] <= 0) && isset($item['category']) && $cf = json_decode($item['category']->fields, true))
+		if (($item['id'] <= 0) && isset($item['category']) && $cf = json_decode($item['category']->fields ?? '', true))
 		{
 			$catFields = $cf;
 		}

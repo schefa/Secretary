@@ -38,7 +38,7 @@ $fields				= ($this->datafields && array_key_exists('fields', $this->datafields)
     <?php echo $this->form->getInput('id'); ?>
     <?php echo $this->form->getInput('business'); ?>
 	<?php echo $this->form->getInput('extension'); ?>
-    <input type="hidden" value="<?php echo $this->item->catid; ?>" name="catid" id="catid" />
+    <input type="hidden" value="<?php echo (int) ($this->item->catid ?? 0); ?>" name="catid" id="catid" />
     <input type="hidden" name="task" value="" />
     <?php echo \Joomla\CMS\HTML\HTMLHelper::_('form.token'); ?>
 </div>

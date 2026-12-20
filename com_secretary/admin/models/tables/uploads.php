@@ -41,11 +41,11 @@ class SecretaryTableUploads extends \Joomla\CMS\Table\Table
 			{
 				$this->_updateItemDocument((int) $upload->itemID, $upload->extension, (int) $pk);
             }
-			$app->enqueueMessage(\Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_UPLOAD_DELETED', $upload->title), 'notice');
+			$app->enqueueMessage(\Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_UPLOAD_DELETED', htmlspecialchars($upload->title, ENT_QUOTES, 'UTF-8')), 'notice');
 		}
         else
 		{
-			$app->enqueueMessage(\Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_UPLOAD_DELETED_NOT', $upload->title), 'error');
+			$app->enqueueMessage(\Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_UPLOAD_DELETED_NOT', htmlspecialchars($upload->title, ENT_QUOTES, 'UTF-8')), 'error');
 		}
 
 		parent::delete($pk);

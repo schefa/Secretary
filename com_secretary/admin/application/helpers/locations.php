@@ -34,18 +34,35 @@ class Locations
 	 */
 	public static function getCoords($street = NULL, $zip = NULL, $location = NULL)
 	{
-		$result = array();
-		$searchLocation = $street . ' ' . $zip . ' ' . $location;
-		$searchLocation = str_replace(' ', '+', $searchLocation);
+		// Google answers only requests with a key, the one of the settings.
+		// Saving a contact or a location waits for the answer, so a server that
+		// cannot reach Google gives up after a few seconds.
+		$key = \Secretary\Application::parameters()->get('gMapsAPI', '');
 
-		$url = "http://maps.google.com/maps/api/geocode/json?address=" . html_entity_decode($searchLocation) . "&sensor=false";
-		$response = file_get_contents($url);
-		$response = json_decode($response, true);
+		if (strlen($key) === 0)
+		{
+			return array();
+		}
 
-		$result['lat'] = $response['results'][0]['geometry']['location']['lat'];
-		$result['lng'] = $response['results'][0]['geometry']['location']['lng'];
-		
-        return $result;
+		$address = html_entity_decode(trim($street . ' ' . $zip . ' ' . $location), ENT_QUOTES, 'UTF-8');
+		$url = 'https://maps.googleapis.com/maps/api/geocode/json?' . http_build_query(array('address' => $address, 'key' => $key));
+
+		try
+		{
+			$response = (new \Joomla\Http\HttpFactory)->getHttp()->get($url, array(), 3);
+			$place = json_decode((string) $response->getBody(), true)['results'][0]['geometry']['location'] ?? null;
+		}
+		catch (\Exception $e)
+		{
+			return array();
+		}
+
+		if (!isset($place['lat'], $place['lng']))
+		{
+			return array();
+		}
+
+		return array('lat' => (float) $place['lat'], 'lng' => (float) $place['lng']);
 	}
 
 	/**
