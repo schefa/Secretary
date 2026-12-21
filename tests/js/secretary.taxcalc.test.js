@@ -1,6 +1,6 @@
 const { describe, test } = require("node:test");
 const assert = require("node:assert/strict");
-const TaxCalc = require("../secretary.taxcalc.js");
+const TaxCalc = require("../../com_secretary/media/js/secretary.taxcalc.js");
 
 // Passes when actual rounds to expected at `digits` decimal places.
 function assertCloseTo(actual, expected, digits) {

@@ -16,8 +16,8 @@ defined('_JEXEC') or die;
  * same inputs, same rounding, same edge-case handling - so the totals a
  * document is actually saved with can never drift from what the live
  * client-side preview showed while editing. Both sides are unit tested
- * against the same numeric scenarios (see tests/TaxCalcTest.php and
- * media/secretary/js/__tests__/secretary.taxcalc.test.js). If you change
+ * against the same numeric scenarios (see tests/Unit/TaxCalcTest.php and
+ * tests/js/secretary.taxcalc.test.js). If you change
  * one, change the other and re-run both suites.
  *
  * No Joomla/DB dependency, so it can be unit tested directly under PHPUnit.

@@ -1,9 +1,0 @@
-{
-    "name": "com-secretary-js",
-    "private": true,
-    "version": "1.0.0",
-    "description": "Unit tests for com_secretary's client-side document/tax calculations, on Node's built-in test runner (no dependencies).",
-    "scripts": {
-        "test": "node --test"
-    }
-}

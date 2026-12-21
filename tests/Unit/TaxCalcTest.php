@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 use Secretary\Helpers\TaxCalc;
 
 /**
- * Mirrors media/secretary/js/__tests__/secretary.taxcalc.test.js case for
+ * Mirrors tests/js/secretary.taxcalc.test.js case for
  * case (same inputs, same expected numbers) so the PHP and JS engines are
  * verified against one shared spec. If a case is added/changed on one side,
  * add/change it on the other too.

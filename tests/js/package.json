@@ -1,0 +1,9 @@
+{
+    "name": "secretary-js",
+    "description": "Unit tests of com_secretary's client-side tax calculation (com_secretary/media/js/secretary.taxcalc.js), on Node's built-in test runner: no dependencies, run with `npm test` here.",
+    "private": true,
+    "license": "GPL-3.0-or-later",
+    "scripts": {
+        "test": "node --test"
+    }
+}
