@@ -472,17 +472,32 @@ Secretary.printFields = function (fields) {
         });
 
         $(document).on("click", ".btn-submittask", function () {
+            var confirmText = $(this).data("confirm");
+            if (confirmText && !window.confirm(confirmText)) {
+                return;
+            }
             var form = $(this).parents("form:first");
+            var dialog = $(this).closest("joomla-dialog");
             if (!form.length) {
                 // relocateToDialogFooter() (see bottom of this file) moves
                 // .secretary-modal-bottom buttons into the parent document's
                 // dialog footer for iframe popups, severing them from the
                 // <form> that stays inside the iframe. Reach back in for it.
-                var iframe = $(this).closest("joomla-dialog").find("iframe.iframe-content")[0];
+                var iframe = dialog.find("iframe.iframe-content")[0];
                 if (iframe && iframe.contentDocument) {
                     form = $(iframe.contentDocument).find("form:first");
+                    // The popup reloads itself with the result; the page
+                    // behind it shows the change once the popup is closed.
+                    if (!dialog[0].dataset.secretaryReloadOnClose) {
+                        dialog[0].dataset.secretaryReloadOnClose = "1";
+                        dialog[0].addEventListener("joomla-dialog:close", function () {
+                            window.location.replace(window.location.href.split("#")[0]);
+                        });
+                    }
                 }
             }
+            // One submission per click, however long the task takes
+            $(this).siblings(".btn-submittask").addBack().prop("disabled", true);
             var formTask = form.children("#form-task");
             var value = $(this).data("value");
             formTask.val(value);
@@ -646,6 +661,18 @@ function relocateToDialogFooter(modalBottom, dialogFooter) {
     }
     modalBottom.remove();
     dialogFooter.classList.remove("empty");
+    dialogFooter.dataset.secretaryRelocated = "1";
+}
+
+// An iframe popup's new page without buttons of its own (nothing left to act
+// on, say) must not keep the ones the previous page relocated.
+function clearRelocatedFooter(dialogFooter) {
+    if (!dialogFooter || !dialogFooter.dataset.secretaryRelocated) {
+        return;
+    }
+    dialogFooter.innerHTML = "";
+    dialogFooter.classList.add("empty");
+    delete dialogFooter.dataset.secretaryRelocated;
 }
 
 // Only the headline moves into the header; a redundant custom close button
@@ -668,6 +695,33 @@ function relocateToDialogHeader(modalTop, dialogHeader) {
     modalTop.remove();
 }
 
+// Buttons marked data-needs-selection act on the rows checked in their form
+// (cid[]) and stay disabled while none is, a data-selection-hint saying why.
+// The page sends them enabled: without this script the server says so.
+// Called before relocation, which takes the buttons out of the form.
+function bindSelectionButtons(modalBottom) {
+    var form = modalBottom && modalBottom.closest("form");
+    if (!form) {
+        return;
+    }
+    var buttons = Array.prototype.slice.call(modalBottom.querySelectorAll("[data-needs-selection]"));
+    if (!buttons.length) {
+        return;
+    }
+    var hint = modalBottom.querySelector("[data-selection-hint]");
+    var update = function () {
+        var none = !form.querySelector('input[name="cid[]"]:checked');
+        buttons.forEach(function (button) {
+            button.disabled = none;
+        });
+        if (hint) {
+            hint.hidden = !none;
+        }
+    };
+    form.addEventListener("change", update);
+    update();
+}
+
 // Inline batch dialogs: the content lands in the same document as the dialog.
 document.addEventListener("joomla:updated", function (event) {
     var target = event.target;
@@ -678,8 +732,10 @@ document.addEventListener("joomla:updated", function (event) {
     var dialog = target.closest("joomla-dialog");
     var dialogHeader = dialog && dialog.querySelector(".joomla-dialog-header");
     var dialogFooter = dialog && dialog.querySelector(".joomla-dialog-footer");
+    var modalBottom = target.querySelector(".secretary-modal-bottom");
+    bindSelectionButtons(modalBottom);
     relocateToDialogHeader(target.querySelector(".secretary-modal-top"), dialogHeader);
-    relocateToDialogFooter(target.querySelector(".secretary-modal-bottom"), dialogFooter);
+    relocateToDialogFooter(modalBottom, dialogFooter);
 });
 
 // Iframe dialogs (email/preview popups): this script also runs inside the
@@ -693,6 +749,9 @@ jQuery(document).ready(function () {
     var dialog = window.frameElement.closest("joomla-dialog");
     var dialogHeader = dialog && dialog.querySelector(".joomla-dialog-header");
     var dialogFooter = dialog && dialog.querySelector(".joomla-dialog-footer");
+    var modalBottom = document.querySelector(".secretary-modal-bottom");
+    bindSelectionButtons(modalBottom);
+    clearRelocatedFooter(dialogFooter);
     relocateToDialogHeader(document.querySelector(".secretary-modal-top"), dialogHeader);
-    relocateToDialogFooter(document.querySelector(".secretary-modal-bottom"), dialogFooter);
+    relocateToDialogFooter(modalBottom, dialogFooter);
 });

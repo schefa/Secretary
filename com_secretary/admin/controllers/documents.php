@@ -91,7 +91,11 @@ class SecretaryControllerDocuments extends Secretary\Controller\Admin
 
 		$pks = $this->app->input->post->get('cid', array(), 'int');
 
-		if (!empty($pks))
+		if (empty($pks))
+		{
+			$this->setMessage(\Joomla\CMS\Language\Text::_('COM_SECRETARY_NO_ITEM_SELECTED'), 'warning');
+		}
+		else
 		{
 			[$msg, $type] = \Secretary\Helpers\Times::updateRepetitions("documents", $pks);
 			$this->setMessage($msg, $type);
@@ -118,15 +122,22 @@ class SecretaryControllerDocuments extends Secretary\Controller\Admin
 		// Repetitions of documents of the active business, as the popup lists them.
 		$pks = \Secretary\Helpers\Times::repetitionIdsInActiveBusiness('documents', $this->app->input->post->get('cid', array(), 'array'));
 
-		if (!empty($pks))
+		if (empty($pks))
+		{
+			$this->setMessage(\Joomla\CMS\Language\Text::_('COM_SECRETARY_NO_ITEM_SELECTED'), 'warning');
+		}
+		else
 		{
 			$table = \Joomla\CMS\Table\Table::getInstance('Repetition', 'SecretaryTable');
-			
-            foreach ($pks as $pk)
+			$stopped = 0;
+
+			foreach ($pks as $pk)
 			{
-				$table->delete((int) $pk);
+				$stopped += $table->delete((int) $pk) ? 1 : 0;
 				$table->reset();
 			}
+
+			$this->setMessage(\Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_REPETITION_STOPPED', $stopped));
 		}
 
 		$this->setRedirect(\Joomla\CMS\Router\Route::_($this->repetitionRedirectUrl(), false));

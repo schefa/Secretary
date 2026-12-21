@@ -68,8 +68,8 @@ $document = Factory::getDocument();
 
 HTMLHelper::_('jquery.framework');
 
-$document->addScript(SECRETARY_MEDIA_PATH . '/assets/jquery/jquery-ui.min.js?v=' . SECRETARY_VERSION);
-$document->addScript(SECRETARY_MEDIA_PATH . '/js/secretary.js?v=' . SECRETARY_VERSION);
+$document->addScript(Secretary\Application::asset('assets/jquery/jquery-ui.min.js'));
+$document->addScript(Secretary\Application::asset('js/secretary.js'));
 
 if ($layout == 'edit')
 {
@@ -81,13 +81,13 @@ if ($layout == 'edit')
 // popups, batch dialogs).
 Factory::getApplication()->getDocument()->getWebAssetManager()->useScript('joomla.dialog-autocreate');
 
-$document->addStyleSheet(SECRETARY_MEDIA_PATH . '/assets/jquery/jquery-ui.css?v=' . SECRETARY_VERSION);
-$document->addStyleSheet(SECRETARY_MEDIA_PATH . '/css/secretary.css?v=' . SECRETARY_VERSION);
+$document->addStyleSheet(Secretary\Application::asset('assets/jquery/jquery-ui.css'));
+$document->addStyleSheet(Secretary\Application::asset('css/secretary.css'));
 
 // The site owner's own styles: created by the installer, never in the package
 if (is_file(JPATH_ROOT . '/media/secretary/css/custom.css'))
 {
-	$document->addStyleSheet(SECRETARY_MEDIA_PATH . '/css/custom.css?v=' . SECRETARY_VERSION);
+	$document->addStyleSheet(Secretary\Application::asset('css/custom.css'));
 }
 
 $document->addStyleSheet(SECRETARY_MEDIA_PATH . '/assets/fontawesome/css/all.min.css');

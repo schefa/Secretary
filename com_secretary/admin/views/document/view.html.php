@@ -201,8 +201,8 @@ class SecretaryViewDocument extends \Joomla\CMS\MVC\View\HtmlView
 	protected function getEditviewFiles()
 	{
 		$document = \Joomla\CMS\Factory::getDocument();
-		$document->addScript(SECRETARY_MEDIA_PATH . '/js/secretary.taxcalc.js?v=' . SECRETARY_VERSION);
-		$document->addScript(SECRETARY_MEDIA_PATH . '/js/secretary.document.js?v=' . SECRETARY_VERSION);
+		$document->addScript(Secretary\Application::asset('js/secretary.taxcalc.js'));
+		$document->addScript(Secretary\Application::asset('js/secretary.document.js'));
 		$document->addScript(SECRETARY_MEDIA_PATH . '/assets/jquery/jquery.nestable.js');
 	}
 

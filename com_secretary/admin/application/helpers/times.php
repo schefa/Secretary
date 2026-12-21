@@ -163,12 +163,12 @@ class Times
 	public static function getLookAfterRepetitions($extension = 'documents', $date = NULL, $ids = array())
 	{
 
-		// Format should be Y-m-d
+		// Format should be Y-m-d; due on that day, whatever the time
 		if (is_null($date))
 		{
 			$date = date('Y-m-d');
 		}
-		$nextTime = strtotime($date);
+		$nextTime = strtotime('+1 day', strtotime($date)) - 1;
 
 		// Without ids every due repetition is returned; ids that are all
 		// invalid must not fall through to that.
@@ -215,9 +215,9 @@ class Times
 		$query->where($db->qn('item.business') . ' = ' . (int) ($business['id'] ?? 0));
 
 		$query->where($db->qn("r.extension") . " =" . $db->quote($extension));
-		// <= look after past entries that have not been updated
-		// Note : we need a while( date < nextDate) and increase nextDate with intervall from ...entries_repetition
+		// Due: its next copy is today or earlier, and not past its end
 		$query->where($db->qn("r.nextTime") . " <=" . (int) $nextTime);
+		$query->where($db->qn("r.nextTime") . " <= " . $db->qn("r.endTime"));
 		$query->order($db->qn("r.startTime") . " ASC");
 
 		$db->setQuery($query);
@@ -255,6 +255,73 @@ class Times
 			->where($db->qn('item.business') . ' = ' . (int) ($business['id'] ?? 0));
 
 		return array_map('intval', $db->setQuery($query)->loadColumn());
+	}
+
+	/**
+	 * Until when repetitions are due now: the end of today. Their copies are
+	 * due on their day, whatever the time a repetition keeps (an event's).
+	 *
+	 * @return  integer  Timestamp
+	 */
+	public static function dueUntil()
+	{
+		return strtotime('tomorrow') - 1;
+	}
+
+	/**
+	 * The dates of the copies a repetition makes from its next one on, up to
+	 * $until and never past its own end.
+	 *
+	 * @param   object   $repetition  A row of getLookAfterRepetitions()
+	 * @param   integer  $until       Timestamp; null for its end
+	 *
+	 * @return  integer[]  Timestamps
+	 */
+	public static function repetitionDates($repetition, $until = null)
+	{
+		$end   = (int) $repetition->endTime;
+		$until = ($until === null) ? $end : min((int) $until, $end);
+		$next  = (int) $repetition->nextTime;
+		$dates = array();
+
+		while ($next <= $until)
+		{
+			$dates[] = $next;
+			$following = strtotime((string) $repetition->int_in_words, $next);
+
+			// An interval that does not move on would never end the loop
+			if ($following === false || $following <= $next)
+			{
+				break;
+			}
+
+			$next = $following;
+		}
+
+		return $dates;
+	}
+
+	/**
+	 * The number of a document's next copy: "<its number>-<n>", n counting on
+	 * after the copies in its folder, so that a later run of its repetition
+	 * does not try the numbers of an earlier one again.
+	 *
+	 * @param   object  $document  The repeated document
+	 *
+	 * @return  string
+	 */
+	protected static function nextCopyNumber($document)
+	{
+		$db = \Secretary\Database::getDBO();
+		$query = $db->getQuery(true)
+			->select($db->qn('nr'))
+			->from($db->qn('#__secretary_documents'))
+			->where($db->qn('business') . ' = ' . (int) $document->business)
+			->where($db->qn('catid') . ' = ' . (int) $document->catid)
+			->where($db->qn('nr') . ' LIKE ' . $db->quote($db->escape($document->nr . '-', true) . '%', false));
+
+		// As stored, HTML-encoded like the number they continue
+		return Numbering::next($document->nr . '-{CNT}', $db->setQuery($query)->loadColumn());
 	}
 
 	/**
@@ -305,7 +372,7 @@ class Times
 		$db->setQuery($query);
 		$saved = $db->loadObject();
 
-		if ($saved->time_id > 0)
+		if (!empty($saved) && $saved->time_id > 0)
 		{
 			$sql->update($table);
 			$sql->set($db->qn('startTime') . ' = ' . (int) $startTime);
@@ -380,27 +447,27 @@ class Times
 		// Alle wo ein Update nötig ist
 		$results = self::getLookAfterRepetitions($extension, null, $ids);
 
-		$db = \Secretary\Database::getDbo();
-		$endDate = strtotime(date('Y-m-d'));
+		$until = self::dueUntil();
 		$user = \Secretary\Joomla::getUser();
 
 		$msgResult = array();
+		$made = 0;
 		$failed = array();
-		// Jedes einzeln betrachten und in ihr das intervall so lang durchspielen bis Jetziges Datum erreicht ist, vorausgesetzt es bleibt unter endTime
+
+		// Each repetition makes the copies due up to today, within its own end
 		foreach ($results as $result)
 		{
-			$x = 1;
-
-			$endDate = ($result->endTime < $endDate) ? $result->endTime : $endDate;
-			
-            if ($extension == 'times')
+			if ($extension == 'times')
 			{
 				$nextEndTime = strtotime($result->int_in_words, strtotime($result->endDate));
 			}
 
-			// Alle bis Heute erstellen, dh. auch solche, die 
-			while ($result->nextTime <= $endDate)
+			$entries = array();
+
+			foreach (self::repetitionDates($result, $until) as $date)
 			{
+				$result->nextTime = $date;
+
 				// Erzeugen einer fast identischen Kopie
 				$data = (array) $result;
 
@@ -420,7 +487,7 @@ class Times
 					case 'documents':
 						$data['id'] = '';
 						$data['accounting_id'] = 0;
-						$data['nr'] = $result->nr . '-' . $x;
+						$data['nr'] = self::nextCopyNumber($result);
 						$data['createdEntry'] = $result->nextTime;
 						$data['created'] = date('Y-m-d', $result->nextTime);
 						$data['created_by'] = $user->id;
@@ -438,21 +505,24 @@ class Times
 						break;
 				}
 
-				// A copy that cannot be saved (its number is taken, say) stops
-				// this repetition at its date, so that it stays due instead of
-				// skipping the period.
+				// A copy that cannot be saved stops this repetition at its
+				// date, so that it stays due instead of skipping the period.
 				if (!$table->save($data))
 				{
 					$failed[] = htmlspecialchars($entry, ENT_QUOTES, 'UTF-8') . ': ' . $table->getError();
 					break;
 				}
 
-				$msgResult[] = htmlspecialchars($entry, ENT_QUOTES, 'UTF-8');
+				$entries[] = htmlspecialchars($entry, ENT_QUOTES, 'UTF-8');
 
-				// $newId = $table->id();
-				$result->startTime = $result->nextTime;
-				$result->nextTime = strtotime($result->int_in_words, $result->nextTime);
-				$x++;
+				$result->startTime = $date;
+			}
+
+			// One line per repetition: its first and its last copy
+			if (!empty($entries))
+			{
+				$made += count($entries);
+				$msgResult[] = (count($entries) > 1) ? reset($entries) . ' &ndash; ' . end($entries) : reset($entries);
 			}
 
 			// Update der Wiederholungstabelle
@@ -468,7 +538,7 @@ class Times
 		}
         else
 		{
-			$msg = \Joomla\CMS\Language\Text::sprintf($saved, count($msgResult)) . '<br>' . implode("<br>", $msgResult);
+			$msg = \Joomla\CMS\Language\Text::sprintf($saved, $made) . '<br>' . implode("<br>", $msgResult);
 		}
 
 		if (!empty($failed))

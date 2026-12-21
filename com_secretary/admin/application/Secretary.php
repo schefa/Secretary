@@ -143,6 +143,23 @@ class Application
     }
 
     /**
+     * The URL of one of Secretary's media files, e.g. "js/secretary.js", which
+     * changes whenever the file does: a browser keeps no outdated copy of it
+     * after an update, also of one that comes without a new release number.
+     *
+     * @param   string  $file  Path below media/secretary
+     *
+     * @return  string
+     */
+    public static function asset($file)
+    {
+        $path = JPATH_ROOT . '/media/secretary/' . $file;
+        $version = is_file($path) ? filemtime($path) : self::getVersion();
+
+        return SECRETARY_MEDIA_PATH . '/' . $file . '?v=' . $version;
+    }
+
+    /**
      * Get latest version via webservice, for the optional "update available" notice
      *
      * Every backend page asks for it, so a server that cannot reach GitHub must

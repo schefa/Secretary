@@ -125,7 +125,7 @@ class SecretaryViewTemplate extends \Joomla\CMS\MVC\View\HtmlView
 	{
 		$document = \Joomla\CMS\Factory::getDocument();
 
-		$document->addScript(SECRETARY_MEDIA_PATH.'/js/secretary.template.js?v='.SECRETARY_VERSION);
+		$document->addScript(Secretary\Application::asset('js/secretary.template.js'));
 
 		$javaScript = 'var proportion = "'. $this->item->dim->proportion .'",
 			formatWidth = '. $this->item->dim->formatWidth .',

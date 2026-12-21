@@ -277,7 +277,7 @@ class SecretaryViewTimes extends \Joomla\CMS\MVC\View\HtmlView
 				}
 			");
 			
-                    $document->addScript(SECRETARY_MEDIA_PATH.'/js/secretary.times.js?v='.SECRETARY_VERSION); 
+                    $document->addScript(Secretary\Application::asset('js/secretary.times.js')); 
 		}
 	}
 	

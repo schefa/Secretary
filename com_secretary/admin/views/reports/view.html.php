@@ -53,7 +53,7 @@ class SecretaryViewReports extends \Joomla\CMS\MVC\View\HtmlView
 			throw new Exception(implode("\n", $errors));
 		}
 		 
-		$this->document->addScript(\Joomla\CMS\Uri\Uri::root().'media/secretary/js/secretary.charts.js?v='.SECRETARY_VERSION);
+		$this->document->addScript(Secretary\Application::asset('js/secretary.charts.js'));
 		$this->getJS();
 
 		\Joomla\CMS\HTML\HTMLHelper::_('bootstrap.tab');

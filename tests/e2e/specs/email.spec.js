@@ -96,30 +96,22 @@ test("documents made by a repetition are e-mailed with their own number", async 
     expect((await mail.only()).Attachments[0].FileName).toMatch(/r-2-1\.pdf$/);
 });
 
-test("a repetition whose number is taken creates nothing and stays due", async ({ as, db }) => {
+test("a repetition whose copy cannot be saved creates nothing and stays due", async ({ as, db }) => {
     const admin = await as("admin");
-    await db.insert("documents", {
-        business: 1,
-        catid: 2,
-        nr: "R-2-1",
-        title: "Blocker",
-        state: 5,
-        createdEntry: 1765000099,
-        template: 1,
-        subjectid: 2,
-        items: "[]",
-    });
+    // A document needs the name of its contact: the copies of one without fail their check.
+    const subject = await db.field("documents", 2, "subject");
+    await db.run("UPDATE #__secretary_documents SET subject = ? WHERE id = 2", [JSON.stringify([2, ""])]);
     // The day it is due; the component keeps days, not times.
     const due = () => db.value("SELECT DATE(FROM_UNIXTIME(nextTime)) FROM #__secretary_repetition WHERE id = 3");
     const next = await due();
     const documents = await db.count("documents");
 
     const reply = await admin.post("view=documents", "documents.updateRepetitions", { "cid[]": 3 });
-    expect(reply.messages).toContain("R-2-1: Number is taken");
+    expect(reply.messages).toContain("R-2-1: There is an error with: Contact");
     expect(await db.count("documents")).toBe(documents);
     expect(await due()).toBe(next);
 
-    await db.run("UPDATE #__secretary_documents SET nr = 'R-99' WHERE title = 'Blocker'");
+    await db.run("UPDATE #__secretary_documents SET subject = ? WHERE id = 2", [subject]);
     await admin.post("view=documents", "documents.updateRepetitions", { "cid[]": 3 });
     expect(await db.count("documents")).toBeGreaterThan(documents);
     expect((await due()) > next).toBe(true);
