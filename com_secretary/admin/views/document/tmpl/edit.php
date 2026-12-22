@@ -115,11 +115,9 @@ $hasSubject = (!empty($this->item->subject)) ? true : false;
                                             <h4 class="title"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECT') . Secretary\HTML::_('search.contacts'); ?></h4>
                                             <div class="fullwidth secretary-control-group">
                                                 <div class="secretary-control-group-gender">
-                                                    <label class="control-label"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_ANREDE'); ?></label>
                                                     <?php echo $this->genderoptions; ?>
                                                 </div>
                                                 <div class="secretary-control-group-name ui-widget">
-                                                    <label class="control-label"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NAME'); ?></label>
                                                     <div id="display_contact_name" <?php 
                                                     if (!$hasSubject && empty($this->item->subject[1]))
                                                     {
@@ -134,28 +132,11 @@ $hasSubject = (!empty($this->item->subject)) ? true : false;
                                                 <?php echo $this->relatedContacts; ?>
                                             </div>
                                             <div class="secretary-control-group">
-                                                <div class="secretary-input-prepend clearfix">
-                                                    <div class="secretary-add-on"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_STREET'); ?></div>
-                                                    <input id="jform_subject_street" type="text" name="jform[subject][2]" value="<?php echo $hasSubject ? \Secretary\Utilities\Text::html($this->item->subject[2], false) : ""; ?>" placeholder="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_STREET'); ?>" class="hasTooltip" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_STREET'); ?>" />
+                                                <input id="jform_subject_street" type="text" name="jform[subject][2]" value="<?php echo $hasSubject ? \Secretary\Utilities\Text::html($this->item->subject[2], false) : ""; ?>" placeholder="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_STREET'); ?>" class="hasTooltip" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_STREET'); ?>" />
+                                                <div class="secretary-documents-place">
+                                                    <input id="jform_subject_zip" type="text" name="jform[subject][3]" value="<?php echo $hasSubject ? \Secretary\Utilities\Text::html($this->item->subject[3], false) : ""; ?>" placeholder="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_POSTCODE'); ?>" class="search-subject-zip hasTooltip" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_POSTCODE'); ?>" />
+                                                    <input id="jform_subject_location" type="text" name="jform[subject][4]" value="<?php echo $hasSubject ? \Secretary\Utilities\Text::html($this->item->subject[4], false) : ""; ?>" placeholder="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_LOCATION'); ?>" class="search-subject-location hasTooltip" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_LOCATION'); ?>" />
                                                 </div>
-                                                <table border="0">
-                                                    <tr>
-                                                        <td width="36%">
-                                                            <div class="secretary-input-prepend clearfix">
-                                                                <div class="secretary-add-on"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_POSTCODE'); ?></div>
-                                                                <input id="jform_subject_zip" type="text" name="jform[subject][3]" value="<?php echo $hasSubject ? \Secretary\Utilities\Text::html($this->item->subject[3], false) : ""; ?>" placeholder="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_POSTCODE'); ?>" class="search-subject-zip hasTooltip input-border-radius-left" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_POSTCODE'); ?>" />
-                                                            </div>
-                                                        </td>
-                                                        <td width="4%">
-                                                        </td>
-                                                        <td width="60%">
-                                                            <div class="secretary-input-prepend clearfix">
-                                                                <div class="secretary-add-on"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_LOCATION'); ?></div>
-                                                                <input id="jform_subject_location" type="text" name="jform[subject][4]" value="<?php echo $hasSubject ? \Secretary\Utilities\Text::html($this->item->subject[4], false) : ""; ?>" placeholder="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_LOCATION'); ?>" class="search-subject-location hasTooltip input-border-radius-left" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_LOCATION'); ?>" />
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                </table>
                                                 <div class="clearfix">
                                                     <div class="secretary-control-group-left">
                                                         <div class="secretary-input-prepend clearfix">
