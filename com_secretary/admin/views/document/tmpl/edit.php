@@ -23,7 +23,7 @@ $hasSubject = (!empty($this->item->subject)) ? true : false;
                     <div class="secretary-title">
                         <div class="select-arrow-toolbar select-arrow"><?php echo $this->form->getInput('catid'); ?></div>
                         <i class="fa fa-angle-right"></i>
-                        <span><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_DOCUMENT'); ?></span>
+                        <?php echo Secretary\HTML::_('layout.categoryTitle', 'documents', $this->form->getValue('catid'), 'COM_SECRETARY_DOCUMENT'); ?>
                     </div>
                     <div class="secretary-edit-actions"><?php $this->addToolbar(); ?></div>
                 </div>

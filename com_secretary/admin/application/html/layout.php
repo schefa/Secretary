@@ -38,6 +38,29 @@ class Layout
     }
 
     /**
+     * The title of an edit form, beside its category select: the singular of
+     * the chosen category ("Invoice" in "Invoices"), else the generic name.
+     * secretary.js changes it with the select.
+     *
+     * @param string  $extension the categories' extension: documents, subjects, ...
+     * @param integer $catid     the chosen category
+     * @param string  $default   the generic name, a language key
+     *
+     * @return string
+     */
+    public static function categoryTitle($extension, $catid, $default)
+    {
+        $singulars = \Secretary\Helpers\Folders::singulars($extension);
+        $default   = \Joomla\CMS\Language\Text::_($default);
+        $title     = $singulars[(int) $catid] ?? $default;
+
+        return '<span class="secretary-category-title"'
+            . ' data-singulars="' . htmlspecialchars(json_encode($singulars, JSON_FORCE_OBJECT), ENT_QUOTES, 'UTF-8') . '"'
+            . ' data-default="' . htmlspecialchars($default, ENT_QUOTES, 'UTF-8') . '">'
+            . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</span>';
+    }
+
+    /**
      * Alert message when current version is obsolete
      *
      * @return string message

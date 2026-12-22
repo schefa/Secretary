@@ -37,6 +37,41 @@ class Folders
 	}
 
 	/**
+	 * The name of one item of each category of the company, translated: what
+	 * the category's Singular field says ("Invoice" for "Invoices").
+	 * Categories without one are left out.
+	 *
+	 * @param string $extension documents, subjects, products, ...
+	 * @return string[] by category id
+	 */
+	public static function singulars($extension)
+	{
+		$business = \Secretary\Application::company();
+		$db = \Secretary\Database::getDBO();
+		$query = $db->getQuery(true);
+		$query->select($db->qn(array('id', 'alias')));
+		$query->from($db->qn('#__secretary_folders'));
+		$query->where($db->qn('business') . ' = ' . (int) $business['id']);
+		$query->where($db->qn('extension') . ' = ' . $db->quote($extension));
+		$query->where($db->qn('level') . ' > 0');
+
+		$db->setQuery($query);
+		$singulars = array();
+
+		foreach ($db->loadObjectList() as $folder)
+		{
+			$alias = trim($folder->alias ?? '');
+
+			if ($alias !== '')
+			{
+				$singulars[(int) $folder->id] = \Joomla\CMS\Language\Text::_($alias);
+			}
+		}
+
+		return $singulars;
+	}
+
+	/**
 	 * Method to get sub categories Ids of a parent category
 	 * 
 	 * @param int $parent_id parent category id

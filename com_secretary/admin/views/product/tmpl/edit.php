@@ -24,7 +24,7 @@ $fields             = (isset($this->datafields['fields'])) ? $this->datafields['
             <div class="secretary-title">
                 <div class="select-arrow-toolbar select-arrow"><?php echo $this->form->getInput('catid');?></div>
                 <i class="fa fa-angle-right"></i>
-                <span><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRODUCT'); ?></span>
+                <?php echo Secretary\HTML::_('layout.categoryTitle', 'products', $this->form->getValue('catid'), 'COM_SECRETARY_PRODUCT'); ?>
             </div>
             <div class="secretary-edit-actions"><?php $this->addToolbar(); ?></div>
         </div>

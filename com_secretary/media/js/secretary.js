@@ -589,6 +589,13 @@ Secretary.printFields = function (fields) {
         $("select#jform_catid").change(function () {
             var v = $(this).val();
             $("input#catid").val(v);
+
+            // An edit form's title: the singular of the category (layout.categoryTitle)
+            var title = $(".secretary-category-title");
+            if (title.length) {
+                var singulars = title.data("singulars") || {};
+                title.text(singulars[v] || title.data("default"));
+            }
         });
 
         $(".custom-columns-btn").click(function () {
