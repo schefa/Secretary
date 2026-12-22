@@ -89,3 +89,38 @@ test("the permissions of the settings name no missing language key", async ({ as
     expect(reply.html).toContain("Access Administration Interface");
     expect(reply.html).not.toContain("JACTION_");
 });
+
+test("a column keeps its alignment whatever the first contact holds", async ({ adminPage: page }) => {
+    await page.secretary("view=subjects");
+    await page.locator(".custom-columns-btn").click();
+    await page.locator("#chk_Id").check();
+    await Promise.all([
+        page.waitForNavigation(),
+        page.locator("#subjects-columns button", { hasText: "Save" }).click(),
+    ]);
+
+    // First a contact without a postcode, then one with: it moved the column to the right
+    for (const direction of ["asc", "desc"]) {
+        await Promise.all([
+            page.waitForNavigation(),
+            page.evaluate((dir) => Joomla.tableOrdering("a.zip", dir, ""), direction),
+        ]);
+        const align = await page.evaluate(() => {
+            const heads = [...document.querySelectorAll("#documentsList thead tr:last-child th")];
+            const column = (label) => {
+                const index = heads.findIndex((th) => th.innerText.trim() === label);
+                const cells = [
+                    heads[index],
+                    ...[...document.querySelectorAll("#documentsList tbody tr")].map((tr) => tr.children[index]),
+                ];
+
+                return [
+                    ...new Set(cells.map((cell) => (getComputedStyle(cell).textAlign === "right" ? "right" : "left"))),
+                ];
+            };
+
+            return { postcode: column("Postcode"), id: column("ID") };
+        });
+        expect(align, direction).toEqual({ postcode: ["left"], id: ["right"] });
+    }
+});

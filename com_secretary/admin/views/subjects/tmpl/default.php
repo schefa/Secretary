@@ -14,6 +14,12 @@ $listDirn	= $this->state->get('list.direction');
 
 $category	= (!empty($this->catid)) ? '&catid='.$this->catid : '';
 
+// Each column aligned by what it holds, not by the first contact's value:
+// the id is a number, a postcode is text like the street
+$alignColumn = function ($column) {
+    return ($column === 'id') ? 'right' : 'left';
+};
+
 if (empty($this->contact_locations))
 {
 	$contentClass = array(12, 0);
@@ -137,7 +143,7 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
                     <?php 
                     foreach ($this->acceptedColumns as $key => $value)
                     {
-                        $css = (isset($this->items[0]->$key) && is_numeric($this->items[0]->$key)) ? 'right' : 'left';
+                        $css = $alignColumn($key);
                         ?>
                     	<th class='nowrap <?php echo  $css ?>' >
                     		<?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort',  'COM_SECRETARY_'.$key, 'a.'.$key, $listDirn, $listOrder); ?>
@@ -211,7 +217,7 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
                         <?php foreach ($this->acceptedColumns as $key => $value)
                         {
                             ?>
-                    	<td class="<?php echo (isset($this->items[0]->$key) && is_numeric($this->items[0]->$key)) ? 'right' : 'left' ?>">
+                    	<td class="<?php echo $alignColumn($key); ?>">
                             <?php
                             if (isset($item->$key))
                             {
