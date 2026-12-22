@@ -163,6 +163,7 @@ test("the office chosen for a document stays chosen, also through the next save"
     const office = page.locator("#jform_office");
 
     await page.secretary("task=document.edit&id=2&catid=2");
+    await page.locator('a.nav-link[href="#more"]').click();
     await page.selectOption("#jform_office", "1");
     expect(await apply(page)).toContain("Successfully saved");
     await expect(office).toHaveValue("1");

@@ -196,6 +196,7 @@ test("a file name with markup is shown as text, in a real browser", async ({ adm
     expect(await injected.count()).toBe(0);
 
     await page.secretary("task=document.edit&id=1&catid=2");
+    await page.locator('a.nav-link[href="#more"]').click();
     await page.locator('input[name="deleteDocument"]').check();
     await save();
     expect(await page.messages()).toMatch(/File deleted from server:\s*1_<img src=x onerror=alert\(1\)>\.pdf/);
