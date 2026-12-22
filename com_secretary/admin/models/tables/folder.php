@@ -88,7 +88,7 @@ class SecretaryTableFolder extends \Joomla\CMS\Table\Table
 		$business	            = Secretary\Application::company();
 		$data['business']		= (!empty($this->business)) ? $this->business : (int) $business['id'];
 		$data['created_by']		= (!empty($this->created_by)) ? $this->created_by : \Secretary\Joomla::getUser()->id;
-		$data['created_time']	= (!empty($this->created_time)) ? $this->created_time : date('Y-m-d h:i:s');
+		$data['created_time']	= (!empty($this->created_time)) ? $this->created_time : date('Y-m-d H:i:s');
 		$data['level']			= (isset($this->level)) ? $this->level : 1;
 		$data['description']	= Secretary\Utilities\Text::ripTags($data['description']);
 

@@ -76,7 +76,7 @@ class SecretaryViewTimes extends \Joomla\CMS\MVC\View\HtmlView
 		$this->projects     = \Secretary\Helpers\Times::getProjects();
 		
 		
-		$uhrzeitJetzt = ($this->listscale == 'hours') ? " h:i:s":"";
+		$uhrzeitJetzt = ($this->listscale == 'hours') ? " H:i:s":"";
 		$startDate = date($this->year .'-'. $this->month.'-'.$this->day .$uhrzeitJetzt);
 		
 		// Convert to Timestamps

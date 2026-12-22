@@ -38,7 +38,7 @@ else
     switch ($this->listscale)
     {
 		default : $format = 'd.m.'; $todayFlag = date($format, $this->today); $nextScaleSeconds[] = 86400; break;
-		case 'hours' : $format = 'h:i'; $todayFlag = date($format, $this->today); $nextScaleSeconds[] = 3600; break;
+		case 'hours' : $format = 'H:i'; $todayFlag = date($format, $this->today); $nextScaleSeconds[] = 3600; break;
 		case 'weeks' : $format = 'd.m.'; $todayFlag = date($format, $this->today); $nextScaleSeconds[] = 604800; break;
 		case 'months' :
 			$format = 'd.m.'; 

@@ -123,14 +123,14 @@ class Times
 
                 <div class="time-btn-group-white clearfix">
                     <div class="btn-group-col"><?php echo \Joomla\CMS\HTML\HTMLHelper::date($item->startDate, 'd.m.Y'); ?></div>
-                    <div class="btn-group-col"><?php echo \Joomla\CMS\HTML\HTMLHelper::date($item->startDate, 'h:i'); ?></div>
+                    <div class="btn-group-col"><?php echo \Joomla\CMS\HTML\HTMLHelper::date($item->startDate, 'H:i'); ?></div>
                     <?php 
                     if ($item->endDate > 0)
                     {
                         ?>
                         <div class="time-btn-group-white-sep">&#8212;</div>
                         <div class="btn-group-col"><?php echo \Joomla\CMS\HTML\HTMLHelper::date($item->endDate, 'd.m.Y'); ?></div>
-                        <div class="btn-group-col"><?php echo \Joomla\CMS\HTML\HTMLHelper::date($item->endDate, 'h:i'); ?></div>
+                        <div class="btn-group-col"><?php echo \Joomla\CMS\HTML\HTMLHelper::date($item->endDate, 'H:i'); ?></div>
                     <?php } ?>
                 </div>
 
