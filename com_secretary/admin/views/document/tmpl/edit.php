@@ -176,6 +176,19 @@ $hasSubject = (!empty($this->item->subject)) ? true : false;
                                 </div>
                                 <div class="secretary-documents-table-items <?php echo $taxSelection ?>">
                                     <h4 class="title"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRODUCTS'); ?></h4>
+                                    <div class="table-item-th">
+                                        <div class="table-item-th-handle"></div>
+                                        <div class="table-item-col-1">
+                                            <div><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_QUANTITY'); ?></div>
+                                            <div><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_ENTITY'); ?></div>
+                                        </div>
+                                        <div class="table-item-col-pno"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRODUCT_NO'); ?></div>
+                                        <div class="table-item-col-2"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRODUCT'); ?></div>
+                                        <div class="table-item-col-3"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_EINZELPREIS'); ?></div>
+                                        <div class="table-item-col-4"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_STEUERSATZ'); ?></div>
+                                        <div class="table-item-col-5"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_GESAMTPREIS'); ?></div>
+                                        <div class="table-item-col-6"></div>
+                                    </div>
                                     <div class="row-fluid table-items-list dd">
                                         <div class="dd-list"></div>
                                     </div>
