@@ -31,7 +31,7 @@ $taxTypesOptions = array( 0 => 'COM_SECRETARY_NONE', 1 => 'COM_SECRETARY_INKLUSI
             <li class="nav-item">
                 <a href="#home" role="tab" data-bs-toggle="tab" class="nav-link active"><?php echo \Joomla\CMS\Language\Text::_('JDETAILS', true); ?></a>
             </li>
-			<?php if (true === $this->canDo->get('core.edit') && !empty($this->item->subject[5]))
+			<?php if (true === $this->canDo->get('core.edit') && !empty($this->item->subject[6]))
 			{
                 ?>
             <li class="nav-item">
@@ -42,8 +42,8 @@ $taxTypesOptions = array( 0 => 'COM_SECRETARY_NONE', 1 => 'COM_SECRETARY_INKLUSI
                 <a class="nav-link" href="#more" role="tab" data-bs-toggle="tab"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TAB_ERWEITERT', true); ?></a>
             </li>
             <li class="nav-item">
-                <a onclick="window.print();return false;" class="nav-link" href="#" role="tab" data-bs-toggle="tab"><img src="<?php echo SECRETARY_MEDIA_PATH; ?>/images/document_print_preview-20.png" />&nbsp;<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRINT_THIS_PREVIEW'); ?>
-                </a>
+                <?php // Not a tab: as one, it closed the open tab before printing it ?>
+                <a class="btn btn-link" href="#" onclick="window.print();return false;"><img src="<?php echo SECRETARY_MEDIA_PATH; ?>/images/document_print_preview-20.png" />&nbsp;<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRINT_THIS_PREVIEW'); ?></a>
             </li>
             <?php if (\Secretary\Helpers\ERechnung::isAvailable($this->item))
             {
@@ -62,7 +62,7 @@ $taxTypesOptions = array( 0 => 'COM_SECRETARY_NONE', 1 => 'COM_SECRETARY_INKLUSI
             <?php }  ?>
         </ul>
         
-        <div class="tab-content">   
+        <div class="tab-content secretary-print-area">
             <div class="tab-pane active" id="home">
 
 
@@ -96,7 +96,9 @@ $taxTypesOptions = array( 0 => 'COM_SECRETARY_NONE', 1 => 'COM_SECRETARY_INKLUSI
         	<div class="col-md-6">
                 <div class="control-group">
                     <div class="control-label"><label><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_EMAIL'); ?></label></div>
-                    <div class="fullwidth secretary-controls controls"><?php echo \Secretary\Utilities\Text::html($this->item->subject[6] ?? ''); ?></div>
+                    <div class="fullwidth secretary-controls controls"><?php
+                    // A long address may wrap after its @ and before its dots
+                    echo str_replace(array('@', '.'), array('@<wbr>', '<wbr>.'), \Secretary\Utilities\Text::html($this->item->subject[6] ?? '')); ?></div>
                 </div>
         	</div>
         </div> 
@@ -224,14 +226,15 @@ $taxTypesOptions = array( 0 => 'COM_SECRETARY_NONE', 1 => 'COM_SECRETARY_INKLUSI
             <div class="secretary-document-template">
                 <div class="control-group">
                     <div class="control-label"><?php echo $this->form->getLabel('template');?></div>
-                    <div class="fullwidth secretary-controls controls"><?php 
+                    <div class="fullwidth secretary-controls controls"><?php
+                    // The templates that came with Secretary are named by language keys
                     if (isset($this->defaultTemplate->title))
                     {
-                        echo \Secretary\Utilities\Text::html($this->defaultTemplate->title);
+                        echo \Secretary\Utilities\Text::html(\Joomla\CMS\Language\Text::_($this->defaultTemplate->title));
                     }
                     else
-                                                                       {
-                                                       echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NONE');
+                    {
+                        echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NONE');
                     } ?></div>
                 </div>
                 <div class="control-group">
@@ -239,7 +242,7 @@ $taxTypesOptions = array( 0 => 'COM_SECRETARY_NONE', 1 => 'COM_SECRETARY_INKLUSI
                     <div class="fullwidth secretary-controls controls">
                     <?php if (isset($this->emailTemplate->title))
                     {
-                        echo \Secretary\Utilities\Text::html($this->emailTemplate->title);
+                        echo \Secretary\Utilities\Text::html(\Joomla\CMS\Language\Text::_($this->emailTemplate->title));
                     }
                     else
                     {
@@ -268,7 +271,7 @@ $taxTypesOptions = array( 0 => 'COM_SECRETARY_NONE', 1 => 'COM_SECRETARY_INKLUSI
                 </div>
                 <div class="control-group">
                     <div class="control-label"><?php echo $this->form->getLabel('paid');?></div>
-                    <div class="fullwidth secretary-controls controls"><?php echo round($this->item->paid ?? 0, 2).' '. $this->item->currencySymbol; ?></div>
+                    <div class="fullwidth secretary-controls controls"><?php echo Secretary\Utilities\Number::getNumberFormat($this->item->paid ?? 0, $this->item->currencySymbol); ?></div>
                 </div>
             </div>
         </div>
@@ -277,7 +280,7 @@ $taxTypesOptions = array( 0 => 'COM_SECRETARY_NONE', 1 => 'COM_SECRETARY_INKLUSI
 
 		</div>
             
-		<?php if (!empty($this->item->subject[5]))
+		<?php if (!empty($this->item->subject[6]))
 		{
             ?>
             <div class="tab-pane" id="email">

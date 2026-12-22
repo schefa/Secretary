@@ -96,6 +96,8 @@ for (const [site, { name, update }] of Object.entries(WAYS)) {
             fs.mkdirSync(`${uploads(site)}/1/document`, { recursive: true });
             fs.writeFileSync(`${uploads(site)}/1/document/${document}_kept.pdf`, pdfFile().content);
             fs.appendFileSync(customCss(site), "\n/* the site's own */\n");
+            // One of the e-mail templates that come with Secretary, changed by the site
+            await db.run("UPDATE #__secretary_templates SET text = CONCAT(text, '<br>Edited') WHERE id = 7");
 
             // The old release's warnings are not what this is about.
             phpErrors(site);
@@ -132,6 +134,13 @@ for (const [site, { name, update }] of Object.entries(WAYS)) {
             );
             expect(fs.existsSync(`${uploads(site)}/${business}/${folder}/${title}`), title).toBe(true);
             expect(fs.existsSync(`${uploads(site)}/.htaccess`)).toBe(true);
+        });
+
+        test("the e-mail templates that came with Secretary get their new text, a changed one stays", async () => {
+            expect(await db.field("templates", 6, "text")).toContain("im Anhang erhalten Sie Ihre {document-title}");
+            const changed = await db.field("templates", 7, "text");
+            expect(changed).toContain("Acrobat Reader");
+            expect(changed).toMatch(/<br>Edited$/);
         });
 
         test("every permission entry has its place", async () => {

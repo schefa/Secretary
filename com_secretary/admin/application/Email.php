@@ -93,7 +93,10 @@ class Email
 		try
 		{
 			$attachment = array(\Secretary\Helpers\Documents::pdfFileName($item) => \Secretary\Helpers\Documents::pdf($item, true));
-			$sent = self::email($name, $email, $message['subject'], $message['text'] ?? '', $attachment);
+
+			// The text as the dialog shows it, its line breaks kept in the HTML
+			$body = nl2br(htmlspecialchars(\Secretary\Helpers\Documents::emailText($item), ENT_QUOTES, 'UTF-8'), false);
+			$sent = self::email($name, $email, $message['subject'], $body, $attachment);
 		}
 		catch (\Throwable $e)
 		{

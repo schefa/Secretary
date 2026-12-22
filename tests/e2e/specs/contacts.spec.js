@@ -38,6 +38,55 @@ test("the postcode summary shows its counts and lists the contacts without a pos
     expect(await listed()).toEqual(without);
 });
 
+test("the postcode summary counts every contact the user may see, whatever the list shows", async ({
+    as,
+    db,
+    adminPage: page,
+}) => {
+    // 50001 three times, 50002 to 50027 once: 31 postcodes with the seeded ones
+    for (const zip of ["50001", "50001", ...Array.from({ length: 27 }, (_, i) => String(50001 + i))]) {
+        await db.insert("subjects", {
+            business: 1,
+            state: 13,
+            gender: 0,
+            firstname: "Many",
+            lastname: `Postcode ${zip}`,
+            street: "",
+            zip,
+            location: `Town ${zip}`,
+            created_by: 0,
+            created: "2026-01-01",
+            fields: "[]",
+        });
+    }
+    const summary = async () =>
+        (await page.locator(".secretary-list-group li").allInnerTexts()).map((entry) =>
+            entry.replace(/\s+/g, " ").trim(),
+        );
+
+    await page.secretary("view=subjects");
+    const all = await summary();
+    // The most frequent first, then by postcode: the 25th is 50022
+    expect(all.slice(0, 4)).toEqual([
+        "50001 Town 50001 3",
+        "11111 Caroltown 1",
+        "22222 Staffville 1",
+        "44444 Editfield 1",
+    ]);
+    expect(all[24]).toBe("50022 Town 50022 1");
+    // 50023 to 50027 and 99999; Beta's contact is not counted
+    expect(all.slice(25)).toEqual(["Other postcodes 6", "No postcode 1"]);
+
+    // The list shows one contact, the summary still all of them
+    await page.secretary("view=subjects&filter_search=Carol");
+    await expect(page.locator("#documentsList tbody tr")).toHaveCount(1);
+    expect(await summary()).toEqual(all);
+
+    // Staff may see only the contact they made
+    const staff = await (await as("staff")).get("view=subjects");
+    expect(staff.shown("Staffville", "50001", "Caroltown", "Other postcodes")).toEqual(["Staffville"]);
+});
+
 test("the A-Z bar stays within the list, on as many rows as it needs", async ({ adminPage: page }) => {
     // In one row it reached past the window up to this width
     await page.setViewportSize({ width: 1100, height: 900 });

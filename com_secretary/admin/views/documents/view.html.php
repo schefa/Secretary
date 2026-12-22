@@ -19,6 +19,7 @@ class SecretaryViewDocuments extends \Joomla\CMS\MVC\View\HtmlView
 	protected $task;
 	protected $categoryId;
 	protected $itemsFilter = 0;
+	protected $summaryUrl;
 
 	/**
 	 * Method to display the View
@@ -73,6 +74,22 @@ class SecretaryViewDocuments extends \Joomla\CMS\MVC\View\HtmlView
 		{
 			$this->setLayout('default_repetition');
 		}
+
+		// The status buttons ask for the sums beside the list again, for the
+		// filters of this page (see secretary.js)
+		$summaryQuery = array(
+			'task'     => 'ajax.documentsSummary',
+			'catid'    => (int) $this->categoryId,
+			'location' => (int) $this->locationId,
+			'currency' => rawurlencode((string) $this->currencyId),
+		);
+
+		if ($app->input->getInt('Itemid') > 0)
+		{
+			$summaryQuery['Itemid'] = $app->input->getInt('Itemid');
+		}
+
+		$this->summaryUrl = Secretary\Route::create(false, $summaryQuery);
 
 		$this->getJS();
 

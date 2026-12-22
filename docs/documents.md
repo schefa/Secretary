@@ -20,12 +20,12 @@
 **Per-row quick actions** (icons next to the document number):
 - **Show** - opens the document detail view
 - **Preview** - renders the document as PDF in an inline popup
-- **Email** - opens a dialog to send the document (as PDF) to the contact
+- **Email** - opens a dialog to send the document (as PDF) to the contact. The message starts as the text of the category's e-mail template, as plain text with its line breaks; change it, save the changes, then send
 - **PDF Preview & Print** - direct PDF download (only shown once a PDF library is selected, see [PDF generation](pdf.md))
 
 **Status**: each document has a toggleable state shown in the Status column (e.g. *Open* for an unpaid invoice); click it to mark as done/paid.
 
-The sidebar panel on the right lets you filter the list by date range, office, currency, and status, and shows a running total (e.g. "Open: 595.00 €") for whatever's currently filtered. Search filters by document number, title, or contact name.
+The sidebar panel on the right lets you filter the list by date range, office, currency, and status, and shows a running total (e.g. "Open: 595.00 €") for whatever's currently filtered. A click on a status in the list updates the totals at once. Search filters by document number, title, or contact name.
 
 ## Editing a document
 
@@ -39,7 +39,7 @@ The edit form is split into tabs:
 **Line items**: each row has quantity, unit, product number, title, a free-text description, unit price, tax rate, and the computed sum. *New row* adds a blank line; a line item typed directly here (not picked from an existing product) is automatically saved as a new [Product](products.md) record too, so it's reusable next time. *Edit tax rates* lets you adjust the tax percentages available per row; *Add Item Number* and *New row: Document* are additional row-entry helpers. Below the table: net amount, tax (inclusive/exclusive toggle), total, currency, and a "discount to total" shortcut.
 
 **Above the tabs**, once the document has been saved at least once:
-- **Print this Preview** - inline PDF preview popup (needs a [PDF library](pdf.md))
+- **Print this Preview** - prints the open tab of the document's page, without the backend around it
 - **E-Invoice** - downloads an EN16931/XRechnung 3.0-compliant UBL invoice XML (Germany's e-invoicing standard). This needs no PDF library - it's built directly as XML - but does need the document to have a number, a contact, and at least one line item.
 - **PDF Preview & Print** - full PDF download (needs a [PDF library](pdf.md))
 

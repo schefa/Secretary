@@ -30,6 +30,36 @@ test("a document goes to its contact with its PDF", async ({ as, db }) => {
     expect(await emailed(db, 1)).toBeGreaterThan(0);
 });
 
+test("the e-mail tab shows the template's text with its line breaks, and the e-mail keeps them", async ({
+    as,
+    db,
+    adminPage: page,
+}) => {
+    const template = await db.insert("templates", {
+        business: 1,
+        extension: "documents",
+        state: 19,
+        catid: 0,
+        title: "Invoice mail",
+        text: "Hello {contact-lastname},<br><br>here is your invoice.<br><br>Regards",
+        header: "",
+        footer: "",
+        css: "",
+    });
+    // A message with no text of its own: the template's is shown and sent
+    await db.run("UPDATE #__secretary_documents SET fields = ? WHERE id = 1", [
+        JSON.stringify({ message: { subject: "Your invoice", template } }),
+    ]);
+
+    // The tab is there for a contact with an e-mail address and no phone number
+    await page.secretary("view=document&id=1");
+    await page.locator('a.nav-link[href="#email"]').click();
+    await expect(page.locator("#jform_message_text")).toHaveValue("Hello Contact,\n\nhere is your invoice.\n\nRegards");
+
+    expect(await send(await as("admin"), "email", 1)).toMatchObject({ result: true });
+    expect((await mail.only()).HTML).toMatch(/Hello Contact,<br>\s*<br>\s*here is your invoice\.<br>\s*<br>\s*Regards/);
+});
+
 test("the test button sends it to the user, and the document is not marked sent", async ({ as, db }) => {
     const reply = await send(await as("admin"), "testemail", 1);
     expect(reply).toMatchObject({ result: true, msg: "E-mail was sent to admin@example.invalid" });

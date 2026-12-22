@@ -234,7 +234,7 @@ class SecretaryTableDocument extends \Joomla\CMS\Table\Table
 				$templateInfoFields = \Secretary\Helpers\Templates::getTemplateInfoFields($data);
 				$emailTemplate = \Secretary\Helpers\Templates::getTemplate($data['fields']['message']['template']);
 				$data['fields']['message']['subject'] = \Secretary\Helpers\Templates::transformTitle($emailTemplate->title, array('subject' => $data['subjectid']), $templateInfoFields);
-				$data['fields']['message']['text'] = \Secretary\Helpers\Templates::transformText($emailTemplate->text, array('subject' => $data['subjectid']), $templateInfoFields);
+				$data['fields']['message']['text'] = \Secretary\Utilities\Text::plain(\Secretary\Helpers\Templates::transformText($emailTemplate->text, array('subject' => $data['subjectid']), $templateInfoFields));
 			}
 
 			// Data Fields

@@ -64,6 +64,46 @@ final class TextTest extends TestCase
         $this->assertSame('Ab &lt; 5 kg & > 3 kg, &lt;10 Stk.', Text::formatted('Ab &lt; 5 kg &amp; &gt; 3 kg, <10 Stk.'));
     }
 
+    public function testAnHtmlMessageBecomesTextWithItsLineBreaks()
+    {
+        // An e-mail template as Secretary ships it, with the business's address
+        $html = "Guten Tag Frau M&uuml;ller,<br><br>im Anhang erhalten Sie Ihre Rechnung.<br><br>Mit freundlichen Gr&uuml;&szlig;en<br><br>Anna<br>Weg 1<br />\n12345 Stadt";
+
+        $this->assertSame("Guten Tag Frau Müller,\n\nim Anhang erhalten Sie Ihre Rechnung.\n\nMit freundlichen Grüßen\n\nAnna\nWeg 1\n12345 Stadt", Text::plain($html));
+    }
+
+    public function testParagraphsAndTheSourceLinesOfHtml()
+    {
+        $this->assertSame("Hallo,\n\nzwei Zeilen\nhier.\n\nEnde", Text::plain("<p>Hallo,</p>\n<p>zwei   Zeilen<br>\n   hier.</p><p></p><p>Ende</p>"));
+        $this->assertSame("- eins\n- zwei", Text::plain('<ul><li>- eins</li><li>- zwei</li></ul>'));
+    }
+
+    public function testALinkKeepsItsAddress()
+    {
+        $this->assertSame('Hier (https://example.org/a?b=1&c=2)', Text::plain('<a href="https://example.org/a?b=1&amp;c=2">Hier</a><br>'));
+        $this->assertSame('https://example.org', Text::plain('<a href="https://example.org">https://example.org</a><br>'));
+        $this->assertSame('mail@example.org', Text::plain('<a href="mailto:mail@example.org">mail@example.org</a><br>'));
+    }
+
+    public function testAPlainTextStaysAsItIs()
+    {
+        foreach (["Preis < 5 kg & mehr\n\nDanke", "<Firma> &amp; Co.\r\nZeile", ''] as $text)
+        {
+            $plain = Text::plain($text);
+
+            $this->assertSame(str_replace("\r\n", "\n", $text), $plain);
+            $this->assertSame($plain, Text::plain($plain));
+        }
+
+        $this->assertSame('', Text::plain(null));
+    }
+
+    public function testTheTextOfAnHtmlMessageIsKeptWhateverItHolds()
+    {
+        $this->assertSame("Preis < 5 kg & <Firma>\nDanke", Text::plain('Preis &lt; 5 kg &amp; &lt;Firma&gt;<br>Danke'));
+        $this->assertSame("Hallo\nTschüss", Text::plain("Hallo&nbsp;<br>&nbsp;Tsch&uuml;ss"));
+    }
+
     /**
      * The filter is Joomla's own; the image the tests run in carries Joomla.
      */

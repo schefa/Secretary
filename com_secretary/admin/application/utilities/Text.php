@@ -107,6 +107,56 @@ class Text
     }
 
     /**
+     * A text written as HTML, as the e-mail templates are, as plain text for a
+     * textarea: a line break or the end of a paragraph starts a new line, a
+     * link keeps its address, entities become their characters. A text with
+     * no HTML tag in it is returned as it is, so a plain text stays the same
+     * however often it passes through here, "<" and "&" included.
+     *
+     * @param   string|null  $text
+     *
+     * @return  string
+     */
+    public static function plain($text)
+    {
+        $text = str_replace(array("\r\n", "\r"), "\n", (string) $text);
+
+        if (!preg_match('/<\/?(?:a|b|blockquote|br|div|em|font|h[1-6]|hr|i|li|ol|p|small|span|strong|table|tbody|td|th|thead|tr|u|ul)\b[^>]*>/i', $text))
+        {
+            return $text;
+        }
+
+        // In HTML, the line breaks of the source are spaces
+        $text = preg_replace('/\s+/u', ' ', $text);
+        $text = preg_replace('/<br\b[^>]*>/i', "\n", $text);
+        $text = preg_replace('/<\/(?:blockquote|div|h[1-6]|ol|p|table|ul)>|<hr\b[^>]*>/i', "\n\n", $text);
+        $text = preg_replace('/<\/(?:li|tr)>/i', "\n", $text);
+        $text = preg_replace_callback(
+            '/<a\b[^>]*\bhref\s*=\s*(["\'])(.*?)\1[^>]*>(.*?)<\/a>/is',
+            function ($link) {
+                $address = html_entity_decode($link[2], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $label = trim(html_entity_decode(strip_tags($link[3]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+
+                if ($label === '' || $label === $address || 'mailto:' . $label === $address)
+                {
+                    return htmlspecialchars($label === '' ? $address : $label, ENT_QUOTES, 'UTF-8');
+                }
+
+                return htmlspecialchars($label . ' (' . $address . ')', ENT_QUOTES, 'UTF-8');
+            },
+            $text
+        );
+        $text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = str_replace("\u{00A0}", ' ', $text);
+
+        // No spaces around the line breaks, and at most one empty line
+        $text = preg_replace('/ *\n */', "\n", $text);
+        $text = preg_replace('/\n{3,}/', "\n\n", $text);
+
+        return trim($text);
+    }
+
+    /**
      * Undoes the HTML encoding of a stored text, however often it was encoded.
      *
      * @param   string|null  $text

@@ -29,6 +29,21 @@ async function apply(page, task = "document.apply") {
     return page.messages();
 }
 
+test("a status button changes the sums beside the list at once", async ({ db, adminPage: page }) => {
+    await page.secretary("view=documents");
+    const sums = page.locator(".documents-sidebar-stats-status");
+    await expect(sums).not.toContainText("Done");
+
+    await page.locator('.secretary-status-button[data-id="1"]').click();
+    await expect(sums).toContainText("Done: 119.00");
+    expect(await db.field("documents", 1, "state")).toBe(6);
+
+    // As the page shows them when loaded anew
+    const shown = await sums.innerText();
+    await page.reload();
+    expect(await sums.innerText()).toBe(shown);
+});
+
 test("a new document with a line item is saved with its totals", async ({ db, adminPage: page }) => {
     await page.secretary("task=document.add&catid=2");
     await page.fill("#jform_title", "Typed in the browser");

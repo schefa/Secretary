@@ -126,10 +126,11 @@ $foldersLink    = $user->authorise('core.show','com_secretary.folder');
                     <?php
                     foreach ($this->items as $i => $item)
                     {
+                        // The address the document was written to (see Subjects::convertIDtoJSON())
                         if (empty($item->email))
                         {
-                            $subject = json_decode($item->subject);
-                            $item->email = $subject[5];
+                            $subject = json_decode($item->subject ?? '', true);
+                            $item->email = $subject[6] ?? '';
                         }
                         ?>
                         <tr class="row<?php echo $i % 2 ; ?>">
@@ -228,7 +229,7 @@ $foldersLink    = $user->authorise('core.show','com_secretary.folder');
         <div class="secretary-main-container-right">
             <div class="row-fluid documents-sidebar-stats">
                 <h3 class="documents-sidebar-title"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_ERGEBNIS'); ?></h3>
-                <div class="documents-sidebar-stats-status">
+                <div class="documents-sidebar-stats-status" data-summary-url="<?php echo $this->escape($this->summaryUrl); ?>">
                 <?php echo Secretary\HTML::_('documents.summary', $this->report['data'], $this->report['totat_amount']); ?>
                 </div>
             </div>

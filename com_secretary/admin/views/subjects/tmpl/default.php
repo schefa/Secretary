@@ -23,15 +23,6 @@ $alignColumn = function ($column) {
     return ($column === 'id') ? 'right' : 'left';
 };
 
-if (empty($this->contact_locations))
-{
-	$contentClass = array(12, 0);
-}
-else
-{
-	$contentClass = array(10, 2);
-}
-
 $foldersLink = $user->authorise('core.show','com_secretary.folder');
 
 ?>
@@ -285,7 +276,10 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
     
         <hr class="secretary-main-area-right-hr" />
         
-        <?php if (!empty($this->contact_locations))
+        <?php
+        $stats = $this->postcodeStats;
+
+        if (!empty($stats['postcodes']) || $stats['other'] > 0 || $stats['without'] > 0)
         {
             ?>
         <ul class="secretary-list-group">
@@ -298,26 +292,33 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
                 </li>
             <?php } ?>
             <?php
-            foreach ($this->contact_locations AS $contact_locations)
+            foreach ($stats['postcodes'] as $postcode)
             {
                 ?>
-
                 <li class="fullwidth">
-                <?php if ($contact_locations->zip !== '')
-                {
-                    ?>
-                    <a href="<?php echo $this->escape(Secretary\Route::create('subjects', $listFilters + array('zip' => rawurlencode($contact_locations->zip)))); ?>"><?php echo \Secretary\Utilities\Text::html($contact_locations->zip); ?></a>
-                	<span class="text"><?php echo \Secretary\Utilities\Text::html($contact_locations->location); ?></span>
-                <?php }
-                else
-                {
-                    ?>
-                    <a href="<?php echo $this->escape(Secretary\Route::create('subjects', $listFilters + array('nozip' => 1))); ?>"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECTS_WITHOUT_ZIP'); ?></a>
-                <?php } ?>
-                    <span class="badge"><?php echo (int) $contact_locations->total ?></span>
+                    <a href="<?php echo $this->escape(Secretary\Route::create('subjects', $listFilters + array('zip' => rawurlencode($postcode->zip)))); ?>"><?php echo \Secretary\Utilities\Text::html($postcode->zip); ?></a>
+                	<span class="text"><?php echo \Secretary\Utilities\Text::html($postcode->location); ?></span>
+                    <span class="badge"><?php echo (int) $postcode->total ?></span>
                 </li>
-
             <?php } ?>
+            <?php 
+            if ($stats['other'] > 0)
+            {
+                ?>
+                <li class="fullwidth">
+                    <span><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECTS_OTHER_ZIPS'); ?></span>
+                    <span class="badge"><?php echo (int) $stats['other'] ?></span>
+                </li>
+                        <?php } ?>
+            <?php 
+            if ($stats['without'] > 0)
+            {
+                ?>
+                <li class="fullwidth">
+                    <a href="<?php echo $this->escape(Secretary\Route::create('subjects', $listFilters + array('nozip' => 1))); ?>"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECTS_WITHOUT_ZIP'); ?></a>
+                    <span class="badge"><?php echo (int) $stats['without'] ?></span>
+                </li>
+                        <?php } ?>
             </ul>
         <?php } ?>
     </div>

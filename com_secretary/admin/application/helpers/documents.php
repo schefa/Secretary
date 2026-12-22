@@ -71,6 +71,34 @@ class Documents
 	}
 
 	/**
+	 * The text of a document's e-mail, as the e-mail dialog shows it and as
+	 * it is sent: the one saved for the document, else the one of its e-mail
+	 * template. Plain text (see Text::plain()): the templates are HTML, and
+	 * messages saved by earlier releases may be too.
+	 *
+	 * @param   object  $item  Document as SecretaryModelDocument::getItem() gives it
+	 *
+	 * @return  string
+	 */
+	public static function emailText($item)
+	{
+		$message = (isset($item->message) && is_array($item->message)) ? $item->message : array();
+		$text = (string) ($message['text'] ?? '');
+
+		if (trim($text) === '' && !empty($message['template']))
+		{
+			$template = Templates::getTemplate((int) $message['template']);
+
+			if (!empty($template->text))
+			{
+				$text = Templates::transformText($template->text, array('subject' => $item->subjectid), $item->templateInfoFields ?? array());
+			}
+		}
+
+		return \Secretary\Utilities\Text::plain($text);
+	}
+
+	/**
 	 * Method to acquit an invoice after due date
 	 * 
 	 * @param int $pk document id 

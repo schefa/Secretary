@@ -14,6 +14,7 @@ class SecretaryViewSubjects extends \Joomla\CMS\MVC\View\HtmlView
 	protected $items;
 	protected $pagination;
 	protected $state;
+	protected $postcodeStats = array('postcodes' => array(), 'other' => 0, 'without' => 0);
 	
 	/**
 	 * Method to display the View
@@ -38,7 +39,13 @@ class SecretaryViewSubjects extends \Joomla\CMS\MVC\View\HtmlView
 		$this->state		= $this->get('State');
 		$this->items		= $this->get('Items');
 		$this->pagination	= $this->get('Pagination');
-		$this->contact_locations	= $this->get('StatsLocation');
+
+		// The postcode summary beside the list (no layout asked for, see
+		// controller.php); the dialogs have none
+		if (in_array($this->getLayout(), array('', 'default'), true))
+		{
+			$this->postcodeStats = $this->get('StatsLocation');
+		}
 
 		if ( !$this->canDo->get('core.show'))
 		{

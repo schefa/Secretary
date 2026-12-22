@@ -10,11 +10,14 @@ defined('_JEXEC') or die;
 
 class SecretaryModelSubjects extends \Joomla\CMS\MVC\Model\ListModel
 {
+    /**
+     * The postcodes the summary beside the list names one by one
+     */
+    public const STATS_POSTCODES = 25;
 
     private $app;
     private $business;
     private $catId;
-    private $contact_locations;
     private $layout;
     private $zip;
     private $withoutZip;
@@ -234,7 +237,6 @@ class SecretaryModelSubjects extends \Joomla\CMS\MVC\Model\ListModel
     {
         $items = parent::getItems();
         $result = array();
-        $contact_locations = array();
         $user = \Secretary\Joomla::getUser();
 
         foreach ($items as $item)
@@ -293,48 +295,66 @@ class SecretaryModelSubjects extends \Joomla\CMS\MVC\Model\ListModel
                 $item->email       = \Secretary\Utilities::cleaner($item->email, true);
 
                 $item->fullname = (!empty($item->firstname)) ? trim($item->firstname . ' ' . $item->lastname) : trim($item->lastname);
-
-                // Prepare contacts locations stats
-                $zip = trim($item->zip);
-                
-                if (!isset($contact_locations[$zip]))
-				{
-                    $contact_locations[$zip] = new stdClass;
-                    $contact_locations[$zip]->zip = $zip;
-                    $contact_locations[$zip]->location = $item->location;
-                    $contact_locations[$zip]->total = 1;
-                }
-                else
-				{
-                    $contact_locations[$zip]->total += 1;
-                }
             }
 
             $result[] = $item;
         }
 
-        // Locations summary stats
-        usort($contact_locations, function ($item1, $item2) {
-            if ($item1->total == $item2->total)
-            {
-            	return 0;
-            }
-            
-            return ($item1->total < $item2->total) ? 1 : -1;
-        });
-
-        $this->contact_locations = $contact_locations;
-
         return $result;
     }
 
     /**
-     * Method to get locations of contacts
-     * 
-     * @return stdClass[]
+     * The postcode summary beside the list: how many contacts each postcode
+     * has, of all contacts of the business the user may see, whatever the
+     * list shows. The most frequent postcodes come one by one, up to
+     * STATS_POSTCODES of them; the contacts of every further postcode are
+     * counted together, as are those without one.
+     *
+     * @return  array  'postcodes' (objects with zip, location and total),
+     *                 'other' and 'without' (numbers of contacts)
      */
     public function getStatsLocation()
     {
-        return $this->contact_locations;
+        $db = $this->getDbo();
+        $zip = 'COALESCE(TRIM(' . $db->qn('a.zip') . '), ' . $db->quote('') . ')';
+
+        $query = $db->getQuery(true)
+            ->select($zip . ' AS ' . $db->qn('postcode'))
+            ->select('COUNT(*) AS ' . $db->qn('total'))
+            // One of the places written with the postcode, a written one if any
+            ->select('MAX(TRIM(' . $db->qn('a.location') . ')) AS ' . $db->qn('location'))
+            ->from($db->qn('#__secretary_subjects', 'a'))
+            ->where($db->qn('a.business') . ' = ' . (int) $this->business['id'])
+            ->group($zip)
+            ->order($db->qn('total') . ' DESC, ' . $db->qn('postcode') . ' ASC');
+
+        if (($visible = \Secretary\Helpers\Access::visibleCondition('subject', 'a')) !== null)
+        {
+            $query->where($visible);
+        }
+
+        $stats = array('postcodes' => array(), 'other' => 0, 'without' => 0);
+
+        foreach ($db->setQuery($query)->loadObjectList() as $row)
+        {
+            if ($row->postcode === '')
+            {
+                $stats['without'] += (int) $row->total;
+            }
+            elseif (count($stats['postcodes']) < self::STATS_POSTCODES)
+            {
+                $stats['postcodes'][] = (object) array(
+                    'zip'      => \Secretary\Utilities::cleaner($row->postcode, true),
+                    'location' => \Secretary\Utilities::cleaner($row->location, true),
+                    'total'    => (int) $row->total,
+                );
+            }
+            else
+            {
+                $stats['other'] += (int) $row->total;
+            }
+        }
+
+        return $stats;
     }
 }

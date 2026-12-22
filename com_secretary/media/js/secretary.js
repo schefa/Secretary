@@ -597,22 +597,60 @@ Secretary.printFields = function (fields) {
             $("#" + $(this).attr("aria-controls")).slideToggle();
         });
 
-        $(".secretary-status-button").click(function () {
+        // Delegated: the answer replaces the button, which is clicked again.
+        $(document).on("click", ".secretary-status-button", function () {
             var element = $(this);
-            element.empty();
+
+            if (element.data("busy")) {
+                return;
+            }
+
+            var section = element.data("section");
+            var before = element.html();
+            element.data("busy", true);
             element.html('<div class="status-documents secretary-state loading-gif" style="height:28px"></div>');
-            var url = "index.php?option=com_secretary&task=ajax.setStates";
-            var data = { section: element.data("section"), id: element.data("id") };
+            var data = { section: section, id: element.data("id") };
             data[Joomla.getOptions("csrf.token")] = 1;
             $.ajax({
                 type: "POST",
-                url: url,
+                url: "index.php?option=com_secretary&task=ajax.setStates",
                 data: data,
-            }).done(function (response) {
-                element.empty();
-                element.html(response);
-            });
+            })
+                .done(function (response) {
+                    // Nothing comes back for an item the user may not change
+                    if ($.trim(response) === "") {
+                        element.data("busy", false).html(before);
+
+                        return;
+                    }
+                    element.replaceWith(response);
+
+                    if (section === "documents") {
+                        refreshDocumentsSummary();
+                    }
+                })
+                .fail(function () {
+                    element.data("busy", false).html(before);
+                });
         });
+
+        // The documents list's sums by status, for the filters of the page
+        function refreshDocumentsSummary() {
+            var summary = $(".documents-sidebar-stats-status[data-summary-url]");
+
+            if (!summary.length) {
+                return;
+            }
+            var data = {};
+            data[Joomla.getOptions("csrf.token")] = 1;
+            $.ajax({
+                type: "POST",
+                url: summary.data("summary-url"),
+                data: data,
+            }).done(function (html) {
+                summary.html(html);
+            });
+        }
 
         $(".secretary-sort .move-up").click(function () {
             var parent = $(this).closest(".secretary-row-inner").parent();

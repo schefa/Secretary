@@ -12,21 +12,12 @@ $app	= \Secretary\Joomla::getApplication();
 $adminmail	= $app->getCfg('mailfrom');
 
 $user = \Secretary\Joomla::getUser();
- 
 
-if (!empty($this->item->message['text']))
-{
-	$messageText = $this->item->message['text'] ;
-}
-elseif (empty($this->item->message['text']) && !empty($this->emailTemplate->text))
-{
-	$messageText = \Secretary\Helpers\Templates::transformText( $this->emailTemplate->text, array('subject'=>$this->item->subjectid), $this->item->templateInfoFields ); 
-}
-else
-{
-	// The language files write umlauts as HTML entities
-	$messageText = html_entity_decode(\Joomla\CMS\Language\Text::_('COM_SECRETARY_EMAIL_NOTEMPLATE'), ENT_QUOTES, 'UTF-8');
-}
+// As it is sent: plain text, its line breaks kept
+$messageText = \Secretary\Helpers\Documents::emailText($this->item);
+
+// The language files write umlauts as HTML entities
+$noTemplate = html_entity_decode(\Joomla\CMS\Language\Text::_('COM_SECRETARY_EMAIL_NOTEMPLATE'), ENT_QUOTES, 'UTF-8');
 
 ?>
 
@@ -67,7 +58,7 @@ if (!empty($this->item->subject[6]))
     
     <div class="control-group">	
         <div class="control-label"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_MESSAGE');?></div>
-        <textarea id="jform_message_text" class="fullwidth form-control" rows="10" name="jform[fields][message][text]"><?php echo htmlspecialchars($messageText, ENT_QUOTES, 'UTF-8'); ?></textarea>
+        <textarea id="jform_message_text" class="fullwidth form-control" rows="14" name="jform[fields][message][text]" placeholder="<?php echo htmlspecialchars($noTemplate, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($messageText, ENT_QUOTES, 'UTF-8'); ?></textarea>
     </div>
     
     <input type="hidden" name="jform[fields][message][id]" value="<?php if (isset($this->item->message['id']))

@@ -20,6 +20,7 @@ class SecretaryControllerAjax extends \Joomla\CMS\MVC\Controller\FormController
 	 */
 	protected static $allowedTasks = array(
 		'checkDocumentNumber',
+		'documentsSummary',
 		'getCurrencySymbol',
 		'getField',
 		'load',
@@ -99,7 +100,8 @@ class SecretaryControllerAjax extends \Joomla\CMS\MVC\Controller\FormController
 				{
 					$document = $this->getModel('Document')->getItem($document_id);
 					$data->title = \Secretary\Helpers\Templates::transformTitle($data->title, array('subject' => $document->subjectid), $document->templateInfoFields);
-					$data->text = \Secretary\Helpers\Templates::transformText($data->text, array('subject' => $document->subjectid), $document->templateInfoFields);
+					// For the e-mail dialog's textarea, as Documents::emailText() gives it
+					$data->text = \Secretary\Utilities\Text::plain(\Secretary\Helpers\Templates::transformText($data->text, array('subject' => $document->subjectid), $document->templateInfoFields));
 				}
             }
 
@@ -497,6 +499,29 @@ class SecretaryControllerAjax extends \Joomla\CMS\MVC\Controller\FormController
 		$state = ['title' => $stateItem->status_title, 'class' => $stateItem->class, 'description' => $stateItem->tooltip, 'icon' => $stateItem->icon];
 
 		echo Secretary\HTML::_('status.state', $new, 0, $view, $canChange, $state);
+
+		$this->app->close();
+	}
+
+	/**
+	 * The sums by status beside the documents list, for the list's filters:
+	 * the list asks for them again after a status button changed a document.
+	 * The category, location and currency come with the request, as they do
+	 * for the list; the others are kept in the session.
+	 */
+	public function documentsSummary()
+	{
+		\Joomla\CMS\Session\Session::checkToken() or jexit(\Joomla\CMS\Language\Text::_('JINVALID_TOKEN'));
+
+		// With the request, or the model would not read its filters
+		$model = $this->getModel('Documents', '', array('ignore_request' => false));
+
+		// The rule of the list view
+		if (\Secretary\Helpers\Access::getActions('documents')->get('core.show') || $model->itemsFilter > 0)
+		{
+			$report = $model->getSummary();
+			echo Secretary\HTML::_('documents.summary', $report['data'], $report['totat_amount']);
+		}
 
 		$this->app->close();
 	}
