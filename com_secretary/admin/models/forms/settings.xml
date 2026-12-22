@@ -21,19 +21,21 @@
 		</field>
 	</fieldset>
 	<!-- The maps of the contacts and locations lists and the coordinates of
-	     their addresses. gMapsContacts and gMapsLocations keep their names of
-	     the time Google Maps was the only service: settings are stored under them. -->
+	     their addresses, from no service unless one is chosen. gMapsContacts
+	     and gMapsLocations keep their names of the time Google Maps was the
+	     only service: settings are stored under them. -->
 	<fieldset name="COM_SECRETARY_SETTINGS_MAPS">
-		<field name="mapProvider" type="radio" class="btn-group secretary-group-radio-multi" default="osm" label="COM_SECRETARY_SETTINGS_MAPS_PROVIDER" description="COM_SECRETARY_SETTINGS_MAPS_PROVIDER_DESC">
+		<field name="mapProvider" type="radio" class="btn-group secretary-group-radio-multi" default="none" label="COM_SECRETARY_SETTINGS_MAPS_PROVIDER" description="COM_SECRETARY_SETTINGS_MAPS_PROVIDER_DESC">
+			<option value="none">COM_SECRETARY_SETTINGS_MAPS_NONE</option>
 			<option value="osm">COM_SECRETARY_SETTINGS_MAPS_OPENSTREETMAP</option>
 			<option value="google">COM_SECRETARY_SETTINGS_GOOGLEMAPS</option>
 		</field>
 		<field name="gMapsAPI" type="text" class="form-control" default="" label="COM_SECRETARY_SETTINGS_GOOGLEMAPS_API_KEY" showon="mapProvider:google" />
-		<field name="gMapsContacts" type="radio" class="btn-group secretary-group-radio" default="0" label="COM_SECRETARY_SUBJECTS" description="COM_SECRETARY_SETTINGS_MAPS_DESC">
+		<field name="gMapsContacts" type="radio" class="btn-group secretary-group-radio" default="0" showon="mapProvider!:none" label="COM_SECRETARY_SUBJECTS" description="COM_SECRETARY_SETTINGS_MAPS_DESC">
 			<option value="1">JYES</option>
 			<option value="0">JNO</option>
 		</field>
-		<field name="gMapsLocations" type="radio" class="btn-group secretary-group-radio" default="0" label="COM_SECRETARY_LOCATIONS" description="COM_SECRETARY_SETTINGS_MAPS_DESC">
+		<field name="gMapsLocations" type="radio" class="btn-group secretary-group-radio" default="0" showon="mapProvider!:none" label="COM_SECRETARY_LOCATIONS" description="COM_SECRETARY_SETTINGS_MAPS_DESC">
 			<option value="1">JYES</option>
 			<option value="0">JNO</option>
 		</field>

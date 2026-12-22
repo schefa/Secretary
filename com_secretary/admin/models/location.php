@@ -213,9 +213,10 @@ class SecretaryModelLocation extends \Joomla\CMS\MVC\Model\AdminModel
 		}
 
 		// Geolocation
-		$coords = (!empty($data['location'])) ? \Secretary\Helpers\Locations::getCoords($data['street'], $data['zip'], $data['location'], $data['country'] ?? null) : array();
-		$data['lat'] = (isset($coords['lat'])) ? $coords['lat'] : 0.0;
-		$data['lng'] = (isset($coords['lng'])) ? $coords['lng'] : 0.0;
+		$stored = (!empty($data['id'])) ? Secretary\Database::getQuery('locations', (int) $data['id'], 'id', 'street,zip,location,country,lat,lng', 'loadObject', true) : null;
+		$position = \Secretary\Helpers\Locations::positionOnSave($data, $stored);
+		$data['lat'] = $position['lat'];
+		$data['lng'] = $position['lng'];
 
 		// Locations are shared by all businesses: the column only records
 		// where one was created, and an edit no longer moves it.

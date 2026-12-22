@@ -93,9 +93,12 @@ class SecretaryViewSubjects extends \Joomla\CMS\MVC\View\HtmlView
 			}
 		}
 
-		// The positions of the selected contacts on the map, looked up anew;
-		// the controller asks for the right to edit each of them
-		if ($this->state->params->get('gMapsContacts', 0) == 1 && ($this->canDo->get('core.edit') || $this->canDo->get('core.edit.own')))
+		// The positions of the selected contacts on the map, looked up anew
+		// with the map service of the settings; the controller asks for the
+		// right to edit each of them
+		if ($this->state->params->get('gMapsContacts', 0) == 1
+			&& \Secretary\Helpers\Locations::mapProvider() !== \Secretary\Helpers\Locations::MAP_NONE
+			&& ($this->canDo->get('core.edit') || $this->canDo->get('core.edit.own')))
 		{
 			$html[] = Secretary\Navigation::ToolbarItem('subjects.locate', 'COM_SECRETARY_SUBJECTS_LOCATE', true, 'default hidden-toolbar-btn', 'fa-map-marker');
 		}

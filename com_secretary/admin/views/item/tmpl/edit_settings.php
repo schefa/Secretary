@@ -113,23 +113,32 @@ $user = \Secretary\Joomla::getUser();
                 	<td><div class="secretary-desc"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SETTINGS_MAPS_PROVIDER_DESC')?></div></td>
                 </tr>
                 <?php
-                // The key only for Google Maps: the row follows the field's
-                // showon, as Joomla's own field layout would.
-                $keyField = $this->form->getField('gMapsAPI');
-                $keyShowOn = \Joomla\CMS\Form\FormHelper::parseShowOnConditions($keyField->showon, $keyField->formControl, $keyField->group);
+                // Rows that follow a showon, as Joomla's own field layout would:
+                // the note only for OpenStreetMap, the key only for Google Maps,
+                // the lists' maps only with a map service.
+                $providerField = $this->form->getField('mapProvider');
+                $showOn = function ($conditions) use ($providerField) {
+                    $parsed = \Joomla\CMS\Form\FormHelper::parseShowOnConditions($conditions, $providerField->formControl, $providerField->group);
+
+                    return ' data-showon="' . htmlspecialchars(json_encode($parsed), ENT_QUOTES, 'UTF-8') . '"';
+                };
                 \Joomla\CMS\Factory::getApplication()->getDocument()->getWebAssetManager()->useScript('showon');
                 ?>
-            	<tr data-showon="<?php echo htmlspecialchars(json_encode($keyShowOn), ENT_QUOTES, 'UTF-8'); ?>">
+            	<tr<?php echo $showOn('mapProvider:osm'); ?>>
+                	<td></td>
+                	<td colspan="2"><div class="alert alert-info mb-0"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SETTINGS_MAPS_OPENSTREETMAP_NOTE'); ?></div></td>
+                </tr>
+            	<tr<?php echo $showOn($this->form->getField('gMapsAPI')->showon); ?>>
                 	<td><?php echo $this->form->getLabel('gMapsAPI'); ?></td>
                 	<td><?php echo $this->form->getInput('gMapsAPI'); ?></td>
                 	<td><div class="secretary-desc"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SETTINGS_GOOGLEMAPS_API_KEY_DESC')?></div></td>
                 </tr>
-            	<tr>
+            	<tr<?php echo $showOn($this->form->getField('gMapsContacts')->showon); ?>>
                 	<td><?php echo $this->form->getLabel('gMapsContacts'); ?></td>
                 	<td><?php echo $this->form->getInput('gMapsContacts'); ?></td>
                 	<td><div class="secretary-desc"><?php echo \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_SETTINGS_MAPS_DESC',\Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECTS'));?></div></td>
                 </tr>
-            	<tr>
+            	<tr<?php echo $showOn($this->form->getField('gMapsLocations')->showon); ?>>
                 	<td><?php echo $this->form->getLabel('gMapsLocations'); ?></td>
                 	<td><?php echo $this->form->getInput('gMapsLocations'); ?></td>
                 	<td><div class="secretary-desc"><?php echo \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_SETTINGS_MAPS_DESC',\Joomla\CMS\Language\Text::_('COM_SECRETARY_LOCATIONS'));?></div></td>

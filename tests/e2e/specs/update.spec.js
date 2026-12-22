@@ -98,6 +98,12 @@ for (const [site, { name, update }] of Object.entries(WAYS)) {
             fs.appendFileSync(customCss(site), "\n/* the site's own */\n");
             // One of the e-mail templates that come with Secretary, changed by the site
             await db.run("UPDATE #__secretary_templates SET text = CONCAT(text, '<br>Edited') WHERE id = 7");
+            // A site that never chose a map service, one of them with a Google Maps key
+            const params = JSON.parse(await db.value("SELECT params FROM #__secretary_settings WHERE id = 1"));
+            delete params.mapProvider;
+            await db.run("UPDATE #__secretary_settings SET params = ? WHERE id = 1", [
+                JSON.stringify({ ...params, gMapsAPI: site === "updated" ? "a-key" : "" }),
+            ]);
 
             // The old release's warnings are not what this is about.
             phpErrors(site);
@@ -160,6 +166,11 @@ for (const [site, { name, update }] of Object.entries(WAYS)) {
                 [9, "Payment reminder with fee"],
             ]);
             expect(await db.count("templates", "language = 'en-GB'")).toBe(8);
+        });
+
+        test("a site that never chose a map service keeps Google Maps with its key, else has none", async () => {
+            const params = JSON.parse(await db.value("SELECT params FROM #__secretary_settings WHERE id = 1"));
+            expect(params.mapProvider).toBe(site === "updated" ? "google" : "none");
         });
 
         test("every permission entry has its place", async () => {

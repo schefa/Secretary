@@ -60,6 +60,16 @@ class SecretaryControllerSubjects extends Secretary\Controller\Admin
 	{
 		\Joomla\CMS\Session\Session::checkToken() or jexit(\Joomla\CMS\Language\Text::_('JINVALID_TOKEN'));
 
+		$this->setRedirect(\Joomla\CMS\Router\Route::_($this->redirect_url, false));
+
+		// Without a map service no address is looked up
+		if (\Secretary\Helpers\Locations::mapProvider() === \Secretary\Helpers\Locations::MAP_NONE)
+		{
+			$this->setMessage(\Joomla\CMS\Language\Text::_('COM_SECRETARY_SETTINGS_MAPS_NONE_CHOSEN'), 'warning');
+
+			return;
+		}
+
 		$ids     = \Secretary\Database::ids($this->input->post->get('cid', array(), 'array'));
 		$db      = \Secretary\Database::getDBO();
 		$located = 0;

@@ -630,3 +630,9 @@ Kind regards
 </table>
 </div>', "header", "footer", "css", "dpi", "format", "margins", "fields", 0, 'en-GB', "id"
 FROM "#__secretary_templates" WHERE "id" = 9 AND "language" = 'de-DE' AND md5("text") = '3f7e972462c02df3a8f1f7d146453256' AND COALESCE("header", '') = '' AND COALESCE("footer", '') = '' AND NOT EXISTS (SELECT 1 FROM "#__secretary_templates" "t" WHERE "t"."translation_of" = 9 AND "t"."language" = 'en-GB');
+
+-- The map service: none unless the site chooses one. A site that never chose
+-- one keeps Google Maps if it has its key (the only service before 4.6.0) and
+-- has none otherwise. Can run again: afterwards every site has one.
+UPDATE "#__secretary_settings" SET "params" = CAST(CAST("params" AS jsonb) || jsonb_build_object('mapProvider', CASE WHEN COALESCE(CAST("params" AS jsonb) ->> 'gMapsAPI', '') <> '' THEN 'google' ELSE 'none' END) AS text)
+WHERE "id" = 1 AND CAST("params" AS jsonb) -> 'mapProvider' IS NULL;

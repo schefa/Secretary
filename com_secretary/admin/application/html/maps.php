@@ -19,7 +19,8 @@ use Secretary\Helpers\Locations;
 /**
  * The map above the contacts and the locations list, with a marker for each
  * record of the page that has coordinates, from the map service of the
- * settings: OpenStreetMap, or Google Maps with an API key.
+ * settings: OpenStreetMap, or Google Maps with an API key. Without a map
+ * service there is none.
  */
 class Maps
 {
@@ -32,8 +33,16 @@ class Maps
      */
     public static function show($items, $type = 'contacts')
     {
+        $provider = Locations::mapProvider();
+
+        // No map service chosen: no map, nothing loaded from elsewhere
+        if ($provider === Locations::MAP_NONE)
+        {
+            return '';
+        }
+
         $points = self::points($items, $type);
-        $google = Locations::mapProvider() === Locations::MAP_GOOGLE;
+        $google = $provider === Locations::MAP_GOOGLE;
 
         // Google without its key finds no position either: the hint, also for
         // a page without markers

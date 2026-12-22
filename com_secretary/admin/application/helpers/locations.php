@@ -25,22 +25,91 @@ class Locations
 	);
 
 	/**
-	 * Map services of the setting "mapProvider"
+	 * Map services of the setting "mapProvider". With none, no address leaves
+	 * the site and no list shows a map.
 	 */
+	public const MAP_NONE = 'none';
 	public const MAP_OPENSTREETMAP = 'osm';
 	public const MAP_GOOGLE = 'google';
 
 	/**
+	 * The parts of an address that place it on the map
+	 */
+	private const ADDRESS_PARTS = array('street', 'zip', 'location', 'country');
+
+	/**
 	 * The map service of the settings, for the maps and the coordinates of
-	 * addresses: OpenStreetMap unless Google Maps is chosen.
+	 * addresses: none unless one is chosen (see providerOf()).
 	 *
-	 * @return string self::MAP_OPENSTREETMAP or self::MAP_GOOGLE
+	 * @return string self::MAP_NONE, self::MAP_OPENSTREETMAP or self::MAP_GOOGLE
 	 */
 	public static function mapProvider()
 	{
-		$provider = \Secretary\Application::parameters()->get('mapProvider', self::MAP_OPENSTREETMAP);
+		return self::providerOf(\Secretary\Application::parameters()->get('mapProvider'));
+	}
 
-		return ($provider === self::MAP_GOOGLE) ? self::MAP_GOOGLE : self::MAP_OPENSTREETMAP;
+	/**
+	 * The map service a stored setting names: a site that chose none, or
+	 * none it knows, uses none.
+	 *
+	 * @param mixed $value the setting "mapProvider" as stored
+	 * @return string self::MAP_NONE, self::MAP_OPENSTREETMAP or self::MAP_GOOGLE
+	 */
+	public static function providerOf($value)
+	{
+		return in_array($value, array(self::MAP_OPENSTREETMAP, self::MAP_GOOGLE), true) ? $value : self::MAP_NONE;
+	}
+
+	/**
+	 * The position a contact or a location is saved with: looked up with the
+	 * map service of the settings. Without one, the stored position stays as
+	 * long as the address does, a changed address has none.
+	 *
+	 * @param array       $data   the record as it is saved (street, zip, location, country)
+	 * @param object|null $stored the record as stored, with lat and lng; null for a new one
+	 * @return array lat and lng, 0 for none
+	 */
+	public static function positionOnSave(array $data, $stored = null)
+	{
+		if (self::mapProvider() === self::MAP_NONE)
+		{
+			return self::keptPosition($data, $stored);
+		}
+
+		$coords = (!empty($data['location'])) ? self::getCoords($data['street'] ?? null, $data['zip'] ?? null, $data['location'], $data['country'] ?? null) : array();
+
+		return array('lat' => $coords['lat'] ?? 0.0, 'lng' => $coords['lng'] ?? 0.0);
+	}
+
+	/**
+	 * The stored position of a record saved without a map service: kept if
+	 * its address is the same, else none. A part the save does not include
+	 * stays as stored.
+	 *
+	 * @param array       $data   the record as it is saved
+	 * @param object|null $stored the record as stored, with lat and lng
+	 * @return array lat and lng, 0 for none
+	 */
+	public static function keptPosition(array $data, $stored)
+	{
+		$none = array('lat' => 0.0, 'lng' => 0.0);
+
+		if (empty($stored))
+		{
+			return $none;
+		}
+
+		$stored = (object) $stored;
+
+		foreach (self::ADDRESS_PARTS as $part)
+		{
+			if (array_key_exists($part, $data) && trim((string) $data[$part]) !== trim((string) ($stored->$part ?? '')))
+			{
+				return $none;
+			}
+		}
+
+		return array('lat' => (float) ($stored->lat ?? 0), 'lng' => (float) ($stored->lng ?? 0));
 	}
 
 	/**
@@ -50,10 +119,18 @@ class Locations
 	 * @param string $zip
 	 * @param string $location
 	 * @param string $country
-	 * @return array latitude and longitude, empty when the address was not found
+	 * @return array latitude and longitude, empty when the address was not
+	 *               found and without a map service
 	 */
 	public static function getCoords($street = NULL, $zip = NULL, $location = NULL, $country = NULL)
 	{
+		$provider = self::mapProvider();
+
+		if ($provider === self::MAP_NONE)
+		{
+			return array();
+		}
+
 		// Stored HTML-encoded, sent as typed
 		$address = array_map(
 			function ($part) {
@@ -66,7 +143,7 @@ class Locations
 		// cannot reach the service gives up after a few seconds.
 		try
 		{
-			$place = (self::mapProvider() === self::MAP_GOOGLE) ? self::geocodeGoogle($address) : self::geocodeOpenStreetMap($address);
+			$place = ($provider === self::MAP_GOOGLE) ? self::geocodeGoogle($address) : self::geocodeOpenStreetMap($address);
 		}
 		catch (\Exception $e)
 		{

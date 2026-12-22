@@ -331,7 +331,7 @@ CREATE TABLE IF NOT EXISTS `#__secretary_settings` (
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8;
 
 INSERT IGNORE INTO `#__secretary_settings` (`id`, `params`, `rules`) VALUES
-(1, '{"templateColor":"white","pdf":"0","entitySelect":"0","numberformat":"0","currencyformat":"0","accessMissingNote":"0","cache":"1","gMapsAPI":"","gMapsContacts":"1","gMapsLocations":"1","activityCreated":"1","activityEdited":"0","activityDeleted":"1","documentExt":"jpeg,jpg,png,gif,pdf,doc,docx,odt","documentSize":"2500000","products_columns":["priceCost","quantityBought","totalBought","priceSale","quantity","total"],"contacts_columns":["category","street","zip","location"],"documents_frontend":"0","filterList":"1","messages_unread":"9","messages_chat":"1","messages_waitMsg":"3000","messages_waitPing":"10000"}', '');
+(1, '{"templateColor":"white","pdf":"0","entitySelect":"0","numberformat":"0","currencyformat":"0","accessMissingNote":"0","cache":"1","mapProvider":"none","gMapsAPI":"","gMapsContacts":"1","gMapsLocations":"1","activityCreated":"1","activityEdited":"0","activityDeleted":"1","documentExt":"jpeg,jpg,png,gif,pdf,doc,docx,odt","documentSize":"2500000","products_columns":["priceCost","quantityBought","totalBought","priceSale","quantity","total"],"contacts_columns":["category","street","zip","location"],"documents_frontend":"0","filterList":"1","messages_unread":"9","messages_chat":"1","messages_waitMsg":"3000","messages_waitPing":"10000"}', '');
 
 -- --------------------------------------------------------
 
