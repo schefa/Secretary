@@ -57,9 +57,13 @@ class SecretaryModelDocuments extends \Joomla\CMS\MVC\Model\ListModel
         $this->app        = \Secretary\Joomla::getApplication();
         $this->user       = \Secretary\Joomla::getUser();
         $this->business   = Secretary\Application::company();
-        $this->catId      = $this->app->input->getInt('catid', 0);
-        $this->currencyId = $this->app->input->getVar('currency');
-        $this->locationid = $this->app->input->getInt('location', 0);
+
+        // A contact's documents (see the contact's page) are all of them, of
+        // every category, location and currency: the request is the page's
+        $contact          = !empty($this->contact_ids);
+        $this->catId      = $contact ? null : $this->app->input->getInt('catid', 0);
+        $this->currencyId = $contact ? null : $this->app->input->getVar('currency');
+        $this->locationid = $contact ? 0 : $this->app->input->getInt('location', 0);
 
         if ($this->app->isClient('site'))
 		{
@@ -75,6 +79,20 @@ class SecretaryModelDocuments extends \Joomla\CMS\MVC\Model\ListModel
 
     protected function populateState($ordering = null, $direction = null)
     {
+        // A contact's documents: all of them, newest first, on one page. The
+        // documents list's filters, sorting and page are kept in the session
+        // and are not read for them.
+        if (!empty($this->contact_ids))
+        {
+            $this->setState('list.ordering', 'a.created');
+            $this->setState('list.direction', 'desc');
+            $this->setState('list.start', 0);
+            $this->setState('list.limit', 0);
+            $this->setState('params', Secretary\Application::parameters());
+
+            return;
+        }
+
         parent::populateState('a.created', 'desc');
 
         $search = $this->getUserStateFromRequest($this->context . '.filter.search', 'filter_search');
