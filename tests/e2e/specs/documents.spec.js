@@ -159,6 +159,19 @@ test("documents saved unchanged keep their totals and line items", async ({ db, 
     }
 });
 
+test("the office chosen for a document stays chosen, also through the next save", async ({ db, adminPage: page }) => {
+    const office = page.locator("#jform_office");
+
+    await page.secretary("task=document.edit&id=2&catid=2");
+    await page.selectOption("#jform_office", "1");
+    expect(await apply(page)).toContain("Successfully saved");
+    await expect(office).toHaveValue("1");
+
+    expect(await apply(page)).toContain("Successfully saved");
+    await expect(office).toHaveValue("1");
+    expect(Number(await db.field("documents", 2, "office"))).toBe(1);
+});
+
 test("a document without line items is saved with totals of 0", async ({ as, db }) => {
     const reply = await (
         await as("admin")

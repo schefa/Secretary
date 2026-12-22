@@ -231,7 +231,12 @@ class SecretaryModelDocument extends \Joomla\CMS\MVC\Model\AdminModel
 
 			$item->rabatt = (empty($item->rabatt)) ? 0 : $item->rabatt;
 			$item->catid = (empty($item->catid)) ? $this->catid : $item->catid;
-			$item->office = (empty($item->locationId)) ? $this->locationId : $item->office;
+
+			// A document without an office gets the one of the list it is made from
+			if (empty($item->office) && !empty($this->locationId))
+			{
+				$item->office = $this->locationId;
+			}
 
 			// Currency
 			if (!isset($item->currency) && !empty($this->locationId))

@@ -9,6 +9,7 @@
 defined( '_JEXEC' ) or die( 'Restricted access' );
 
 $stateTitle = Secretary\Database::getQuery('status', $this->item->state,'id','title','loadResult');
+$officeTitle = !empty($this->item->office) ? Secretary\Database::getQuery('locations', (int) $this->item->office, 'id', 'title', 'loadResult') : '';
 $taxTypesOptions = array( 0 => 'COM_SECRETARY_NONE', 1 => 'COM_SECRETARY_INKLUSIV', 2 => 'COM_SECRETARY_EXKLUSIV');
 ?>
 
@@ -258,7 +259,7 @@ $taxTypesOptions = array( 0 => 'COM_SECRETARY_NONE', 1 => 'COM_SECRETARY_INKLUSI
                 </div>
                 <div class="control-group">
                     <div class="control-label"><?php echo $this->form->getLabel('office');?></div>
-                    <div class="fullwidth secretary-controls controls"><?php echo $this->item->office; ?></div>
+                    <div class="fullwidth secretary-controls controls"><?php echo !empty($officeTitle) ? $this->escape($officeTitle) : \Joomla\CMS\Language\Text::_('COM_SECRETARY_NONE'); ?></div>
                 </div>
             </div>
             <div class="secretary-document-upload">
