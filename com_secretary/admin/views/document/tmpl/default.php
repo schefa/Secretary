@@ -41,10 +41,15 @@ $taxTypesOptions = array( 0 => 'COM_SECRETARY_NONE', 1 => 'COM_SECRETARY_INKLUSI
             <li class="nav-item">
                 <a class="nav-link" href="#more" role="tab" data-bs-toggle="tab"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TAB_ERWEITERT', true); ?></a>
             </li>
+            <?php if ($this->item->template > 0)
+            {
+                // The preview the documents list shows, with its print button
+                ?>
             <li class="nav-item">
-                <?php // Not a tab: as one, it closed the open tab before printing it ?>
-                <a class="btn btn-link" href="#" onclick="window.print();return false;"><img src="<?php echo SECRETARY_MEDIA_PATH; ?>/images/document_print_preview-20.png" />&nbsp;<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRINT_THIS_PREVIEW'); ?></a>
+                <a class="btn btn-link" data-joomla-dialog='{"popupType": "iframe", "src": "<?php echo Secretary\Route::create('document', array('layout' => 'preview', 'tmpl' => 'component', 'id' => $this->item->id)); ?>"}'><img src="<?php echo SECRETARY_MEDIA_PATH; ?>/images/document_print_preview-20.png" />&nbsp;<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRINT_THIS_PREVIEW'); ?></a>
             </li>
+            <?php } ?>
+
             <?php if (\Secretary\Helpers\ERechnung::isAvailable($this->item))
             {
                 ?>

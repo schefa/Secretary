@@ -8,66 +8,72 @@
 
 defined( '_JEXEC' ) or die( 'Restricted access' );
 
-$doc = \Joomla\CMS\Factory::getDocument();
+$template = $this->defaultTemplate ?? null;
 
-$margins = explode(";",$this->defaultTemplate->margins);
+// The template's margins in millimetres, left, right, top and bottom, as its PDF takes them
+$parts = isset($template->margins) ? explode(';', (string) $template->margins) : array();
+$margins = array();
+
+foreach (array(15, 15, 10, 10) as $i => $default)
+{
+	$margins[$i] = (isset($parts[$i]) && is_numeric(trim($parts[$i]))) ? (float) trim($parts[$i]) : $default;
+}
 ?>
 
-<div id = "scoped-content">  
-<style type="text/css" media="print">
-@media print {
-  body * {
-    visibility: hidden;
-  }
-  #section-to-print, #section-to-print * {
-    visibility: visible;
-  }
-  #section-to-print {
-    position: absolute;
-    left: 0;
-    top: 0;
-	width: 100%;
-      all: initial;
-      * {
-        all: unset;
-      }
-  }
+<?php if (isset($template))
+{
+    // The template's own styles, on the screen as on paper: the preview shows what a print gives
+    ?>
+    <style>
+    <?php echo $template->css; ?>
+    </style>
+<?php } ?>
+<style media="print">
+/* On paper the template's margins are the page's, and the preview has no heading,
+   nor the border the colour scheme gives the page's right-hand edge */
+@page {
+	margin: <?php echo $margins[2]; ?>mm <?php echo $margins[1]; ?>mm <?php echo $margins[3]; ?>mm <?php echo $margins[0]; ?>mm;
 }
-#section-to-print {
-  all: initial;
-  * {
-    all: unset;
-  }
+.secretary-modal-top {
+	display: none;
 }
-<?php echo $this->defaultTemplate->css; ?>
+html body {
+	border: 0;
+}
+.secretary-preview-page {
+	padding-left: 0 !important;
+	padding-right: 0 !important;
+}
 </style>
 
-
-</div>
 <div class="secretary-modal-top">
-   <?php /*?> <button onclick="window.print()">Drucken</button><?php */?>
     <h3><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PREVIEW'); ?></h3>
+
+    <?php if (isset($template))
+    {
+        // In a dialog this button moves into its header, left of the close button
+        ?>
+    <button type="button" class="btn btn-primary btn-sm" data-secretary-print data-dialog-header-button><span class="fa fa-print" aria-hidden="true"></span> <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRINT'); ?></button>
+    <?php } ?>
 </div>
 
-<div class="secretary-modal-contentt">
 <div id="section-to-print">
 
-	<div style="padding-left:<?php echo $margins[0]?>mm;padding-right:<?php echo $margins[1]?>mm;">
+	<div class="secretary-preview-page" style="padding-left:<?php echo $margins[0]?>mm;padding-right:<?php echo $margins[1]?>mm;">
 
-    <?php if (isset($this->defaultTemplate))
+    <?php if (isset($template))
     {
         ?>
-        <?php echo \Secretary\Helpers\Templates::transformText($this->defaultTemplate->header, array('subject'=>$this->item->subjectid), $this->item->templateInfoFields ); ?>
-        
+        <?php echo \Secretary\Helpers\Templates::transformText($template->header, array('subject'=>$this->item->subjectid), $this->item->templateInfoFields ); ?>
+
 		<div style="padding-top:<?php echo $margins[2]?>mm;padding-bottom:<?php echo $margins[3]?>mm">
-        <?php echo \Secretary\Helpers\Templates::transformText($this->defaultTemplate->text, array('subject'=>$this->item->subjectid), $this->item->templateInfoFields ); ?>
+        <?php echo \Secretary\Helpers\Templates::transformText($template->text, array('subject'=>$this->item->subjectid), $this->item->templateInfoFields ); ?>
         </div>
-        <?php echo \Secretary\Helpers\Templates::transformText($this->defaultTemplate->footer, array('subject'=>$this->item->subjectid), $this->item->templateInfoFields ); ?>
+        <?php echo \Secretary\Helpers\Templates::transformText($template->footer, array('subject'=>$this->item->subjectid), $this->item->templateInfoFields ); ?>
     <?php }
     else
     {
         echo '<div class="alert alert-warning">'. \Joomla\CMS\Language\Text::_('COM_SECRETARY_EMAIL_NOTEMPLATE'). '</div>'; } ?>
-    
+
     </div>
-</div>
 </div>

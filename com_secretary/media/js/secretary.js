@@ -722,12 +722,27 @@ function clearRelocatedFooter(dialogFooter) {
     delete dialogFooter.dataset.secretaryRelocated;
 }
 
-// Only the headline moves into the header; a redundant custom close button
-// (used by the inline batch dialogs) is dropped since the native
+// The headline moves into the header, and buttons marked
+// data-dialog-header-button go left of its close button; a redundant custom
+// close button (used by the inline batch dialogs) is dropped since the native
 // joomla-dialog close button already covers that.
 function relocateToDialogHeader(modalTop, dialogHeader) {
-    if (!modalTop || !dialogHeader) {
+    if (!dialogHeader) {
         return;
+    }
+    // A previous load's buttons acted on a page that is gone
+    dialogHeader.querySelectorAll("[data-dialog-header-button]").forEach(function (el) {
+        el.remove();
+    });
+    if (!modalTop) {
+        return;
+    }
+    var holder = dialogHeader.querySelector(".buttons-holder");
+    if (holder) {
+        var close = holder.querySelector("[data-button-close]");
+        modalTop.querySelectorAll("[data-dialog-header-button]").forEach(function (button) {
+            holder.insertBefore(button, close);
+        });
     }
     var headline = modalTop.querySelector("h1, h2, h3, h4");
     if (headline) {
@@ -783,6 +798,18 @@ document.addEventListener("joomla:updated", function (event) {
     bindSelectionButtons(modalBottom);
     relocateToDialogHeader(target.querySelector(".secretary-modal-top"), dialogHeader);
     relocateToDialogFooter(modalBottom, dialogFooter);
+});
+
+// A print button prints its own page. Bound here, in that page's window, it
+// still prints the page alone once moved into the header of the dialog that
+// shows the page in a frame.
+jQuery(document).ready(function () {
+    document.querySelectorAll("[data-secretary-print]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            window.focus();
+            window.print();
+        });
+    });
 });
 
 // Iframe dialogs (email/preview popups): this script also runs inside the
