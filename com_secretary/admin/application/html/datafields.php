@@ -18,9 +18,9 @@ class Datafields
 	{
 		return '
 <div class="field-item" style="display:none;">
+	<span class="field-item-key">##hard##</span>
 	<div class="field-item-title secretary-tooltip">
         <span class="tooltip-toggle">##description##</span>
-		<span class="pull-left">##hard##</span>
 		<input id="jform_fields_##counter##_id" type="hidden" class="form-control" name="jform[fields][##counter##][id]" value="##id##" />
 		<input id="jform_fields_##counter##_hard" type="hidden" class="form-control" name="jform[fields][##counter##][hard]" value="##hard##" />
 		<input id="jform_fields_##counter##_title" type="text" value="##title##" class="form-control" name="jform[fields][##counter##][title]" placeholder="' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_FIELD_KEY') . '" />

@@ -157,23 +157,24 @@ $user = \Secretary\Joomla::getUser();
                             </script>
                         </div>
                         <?php } ?>
-                        
+
                     </div>
-                        <hr />
-                        
-                        <div class="fullwidth">
-                            <h3><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FIELDS'); ?></h3>
-                            
-                            <div class="fields-items"></div>
-                            <div class="field-add-container clearfix">
-                                <?php echo Secretary\HTML::_('datafields.listOptions', 'subjects' ); ?>
-                                <div id="field-add" counter="<?php echo 0 + ($this->datafields['count'] ?? 0); ?>"><span class="fa fa-plus"></span> <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NEW'); ?></div>
-                            </div>
-                            
-                        </div>
-                        
+
                 </div>
-                
+
+                <hr />
+
+                <div class="fullwidth">
+                    <h3><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FIELDS'); ?></h3>
+
+                    <div class="fields-items"></div>
+                    <div class="field-add-container clearfix">
+                        <?php echo Secretary\HTML::_('datafields.listOptions', 'subjects' ); ?>
+                        <div id="field-add" counter="<?php echo 0 + ($this->datafields['count'] ?? 0); ?>"><span class="fa fa-plus"></span> <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NEW'); ?></div>
+                    </div>
+
+                </div>
+
                 <hr />
                 
             </div>
