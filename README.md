@@ -1,7 +1,9 @@
-# Secretary ![Static Badge](https://img.shields.io/badge/remastered-559953)
+# Secretary
 
-[![Release](https://github.com/schefa/Secretary/actions/workflows/release.yml/badge.svg)](https://github.com/schefa/Secretary/actions/workflows/release.yml)
 [![Latest release](https://img.shields.io/github/v/release/schefa/Secretary)](https://github.com/schefa/Secretary/releases/latest)
+[![Release](https://github.com/schefa/Secretary/actions/workflows/release.yml/badge.svg)](https://github.com/schefa/Secretary/actions/workflows/release.yml)
+
+![The documents list of Secretary](docs/images/documents-list.png)
 
 Secretary is a Joomla CMS component that allows you to manage your digital office locally or from anywhere. Create invoices, offers, manage master data of your clients, observe products trends, manage events and project and much more.
 

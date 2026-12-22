@@ -4,7 +4,9 @@
 
 ![Products list](images/products-list.png)
 
-Toolbar: *New: Product*, *Batch*, and *Buy* / *Sell* - both create a new document pre-filled with the selected products as line items, tagged for that direction (purchasing vs. sales usage). Batch, Buy and Sell show only while at least one product is selected.
+Toolbar: *New: Product*, *Batch*, and *Buy* / *Sell* - both create a new document pre-filled with the selected products as line items, tagged for that direction (purchasing vs. sales usage). Batch, Buy and Sell show only while at least one product is selected. *Create Document* on the right opens a new, empty document of the chosen category.
+
+Products are kept per year: the year selector next to the search shows a year's products with what its documents sold and bought.
 
 The *Warehouses* link (next to *Categories*) tracks stock across locations. An A-Z bar filters the list by the first letter of the title, within the chosen category, as in [Contacts](contacts.md). Like Contacts, the list's columns are configurable via *Custom columns* - separate Input columns (Cost Price, Total bought quantity, ...) and Output columns (Sales Price, Total sold quantity, ...).
 

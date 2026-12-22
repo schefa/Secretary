@@ -11,7 +11,7 @@
 |---|---|
 | New: *\<Category\>* | Creates a new document in the current category (e.g. "New: Invoice") |
 | Batch | Bulk-edit selected documents (e.g. move to another category, change status) via a dialog |
-| Update product data | Refreshes selected documents' line items from the current product prices/descriptions |
+| Update product data | Counts the line items of the selected documents into the [Products](products.md) again (see *Product usage* below) |
 | Delete | Removes the selected documents |
 | Check-In | Releases a document that's stuck "checked out" (e.g. after a crashed edit session). Your own locks always; someone else's only with *Edit* on documents, or with *Edit Own* on documents you created |
 
@@ -25,7 +25,16 @@
 
 **Status**: each document has a toggleable state shown in the Status column (e.g. *Open* for an unpaid invoice); click it to mark as done/paid.
 
+**Exceeded payday**: above the list, the documents of the page whose deadline has passed and that are not fully paid. *paid-up* there sets a document's paid amount to its total; its status stays as it is.
+
 The sidebar panel on the right lets you filter the list by date range, office, currency, and status, and shows a running total (e.g. "Open: 595.00 €") for whatever's currently filtered. A click on a status in the list updates the totals at once. Search filters by document number, title, or contact name.
+
+## A document's page
+
+*Show* in the list opens the document's page: its **Details** (contact, date, number, line items, totals, template, status and payment), the **Email** tab to send it (only with an e-mail address of the contact) and the **Extended** tab with the custom fields. Above the tabs:
+- **Print this Preview** - prints the open tab of the document's page, without the backend around it
+- **E-Invoice** - downloads an EN16931/XRechnung 3.0-compliant UBL invoice XML (Germany's e-invoicing standard). This needs no PDF library - it's built directly as XML - but does need the document to have a number, a contact, and at least one line item.
+- **PDF Preview & Print** - full PDF download (needs a [PDF library](pdf.md))
 
 ## Editing a document
 
@@ -36,11 +45,10 @@ The edit form is split into tabs:
 - **Extended** - additional custom fields configured under [Data Fields](settings.md).
 - **Permissions** - per-document Joomla ACL overrides, same mechanism as [Settings → Permissions](settings.md#permissions).
 
-**Line items**: each row has quantity, unit, product number, title, a free-text description, unit price, tax rate, and the computed sum. *New row* adds a blank line; a line item typed directly here (not picked from an existing product) is automatically saved as a new [Product](products.md) record too, so it's reusable next time. *Edit tax rates* lets you adjust the tax percentages available per row; *Add Item Number* and *New row: Document* are additional row-entry helpers. Below the table: net amount, tax (inclusive/exclusive toggle), total, currency, and a "discount to total" shortcut.
+**Line items**: each row has quantity, unit, product number, title, a free-text description, unit price, tax rate, and the computed sum. *New row* adds a blank line. *Edit tax rates* lets you adjust the tax percentages available per row; *Add Item Number* and *New row: Document* are additional row-entry helpers. Below the table: net amount, tax (inclusive/exclusive toggle), total, currency, and a "discount to total" shortcut.
 
-**Above the tabs**, once the document has been saved at least once:
-- **Print this Preview** - prints the open tab of the document's page, without the backend around it
-- **E-Invoice** - downloads an EN16931/XRechnung 3.0-compliant UBL invoice XML (Germany's e-invoicing standard). This needs no PDF library - it's built directly as XML - but does need the document to have a number, a contact, and at least one line item.
-- **PDF Preview & Print** - full PDF download (needs a [PDF library](pdf.md))
+**Product usage**: a document whose *Product usage* field says that it shrinks or grows your stock (the category can preset it, the Invoices category does) counts its lines into the [Products](products.md) of its year when it is saved: as sold or as bought, matched by the line's title. A title no product has yet creates one, so it's reusable next time.
+
+**Above the tabs**, once the document has been saved at least once: **Preview** (the document as it will be printed, in a popup), **Email** (with an e-mail address of the contact), **E-Invoice** (see above) and **PDF** (with a [PDF library](pdf.md) and a template).
 
 ← [Back to overview](index.md)
