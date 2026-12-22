@@ -91,6 +91,7 @@ class SecretaryTableDocument extends \Joomla\CMS\Table\Table
 		$subtotalRow = array(0 => 0);
 		$totalRow = array(0 => 0);
 		$position = 0;
+		$leftOut = 0;
 
 		// The product usage as the form posts it: a new document's form starts
 		// with its category's, and "none" is a choice too.
@@ -123,13 +124,24 @@ class SecretaryTableDocument extends \Joomla\CMS\Table\Table
 			{
 				if (isset($product['id']) && $product['id'] > 0)
 				{
-					$itemsRow[$position]['id'] = intval($product['id']);
-					$itemsRow[$position]['subjectid'] = intval($product['subjectid']);
-					$itemsRow[$position]['title'] = htmlentities(trim($product['title']));
-					$itemsRow[$position]['created'] = htmlentities($product['created']);
-					$itemsRow[$position]['deadline'] = htmlentities($product['deadline']);
+					// A line naming another document takes its number and amounts:
+					// only of one the user may see, of the active business. The id
+					// comes from the request, the form offers no others.
+					$result = Secretary\Database::getQuery('documents', (int) $product['id']);
 
-					$result = Secretary\Database::getQuery('documents', $itemsRow[$position]['id']);
+					if (empty($result) || !\Secretary\Helpers\Access::canSee('document', $result))
+					{
+						$leftOut++;
+
+						continue;
+					}
+
+					$itemsRow[$position]['id'] = (int) $result->id;
+					$itemsRow[$position]['subjectid'] = intval($product['subjectid'] ?? 0);
+					$itemsRow[$position]['title'] = htmlentities(trim($product['title'] ?? ''));
+					$itemsRow[$position]['created'] = htmlentities($product['created'] ?? '');
+					$itemsRow[$position]['deadline'] = htmlentities($product['deadline'] ?? '');
+
 					$document = array();
 					\Secretary\Helpers\Documents::getDocumentsPrepareRow($document, $result);
 
@@ -138,8 +150,8 @@ class SecretaryTableDocument extends \Joomla\CMS\Table\Table
 					$itemsRow[$position]['total'] = floatval($document['total']);
 					$itemsRow[$position]['tax'] = floatval($document['tax']);
 
-					$subtotalRow[$position] += $itemsRow[$position]['subtotal'];
-					$totalRow[$position] += $itemsRow[$position]['total'];
+					$subtotalRow[$position] = $itemsRow[$position]['subtotal'];
+					$totalRow[$position] = $itemsRow[$position]['total'];
 				}
                 else
 				{
@@ -177,6 +189,11 @@ class SecretaryTableDocument extends \Joomla\CMS\Table\Table
 				}
 				$position++;
 			}
+		}
+
+		if ($leftOut > 0)
+		{
+			\Secretary\Joomla::getApplication()->enqueueMessage(\Joomla\CMS\Language\Text::plural('COM_SECRETARY_DOCUMENT_LINES_LEFT_OUT', $leftOut), 'warning');
 		}
 
 		// Make sure no redudant data documents if($data['fields']['pUsage'] == 0) unset($data['fields']['pUsage']);

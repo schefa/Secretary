@@ -132,6 +132,27 @@ test.describe("records of other users", () => {
         expect(await db.field("tasks", 2, "projectID")).toBe(3);
     });
 
+    test("a document lists as its lines only documents the user may see", async ({ as, db }) => {
+        // A line naming a document takes that document's number and amounts
+        const line = (id) => ({ id, subjectid: 2, title: `Document ${id}`, created: "2026-01-01", deadline: "" });
+        const staff = await as("staff");
+        const reply = await staff.save("task=document.add&catid=2", "document.apply", {
+            title: "Reminder by staff",
+            subjectid: 2,
+            subject: { 1: "Stan Staff" },
+            // The Super User's, one of the other business, and staff's own
+            items: [line(1), line(100), line(2)],
+        });
+
+        const [[items, total]] = await db.rows(
+            "SELECT items, total FROM #__secretary_documents WHERE title = 'Reminder by staff'",
+        );
+        const lines = Object.values(JSON.parse(items)).map(({ id, nr, total }) => [id, nr, total]);
+        expect(lines, reply.messages).toEqual([[2, "R-2", 238]]);
+        expect(Number(total)).toBe(238);
+        expect(reply.messages).toContain("2 lines named a document you may not see and were left out.");
+    });
+
     test("the status button changes only what the user may change", async ({ as, db }) => {
         const editor = await as("editor");
         const staff = await as("staff");
