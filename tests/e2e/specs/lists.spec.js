@@ -107,7 +107,7 @@ test("the buttons for selected rows show only while a row is selected", async ({
     // Both lists have a column picker, whose chosen columns are checked boxes too.
     for (const [list, labels] of [
         ["view=subjects", ["Create Document", "Delete", "Batch"]],
-        ["view=products", ["Delete", "Batch"]],
+        ["view=products", ["Delete", "Batch", "Buy", "Sell"]],
     ]) {
         await page.secretary(list);
         const buttons = labels.map((label) => page.locator(".secretary-toolbar button", { hasText: label }));
@@ -131,4 +131,42 @@ test("the buttons for selected rows show only while a row is selected", async ({
         await all.click({ force: true });
         await shown(false, "all deselected");
     }
+});
+
+test("the column pickers show each box beside its label, in the lists and the settings", async ({
+    adminPage: page,
+}) => {
+    const besideTheirLabels = async (picker, where) => {
+        await page.waitForFunction(() => !jQuery(".chk_items_container:animated").length);
+        const items = await picker.locator(".chk_item").all();
+        expect(items.length, where).toBeGreaterThan(5);
+
+        for (const item of items) {
+            const box = await item.locator("input").boundingBox();
+            const label = await item.locator("label").boundingBox();
+            expect.soft(label.x, where).toBeGreaterThanOrEqual(box.x + box.width);
+            expect.soft(Math.abs(label.y + label.height / 2 - (box.y + box.height / 2)), where).toBeLessThan(6);
+            await expect.soft(item.locator("input"), where).toHaveCSS("opacity", "1");
+        }
+    };
+
+    for (const [list, picker] of [
+        ["view=subjects", "#subjects-columns"],
+        ["view=products", "#products-columns"],
+    ]) {
+        await page.secretary(list);
+        await page.locator(".custom-columns-btn").click();
+        await besideTheirLabels(page.locator(picker), list);
+    }
+
+    await page.secretary("view=item&id=1&layout=edit&extension=settings");
+    await page.locator("button[aria-controls], [role=tab]", { hasText: "Areas" }).first().click();
+
+    for (const picker of await page.locator(".chk_items_container").all()) {
+        await besideTheirLabels(picker, "settings");
+    }
+
+    // Products and contacts both have a category: each label its own box
+    const ids = await page.locator(".chk_items_container input").evaluateAll((boxes) => boxes.map((box) => box.id));
+    expect(new Set(ids).size).toBe(ids.length);
 });

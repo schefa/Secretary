@@ -24,24 +24,8 @@ class Number
             $numberformat = $params->get('numberformat', 0);
             $currencyformat = (int) $params->get('currencyformat', 0);
 
-            $result = 0;
-            
-            if (intval($numberformat) === 0)
-			{
-                $result = number_format(floatval($value), 2, '.', ',');
-            }
-            elseif (intval($numberformat) === 1)
-			{
-                $result = number_format(floatval($value), 2, '.', '');
-            }
-            elseif (intval($numberformat) === 2)
-			{
-                $result = number_format(floatval($value), 2, ',', '.');
-            }
-            elseif (intval($numberformat) === 3)
-			{
-                $result = number_format(floatval($value), 2, ',', '');
-            }
+            list($point, $thousands) = self::separators($numberformat);
+            $result = number_format(floatval($value), 2, $point, $thousands);
 
             if (!is_null($currencySymbol))
 			{
@@ -67,6 +51,60 @@ class Number
         }
         
         return self::$_numberformat['' . $value . '_' . $currencySymbol];
+    }
+
+    /**
+     * The separators of the setting "numberformat": the decimal point, then
+     * the thousands separator.
+     *
+     * @param   mixed  $numberformat  0: 1,234.56  1: 1234.56  2: 1.234,56  3: 1234,56
+     *
+     * @return  string[]
+     */
+    public static function separators($numberformat)
+    {
+        switch ((int) $numberformat)
+        {
+            case 1:
+                return array('.', '');
+            case 2:
+                return array(',', '.');
+            case 3:
+                return array(',', '');
+            default:
+                return array('.', ',');
+        }
+    }
+
+    /**
+     * A quantity in the number format of the settings, with as many decimals
+     * as it has, up to the four the columns store: 2, 1.5, 1,234.25.
+     *
+     * @param   mixed  $value
+     * @param   mixed  $numberformat  The setting, read when not given
+     *
+     * @return  string
+     */
+    public static function getQuantityFormat($value, $numberformat = null)
+    {
+        if ($numberformat === null)
+        {
+            $numberformat = \Secretary\Application::parameters()->get('numberformat', 0);
+        }
+
+        list($point, $thousands) = self::separators($numberformat);
+        $value    = round((float) $value, 4);
+        $decimals = 0;
+
+        while ($decimals < 4 && round($value, $decimals) != $value)
+        {
+            $decimals++;
+        }
+
+        $result = number_format($value, $decimals, $point, $thousands);
+
+        // No "-0" for a negative rest that rounds away
+        return $result === '-0' ? '0' : $result;
     }
 
     public static function transformAmount($value, $type = 'get', $currency = NULL, $null = NULL)

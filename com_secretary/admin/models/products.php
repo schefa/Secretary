@@ -30,6 +30,7 @@ class SecretaryModelProducts extends \Joomla\CMS\MVC\Model\ListModel
                 'title', 'a.title',
                 'year', 'a.year',
                 'nr', 'a.nr',
+                'entity', 'a.entity',
                 'taxRate', 'a.taxRate',
                 'quantityMin', 'a.quantityMin',
                 'quantityMax', 'a.quantityMax',
@@ -39,7 +40,9 @@ class SecretaryModelProducts extends \Joomla\CMS\MVC\Model\ListModel
                 'quantity', 'a.quantity',
                 'totalBought', 'a.totalBought',
                 'total', 'a.total',
-                'category', 'category'
+                'category', 'category',
+                'l.title',
+                'stock', 'stockValue'
             );
         }
 
@@ -95,6 +98,12 @@ class SecretaryModelProducts extends \Joomla\CMS\MVC\Model\ListModel
         // Join users
         $query->select("uc.name AS editor");
         $query->join("LEFT", $db->qn('#__users', 'uc') . ' ON uc.id=a.checked_out');
+
+        // The stock and its value at the sales price, which the list shows
+        // and sorts by: a counter nothing was booked on yet is null
+        $stock = '(COALESCE(a.quantityBought, 0) - COALESCE(a.quantity, 0))';
+        $query->select($stock . ' AS stock');
+        $query->select($stock . ' * COALESCE(a.priceSale, 0) AS stockValue');
 
         // Join locations
         $query->select("l.title as location");

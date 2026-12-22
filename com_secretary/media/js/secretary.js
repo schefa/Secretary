@@ -594,7 +594,7 @@ Secretary.printFields = function (fields) {
         $(".custom-columns-btn").click(function () {
             $(this).toggleClass("active");
             $(this).attr("aria-expanded", $(this).hasClass("active") ? "true" : "false");
-            $(".chk_items_container").slideToggle();
+            $("#" + $(this).attr("aria-controls")).slideToggle();
         });
 
         $(".secretary-status-button").click(function () {

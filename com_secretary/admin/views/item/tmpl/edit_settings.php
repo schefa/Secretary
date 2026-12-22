@@ -188,13 +188,13 @@ $user = \Secretary\Joomla::getUser();
                         
                         foreach (\Secretary\Helpers\Products::$selectedColumns as $key => $value)
                         {
-                            $str = '<div class="chk_item"><input id="chk_'.ucfirst($key).'" type="checkbox" name="jform[products_columns][]" value="'.$key .'" ';
+                            $str = '<div class="chk_item"><input id="chk_products_'.ucfirst($key).'" type="checkbox" name="jform[products_columns][]" value="'.$key .'" ';
                             
                             if (in_array($key,$acceptedProductsCols))
                             {
                             	$str .= " checked";
                             }
-                            $str .= ' /><label for="chk_'. ucfirst($key) . '">'. \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRODUCT_'.ucfirst($key)).'</label></div>';
+                            $str .= ' /><label for="chk_products_'. ucfirst($key) . '">'. \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRODUCT_'.ucfirst($key)).'</label></div>';
                             echo $str;
                         }
                         ?></div>
@@ -211,13 +211,13 @@ $user = \Secretary\Joomla::getUser();
                         
                         foreach (\Secretary\Helpers\Subjects::$selectedColumns as $key => $value)
                         {
-                            $str = '<div class="chk_item"><input id="chk_'.ucfirst($key).'" type="checkbox" name="jform[contacts_columns][]" value="'.$key .'" ';
+                            $str = '<div class="chk_item"><input id="chk_contacts_'.ucfirst($key).'" type="checkbox" name="jform[contacts_columns][]" value="'.$key .'" ';
                             
                             if (in_array($key,$acceptedContactsCols))
                             {
                             	$str .= " checked";
                             }
-                            $str .= ' /><label for="chk_'. ucfirst($key) . '">'. \Joomla\CMS\Language\Text::_('COM_SECRETARY_'.ucfirst($key)).'</label></div>';
+                            $str .= ' /><label for="chk_contacts_'. ucfirst($key) . '">'. \Joomla\CMS\Language\Text::_('COM_SECRETARY_'.ucfirst($key)).'</label></div>';
                             echo $str;
                         }
                         ?></div>

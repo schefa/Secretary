@@ -18,6 +18,12 @@ $category = (!empty($this->categoryId)) ? '&catid='.$this->categoryId : '&catid=
 
 $acceptedColumnsKeys = array_keys($this->acceptedColumns);
 
+// How each column shows its values: right-aligned in the number format of
+// the settings. A counter nothing was booked on yet is empty: zero.
+$moneyColumns    = array_flip(array('priceCost', 'totalBought', 'priceSale', 'total'));
+$quantityColumns = array_flip(array('quantityBought', 'quantity', 'quantityMin', 'quantityMax'));
+$numberColumns   = $moneyColumns + $quantityColumns + array_flip(array('id', 'year', 'taxRate'));
+
 $eingang = array_flip( array('priceCost','quantityBought','totalBought') );
 $ausgang = array_flip( array('priceSale','quantity','total') );
 $thPos = array('startEingang' => false, 'endEingang' => false, 'startAusgang' => false, 'endAusgang' => false,'endOther'=>false);
@@ -122,7 +128,7 @@ foreach ($acceptedColumnsKeys as $pos=>$col)
                     <?php echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', $documents, 'value', 'text');?>
                 </select>
                 </div>
-                <div id="add_document" class="btn btn-newentry"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NEW'); ?></div>
+                <button type="button" id="add_document" class="btn btn-newentry"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NEW'); ?></button>
                 <script>
                 (function($){
                     $('#add_document').click(function(){
@@ -164,7 +170,7 @@ foreach ($acceptedColumnsKeys as $pos=>$col)
         		
                     if ($need > 0)
                     {
-                        echo '<div class="products-needed">'.\Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_PRODUCTS_WATCH_ARE_NEEDED','<strong>' . $need . ' ' . \Secretary\Utilities\Text::html($item->entity) . '</strong>', '<strong>' . \Secretary\Utilities\Text::html($item->title) . '</strong>').'</div>';
+                        echo '<div class="products-needed">'.\Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_PRODUCTS_WATCH_ARE_NEEDED','<strong>' . Secretary\Utilities\Number::getQuantityFormat($need) . ' ' . \Secretary\Utilities\Text::html($item->entity) . '</strong>', '<strong>' . \Secretary\Utilities\Text::html($item->title) . '</strong>').'</div>';
                     }
                 }
 
@@ -174,7 +180,7 @@ foreach ($acceptedColumnsKeys as $pos=>$col)
 
                     if ($seed > 0)
                     {
-                        echo '<div class="products-toomuch">'.\Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_PRODUCTS_WATCH_TOO_MUCH','<strong>' . $seed . ' ' . \Secretary\Utilities\Text::html($item->entity . ' ' . $item->title) . '</strong>', number_format($item->quantityMax)).'</div>';
+                        echo '<div class="products-toomuch">'.\Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_PRODUCTS_WATCH_TOO_MUCH','<strong>' . Secretary\Utilities\Number::getQuantityFormat($seed) . ' ' . \Secretary\Utilities\Text::html($item->entity . ' ' . $item->title) . '</strong>', Secretary\Utilities\Number::getQuantityFormat($item->quantityMax)).'</div>';
                     }
                 }
             }
@@ -201,7 +207,7 @@ foreach ($acceptedColumnsKeys as $pos=>$col)
 
 		<div class="secretary-responsive">
 
-		<table class="table table-hover" id="documentsList">
+		<table class="table table-hover secretary-products-list" id="documentsList">
 			<thead>
 
 				<tr>
@@ -239,16 +245,16 @@ foreach ($acceptedColumnsKeys as $pos=>$col)
                     
                             foreach ($this->acceptedColumns as $key => $value)
                             {
-                                $css = (isset($this->items[0]->$key) && is_numeric($this->items[0]->$key)) ? 'right' : 'left';
+                                $css = isset($numberColumns[$key]) ? 'right' : 'left';
 
                                 if ($thPos['startEingang'] === $z || $thPos['startAusgang'] === $z )
                                 {
                                     $css .= ' products-list-summary';
                                 }
-                        
+
                                 ?>
-                    	<th class='nowrap <?php echo  $css ?>' >
-                                <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort',  'COM_SECRETARY_PRODUCT_'.$key, 'a.'.$key, $listDirn, $listOrder); ?>
+                    	<th class='<?php echo  $css ?>' >
+                                <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort',  'COM_SECRETARY_PRODUCT_'.$key, $this->sortColumn($key), $listDirn, $listOrder); ?>
                     	</th>
                                 <?php   
                                         $z++;
@@ -256,10 +262,10 @@ foreach ($acceptedColumnsKeys as $pos=>$col)
                             ?>
 
                     <th class='right products-list-summary'>
-                            <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort',  'COM_SECRETARY_QUANTITY', 'a.quantity', $listDirn, $listOrder); ?>
+                            <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort',  'COM_SECRETARY_QUANTITY', 'stock', $listDirn, $listOrder); ?>
                     </th>
                     <th class='right products-list-total-rest'>
-                    <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort',  'COM_SECRETARY_VALUE', 'a.total', $listDirn, $listOrder); ?>
+                    <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort',  'COM_SECRETARY_VALUE', 'stockValue', $listDirn, $listOrder); ?>
                     </th>
                     
 				</tr>
@@ -317,41 +323,46 @@ foreach ($acceptedColumnsKeys as $pos=>$col)
                     
                         foreach ($this->acceptedColumns as $key => $value)
                         {
-                            $css = (isset($this->items[0]->$key) && is_numeric($this->items[0]->$key)) ? 'right' : 'left';
-                        
+                            $css = isset($numberColumns[$key]) ? 'right nowrap' : 'left';
+
                             if ($thPos['startEingang'] === $x || $thPos['startAusgang'] === $x )
                             {
                                 $css .= ' products-list-summary';
                             }
-                        
+
                             ?>
                     	<td class="<?php echo $css?>">
                             <?php
-                            if (isset($item->$key))
+                            if (isset($moneyColumns[$key]))
                             {
-                                if (in_array($key,array('priceSale','totalBought','priceCost','total')))
-                                {
-                                    echo Secretary\Utilities\Number::getNumberFormat($item->$key, $currency);
-                                }
-                                elseif (in_array($key,array('quantityBought','quantity','quantityMax','quantityMin')))
-                                {
-                                                           echo Secretary\Utilities\Number::transformAmount($item->$key,'get','', '&mdash;');
-                                }
-                                else
-                                {
-                                                           echo \Secretary\Utilities\Text::html($item->$key);
-                                }
+                                echo Secretary\Utilities\Number::getNumberFormat((float) $item->$key, $currency);
+                            }
+                            elseif (isset($quantityColumns[$key]) || $key === 'taxRate')
+                            {
+                                echo Secretary\Utilities\Number::getQuantityFormat($item->$key);
+                            }
+                            elseif (isset($item->$key))
+                            {
+                                echo \Secretary\Utilities\Text::html($item->$key);
                             }
                             ?>
                     	</td>
-                                        <?php $x++; } ?>  
+                                        <?php $x++; } ?>
 
-                        <?php $bestandsMenge = $item->quantityBought - $item->quantity; ?>
-                        <?php $bestandsWert = $item->priceSale * $bestandsMenge; ?>
-                   	<td class="text-right products-list-summary"><?php  echo $bestandsMenge; ?></td>
-                    
-                    <td class="text-right products-list-total-rest nowrap">
-                        <?php echo Secretary\Utilities\Number::transformAmount($bestandsWert,'get', $currency, \Joomla\CMS\Language\Text::_('COM_SECRETARY_VALUE_WHAT_VK')); ?>
+                   	<td class="text-right products-list-summary nowrap"><?php echo Secretary\Utilities\Number::getQuantityFormat($item->stock); ?></td>
+
+                    <td class="text-right products-list-total-rest">
+                        <?php
+                        // Valued at the sales price: without one, there is no value to show
+                        if ((float) $item->priceSale == 0)
+                        {
+                            echo '<span class="text-muted">' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_VALUE_WHAT_VK') . '</span>';
+                        }
+                        else
+                        {
+                            echo '<span class="nowrap">' . Secretary\Utilities\Number::getNumberFormat((float) $item->stockValue, $currency) . '</span>';
+                        }
+                        ?>
                     </td>
                     
                 </tr>

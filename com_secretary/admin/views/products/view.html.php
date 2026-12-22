@@ -100,8 +100,8 @@ class SecretaryViewProducts extends \Joomla\CMS\MVC\View\HtmlView
 			
             if (isset($this->items[0]))
 			{
-    			$html[] = Secretary\Navigation::ToolbarItem('products.buy','COM_SECRETARY_BUY', true, 'default','fa-sign-in');
-    			$html[] = Secretary\Navigation::ToolbarItem('products.sell','COM_SECRETARY_SELL', true, 'default','fa-sign-out');
+    			$html[] = Secretary\Navigation::ToolbarItem('products.buy','COM_SECRETARY_BUY', true, 'default hidden-toolbar-btn','fa-sign-in');
+    			$html[] = Secretary\Navigation::ToolbarItem('products.sell','COM_SECRETARY_SELL', true, 'default hidden-toolbar-btn','fa-sign-out');
     		}
 		}
 
@@ -159,17 +159,36 @@ class SecretaryViewProducts extends \Joomla\CMS\MVC\View\HtmlView
 		");
 	}
     
+	/**
+	 * What a column of the list sorts by: its own field, or the title of the
+	 * category or warehouse it names.
+	 *
+	 * @param   string  $column  A key of Products::$selectedColumns
+	 *
+	 * @return  string
+	 */
+	public function sortColumn($column)
+	{
+		$joined = array('category' => 'category', 'location' => 'l.title');
+
+		return $joined[$column] ?? 'a.' . $column;
+	}
+
 	protected function getSortFields()
 	{
 	    $fields = array(
 			'a.title' => \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRODUCT_TITLE'),
 		);
-	    
+
         foreach ($this->acceptedColumns as $key => $t)
 		{
-	        $fields['a.'.$key] = \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRODUCT_'.$key);
+	        $fields[$this->sortColumn($key)] = \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRODUCT_'.$key);
 	    }
-		
+
+		$goods = \Joomla\CMS\Language\Text::_('COM_SECRETARY_VALUE_OF_GOODS') . ': ';
+		$fields['stock'] = $goods . \Joomla\CMS\Language\Text::_('COM_SECRETARY_QUANTITY');
+		$fields['stockValue'] = $goods . \Joomla\CMS\Language\Text::_('COM_SECRETARY_VALUE');
+
         return $fields;
 	}
 	
