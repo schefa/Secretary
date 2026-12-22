@@ -108,6 +108,7 @@ $listDirn	= $this->state->get('list.direction');
             }
             ?>
         
+		<div class="secretary-responsive">
 		<table class="table table-hover" id="documentsList">
 			<thead>
 				<tr>
@@ -184,6 +185,7 @@ $listDirn	= $this->state->get('list.direction');
 				<?php } ?>
 			</tbody>
 		</table>
+		</div>
 		<div class="secretary-list-footer">
 			<?php echo $this->pagination->getListFooter(); ?>
 		</div>

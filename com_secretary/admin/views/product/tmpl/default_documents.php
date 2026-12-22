@@ -15,7 +15,7 @@ echo '<h3 class="title">'. \Joomla\CMS\Language\Text::_('COM_SECRETARY_HISTORY')
 
 if (!empty($histories))
 {
-    echo '<table class="table table-hover">';
+    echo '<div class="secretary-responsive"><table class="table table-hover">';
     echo '<tr>';
     echo '<td>'.'</td>';
     echo '<td>'.\Joomla\CMS\Language\Text::_('COM_SECRETARY_DOCUMENT').'</td>';
@@ -46,7 +46,7 @@ if (!empty($histories))
             echo '</tr>';
         }
     }
-    echo '</table>';
+    echo '</table></div>';
 }
 
 echo '</div>';

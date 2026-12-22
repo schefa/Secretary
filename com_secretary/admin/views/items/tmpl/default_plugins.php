@@ -19,6 +19,7 @@ $features = array(
 ?>
 
 
+<div class="secretary-responsive">
 <table class="table table-hover" id="documentsList">
     <thead>
         <tr>
@@ -89,6 +90,7 @@ $features = array(
     </tbody>
 
 </table>
+</div>
 
 
 <hr />

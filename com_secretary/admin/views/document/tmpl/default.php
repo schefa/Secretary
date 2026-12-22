@@ -133,6 +133,7 @@ $taxTypesOptions = array( 0 => 'COM_SECRETARY_NONE', 1 => 'COM_SECRETARY_INKLUSI
     <div class="col-md-12">
 		<h3 class="title title-edit"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRODUCTS'); ?></h3>
 		<?php $items = json_decode($this->item->items ?? '', true);?>
+		<div class="secretary-responsive">
 		<table class="table">
 			<thead>
 				<tr>
@@ -174,6 +175,7 @@ $taxTypesOptions = array( 0 => 'COM_SECRETARY_NONE', 1 => 'COM_SECRETARY_INKLUSI
 				<tr><td colspan="7">&nbsp;</td></tr>
 			<?php } ?>
 		</table>
+		</div>
     </div>
     
     <div class="fullwidth"><hr></div>

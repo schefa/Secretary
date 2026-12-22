@@ -51,6 +51,7 @@ method="post" enctype="multipart/form-data" name="adminForm" id="adminForm" clas
         </div>
 	</div> 
 	
+	<div class="secretary-responsive">
 	<table class="table-hover" id="secretary-language-table">
 		<tr>
 			<th class="left" style="width:5%;"></th>
@@ -105,6 +106,7 @@ method="post" enctype="multipart/form-data" name="adminForm" id="adminForm" clas
         }
         ?>
 	</table>
+	</div>
 	<?php echo \Joomla\CMS\HTML\HTMLHelper::_('form.token'); ?>
 </div>
 </form>

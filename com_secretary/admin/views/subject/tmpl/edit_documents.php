@@ -14,6 +14,7 @@ defined('_JEXEC') or die;
 </div>
 <hr />
 
+<div class="secretary-responsive">
 <table class="table table-hover">
     <thead>
         <tr>
@@ -72,4 +73,5 @@ defined('_JEXEC') or die;
         <?php } ?>
     </tbody> 
 	</table>
+	</div>
 </div>

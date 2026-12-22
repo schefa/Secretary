@@ -32,6 +32,7 @@ $user = \Secretary\Joomla::getUser();
 
     <div class="tab-pane active" id="settings_general">
 
+    	<div class="secretary-responsive">
     	<table class="table">
         	<tbody>
             	<tr class="noborder">
@@ -169,10 +170,12 @@ $user = \Secretary\Joomla::getUser();
                 </tr>
             </tbody>
         </table>
+        </div>
         
     </div>
     
     <div class="tab-pane" id="settings_areas">
+    	<div class="secretary-responsive">
     	<table class="table table-noborder">
 			<tbody>
             	<tr class="noborder">
@@ -239,6 +242,7 @@ $user = \Secretary\Joomla::getUser();
                 </tr>
             </tbody>
         </table>
+        </div>
     </div>
 
 </div>

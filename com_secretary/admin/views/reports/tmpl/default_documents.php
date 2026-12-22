@@ -155,6 +155,7 @@ foreach ($this->documents_total as $cur => $values)
     </div>
 </div>
       
+<div class="secretary-responsive">
 <table class="table table-striped" id="overviewList">
     <thead>
         <tr>
@@ -303,6 +304,7 @@ foreach ($this->documents_total as $cur => $values)
     ?>
     </tbody>
 </table>
+</div>
  
 <?php if (!$hasMultipleCurrencies)
 {

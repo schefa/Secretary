@@ -25,6 +25,7 @@ $canCheckin	= $user->authorise('core.manage', 'com_secretary');
 else
 {
     ?>
+<div class="secretary-responsive">
 <table class="table table-hover">
     <thead>
         <tr>
@@ -132,6 +133,7 @@ else
         <?php } ?>
     </tbody>
 </table>
+</div>
 <div class="secretary-list-footer">
     <?php echo $this->pagination->getListFooter(); ?>
     <div class="secretary-list-footer-controls">
@@ -159,6 +161,7 @@ else
 	<?php echo Secretary\Navigation::ToolbarItem('items.deleteFiles', 'COM_SECRETARY_TOOLBAR_DELETE', true, 'default', 'fa-trash'); ?>
 </div>
 
+<div class="secretary-responsive">
 <table class="table table-hover">
     <thead>
         <tr>
@@ -188,6 +191,7 @@ else
 	<?php } ?>
 	</tbody>
 </table>
+</div>
     <?php
     $extraBase  = 'index.php?option=com_secretary&view=items&extension=uploads';
     $extraFrom  = $this->extraTotal ? $this->extraStart + 1 : 0;

@@ -103,6 +103,7 @@ $sections = array('documents','subjects','products','times','templates');
         {
             ?>
                     
+            <div class="secretary-responsive">
             <table class="table table-hover" id="documentsList">
                 <thead>
                     <tr>
@@ -172,6 +173,7 @@ $sections = array('documents','subjects','products','times','templates');
 
                 </tbody>
             </table>
+            </div>
             <div class="secretary-list-footer">
                 <?php echo $this->pagination->getListFooter(); ?>
             </div>

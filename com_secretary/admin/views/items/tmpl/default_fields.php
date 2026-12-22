@@ -15,6 +15,7 @@ $canCheckin	= $user->authorise('core.manage',		'com_secretary');
 
 ?>
 
+<div class="secretary-responsive">
 <table class="table table-hover" id="entriesList">
     <thead>
         <tr>
@@ -66,6 +67,7 @@ $canCheckin	= $user->authorise('core.manage',		'com_secretary');
         <?php } ?>
     </tbody>
 </table>
+</div>
 <div class="secretary-list-footer">
     <?php echo $this->pagination->getListFooter(); ?>
     <div class="secretary-list-footer-controls">
