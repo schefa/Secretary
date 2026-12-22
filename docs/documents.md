@@ -43,13 +43,13 @@ Below them, the sidebar filters the list by date range (*Start* and *End*, then 
 ![Document edit view](images/document-edit.png)
 
 The edit form is split into tabs:
-- **Details** - contact info (name/address/phone/email, either typed directly or picked via the contact search next to the "Contact" heading), date/number/title, the line-item table, and the sidebar (template, email template, office/location, attachment upload, and payment info: status, deadline, paid amount).
+- **Details** - contact info (name/address/phone/email, either typed directly or picked via the contact search next to the "Contact" heading), date/number/title, the line-item table, and the sidebar (payment info: status, deadline, paid amount; then template, email template, office/location, currency and attachment upload).
 - **Extended** - additional custom fields configured under [Data Fields](settings.md).
 - **Permissions** - per-document Joomla ACL overrides, same mechanism as [Settings → Permissions](settings.md#permissions).
 
 **Templates**: a new document starts with the template and the e-mail template that its category names. A template can be the translation of another one (*Translation of* in the template's form), and the templates that come with Secretary are in German and in English. Of the category's template and its translations, a new document takes the one in the language of the user: with the backend in English the English invoice, in German the German one. A template chosen in the document itself stays as it is, and so does the one of a document saved before.
 
-**Line items**: each row has quantity, unit, product number, title, a free-text description, unit price, tax rate, and the computed sum. *New row* adds a blank line. *Edit tax rates* lets you adjust the tax percentages available per row; *Add Item Number* and *New row: Document* are additional row-entry helpers. Below the table: net amount, tax (inclusive/exclusive toggle), total, currency, and a "discount to total" shortcut.
+**Line items**: each row has quantity, unit, product number, title, a free-text description, unit price, tax rate, and the computed sum. *New row* adds a blank line; *New row: Document* is an additional row-entry helper. Below the table: net amount, tax (inclusive/exclusive toggle) and total, and under them three switches: *Edit tax rates* shows each row's tax rate to adjust it, *Add Item Number* shows the product number column, and *discount to total* adds a discount row to the totals.
 
 **Product usage**: a document whose *Product usage* field says that it shrinks or grows your stock (the category can preset it, the Invoices category does) counts its lines into the [Products](products.md) of its year when it is saved: as sold or as bought, matched by the line's title. A title no product has yet creates one, so it's reusable next time.
 
