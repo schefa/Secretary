@@ -82,7 +82,7 @@ class SecretaryViewTemplates extends \Joomla\CMS\MVC\View\HtmlView
 			{
 				$addEventText .= ' '.\Joomla\CMS\Language\Text::_('COM_SECRETARY_'.$this->extension);
 			}
-			$html[] = Secretary\Navigation::ToolbarItem('template.add', \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_NEW_ENTRY_TOOLBAR',$addEventText), false, 'newentry');
+			$html[] = Secretary\Navigation::ToolbarItem('template.add', \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_NEW_ENTRY_TOOLBAR',$addEventText), false, 'primary');
 		}
 
 		// Stapel

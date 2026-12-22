@@ -96,7 +96,7 @@ class SecretaryViewProducts extends \Joomla\CMS\MVC\View\HtmlView
 		if ($this->canDo->get('core.create'))
 		{
 			$addEventText = \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRODUCT');
-			$html[] = Secretary\Navigation::ToolbarItem('product.add', \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_NEW_ENTRY_TOOLBAR',$addEventText), false, 'newentry');
+			$html[] = Secretary\Navigation::ToolbarItem('product.add', \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_NEW_ENTRY_TOOLBAR',$addEventText), false, 'primary');
 			
             if (isset($this->items[0]))
 			{

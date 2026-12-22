@@ -195,6 +195,9 @@ class SecretaryModelItem extends \Joomla\CMS\MVC\Model\AdminModel
 
 				case 'settings':
 
+					// The form offers the colour scheme the pages show
+					$item->params['templateColor'] = \Secretary\HTML::_('layout.templateColor', $item->params['templateColor'] ?? null);
+
 					$item->params['products_columns'] = (isset($item->params['products_columns'])) ? ($item->params['products_columns']) : (\Secretary\Helpers\Products::$selectedColumns);
 
 					if (is_array($item->params['products_columns']))

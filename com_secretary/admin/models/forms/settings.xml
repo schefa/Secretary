@@ -39,9 +39,7 @@
 		</field>
 	</fieldset>
 	<fieldset>
-		<field name="templateColor" type="radio" class="btn-group secretary-group-radio-multi" default="blue" label="COM_SECRETARY_SETTINGS_TEMPLATE" description="COM_SECRETARY_SETTINGS_TEMPLATE_DESC">
-			<option value="red">COM_SECRETARY_SETTINGS_TEMPLATE_RED</option>
-			<option value="blue">COM_SECRETARY_SETTINGS_TEMPLATE_BLUE</option>
+		<field name="templateColor" type="radio" class="btn-group secretary-group-radio-multi" default="white" label="COM_SECRETARY_SETTINGS_TEMPLATE" description="COM_SECRETARY_SETTINGS_TEMPLATE_DESC">
 			<option value="black">COM_SECRETARY_SETTINGS_TEMPLATE_BLACK</option>
 			<option value="white">COM_SECRETARY_SETTINGS_TEMPLATE_WHITE</option>
 		</field>

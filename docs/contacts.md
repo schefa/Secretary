@@ -21,7 +21,7 @@ Above the list, a map shows a marker for every contact of the page with a known 
 
 An A-Z bar filters the list by last-name initial, within the chosen category; a click on the active letter shows all contacts again. The letter stays while the list is sorted, searched or paged, and searching then looks among its contacts only. The list's columns are user-configurable via *Custom columns* (Category, Street, Postcode, Location, Country, Phone, Email, Number, ID) - pick what's relevant and save; the same picker is what [Settings → Areas](settings.md#areas) configures by default.
 
-The panel beside the list counts the contacts by postcode: all of them that the user may see, whatever the list shows. The 25 most frequent postcodes are listed one by one, the contacts of all further postcodes together as **Other postcodes**. A click on a postcode lists only its contacts, **No postcode** those without one, and **Reset Filter** all of them again.
+The panel beside the list counts the contacts by postcode: all of them that the user may see, whatever the list shows. The 25 most frequent postcodes are listed one by one, the contacts of all further postcodes together as **Other postcodes**. A click on a postcode lists only its contacts, **No postcode** those without one. The chosen entry is marked with ×, and a second click on it shows all contacts again. A postcode that is not among the listed ones (from a link) is shown marked on top.
 
 ## Editing a contact
 

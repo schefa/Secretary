@@ -78,7 +78,7 @@ class SecretaryViewSubjects extends \Joomla\CMS\MVC\View\HtmlView
 		if ($this->canDo->get('core.create'))
 		{
 			$addEventText = \Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECT');
-			$html[] = Secretary\Navigation::ToolbarItem('subject.add', \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_NEW_ENTRY_TOOLBAR',$addEventText), false, 'newentry' );
+			$html[] = Secretary\Navigation::ToolbarItem('subject.add', \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_NEW_ENTRY_TOOLBAR',$addEventText), false, 'primary');
 		
 			if ($this->canDo->get('core.edit'))
 			{

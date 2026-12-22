@@ -20,7 +20,7 @@ defined('_JEXEC') or die;
             if ($this->checkedOut == false && (\Secretary\Helpers\Access::edit('folder',$this->item->id,$this->item->created_by)))
             {
                 ?>
-            <a class="btn btn-saveentry" href="index.php?option=com_secretary&task=folder.edit&id=<?php echo $this->item->id;?>&extension=<?php echo $this->item->extension;?>"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_EDIT'); ?></a>
+            <a class="btn btn-primary" href="index.php?option=com_secretary&task=folder.edit&id=<?php echo $this->item->id;?>&extension=<?php echo $this->item->extension;?>"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_EDIT'); ?></a>
             <?php } ?>
         </div>
     </div>

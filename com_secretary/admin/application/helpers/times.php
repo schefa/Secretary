@@ -152,9 +152,9 @@ class Times
 			
             if ($task && strpos($array[$x]['link'], $task) !== false)
 			{
-				$active = 'active';
+				$active = ' active';
             }
-			$result .= '<a href="' . \Joomla\CMS\Router\Route::_($array[$x]['link']) . '" class="btn btn-default ' . $active . '">' . \Joomla\CMS\Language\Text::_($array[$x]['title']) . '</a>';
+			$result .= '<a href="' . \Joomla\CMS\Router\Route::_($array[$x]['link']) . '" class="btn' . $active . '">' . \Joomla\CMS\Language\Text::_($array[$x]['title']) . '</a>';
 		}
 
 		return $result;

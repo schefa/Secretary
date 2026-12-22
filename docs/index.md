@@ -7,7 +7,7 @@ For installing the extension, local development, packaging, and linting, see the
 ## Contents
 
 - [Concepts](concepts.md) - the core ideas (Business, Categories, record types) that everything else builds on
-- [Dashboard](dashboard.md) - the landing page after login
+- [Overview](dashboard.md) - the landing page after login
 - [Documents](documents.md) - invoicing and accounting, the most-used part of the component
 - [Contacts](contacts.md) - customers, employees, and suppliers
 - [Products](products.md) - inventory/catalog items

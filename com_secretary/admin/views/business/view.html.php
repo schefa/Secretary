@@ -83,8 +83,8 @@ class SecretaryViewBusiness extends \Joomla\CMS\MVC\View\HtmlView
 
 		if (!$this->checkedOut && ($this->canDo->get('core.edit') || ($this->canDo->get('core.create'))))
 		{
-			$html[] = Secretary\Navigation::ToolbarItem('business.apply', 'COM_SECRETARY_TOOLBAR_APPLY', false, 'saveentry');
-			$html[] = Secretary\Navigation::ToolbarItem('business.save', 'COM_SECRETARY_TOOLBAR_SAVE', false, 'saveentry');
+			$html[] = Secretary\Navigation::ToolbarItem('business.apply', 'COM_SECRETARY_TOOLBAR_APPLY', false, 'primary');
+			$html[] = Secretary\Navigation::ToolbarItem('business.save', 'COM_SECRETARY_TOOLBAR_SAVE', false, 'primary');
 		}
 
 		if (empty($this->item->id))

@@ -8,14 +8,14 @@
 
 | Field | What it does |
 |---|---|
-| Template | The admin color theme (red/blue/dark/light) |
+| Template | The admin color theme (dark/light) |
 | PDF Library | Which PDF engine renders Preview/Email/PDF export - see [PDF generation](pdf.md) for installing one |
 | Quantity Unit | Whether product/time quantity units are picked from a list (*Quick Selection*) or typed as a free-form code (*Manual Input*) |
 | Number format | Decimal/thousands-separator style, and the currency symbol's position |
 | Notification for users with limited rights | Whether restricted users get notified about activity in their area |
 | Caching | Caches frequently-used routines (e.g. navigation) to save load time |
 | Maps (Map service / Google Maps API Key / Contacts / Locations) | Whether the Contacts and Locations lists show their addresses on a map (see [Contacts](contacts.md#maps)), and from which service: *OpenStreetMap* (the default, needs no key) or *Google Maps* (needs a Google Maps Javascript API key, the field appears once Google Maps is chosen). Saving a contact or location sends its address to that service, which returns its position on the map; records saved without a position get one the next time they are saved |
-| Activity (creation/editing/deletion) | Which event types get logged to the [Dashboard](dashboard.md)'s Activity feed |
+| Activity (creation/editing/deletion) | Which event types get logged to the [Overview](dashboard.md)'s Activity feed |
 | Uploads (Allowed endings / Allowed file size) | File-type and size limits for document attachments |
 
 ## Areas
@@ -34,7 +34,7 @@ Joomla's standard Access Control List editor, scoped per section (Component, Bus
 
 ## Elsewhere in the sidebar
 
-Also under the *Standards*/*System* groups (each backed by the generic `view=items&extension=<name>` list, same list/toolbar pattern as [Documents](documents.md)):
+Also under *Setup*, with Templates, Files, Database and this Configuration (each of the following backed by the generic `view=items&extension=<name>` list, same list/toolbar pattern as [Documents](documents.md)):
 - **Data Fields** (`extension=fields`) - custom fields available on records, surfaced as the *Extended* tab when editing a Document
 - **Status** (`extension=status`) - the set of statuses a document/contact can be in
 - **Units** (`extension=entities`) - quantity units for products/time (e.g. hours, pieces, kg)

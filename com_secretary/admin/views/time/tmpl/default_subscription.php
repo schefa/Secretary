@@ -26,7 +26,7 @@ if ($state === 'open')
 			<input type="text" name="cemail" placeholder="Email" />
 		<?php } ?>
 
-			<button type="submit" class="btn btn-success"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TIME_JOIN_EVENT');?></button>
+			<button type="submit" class="btn btn-primary"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TIME_JOIN_EVENT');?></button>
             <input type="hidden" name="id" value="<?php echo Secretary\Security::encryptor('close',$this->item->id); ?>" />
             <input type="hidden" name="task" value="time.subscription" />
             <input type="hidden" name="extension" value="<?php echo $this->item->extension; ?>" />

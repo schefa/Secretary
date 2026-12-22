@@ -57,7 +57,7 @@ defined('_JEXEC') or die;
     <h4><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_RESOLUTION'); ?></h4>
     
     <label>dpi</label>
-    <div class="btn-group secretary-template-dpi">
+    <div class="btn-group secretary-choices secretary-template-dpi">
         <?php
         foreach ($this->item->dim->dpis as $dpi)
         {
@@ -67,7 +67,7 @@ defined('_JEXEC') or die;
         ?>
     </div>
 	<div class="secretary-designer-hr"></div>
-    <div class="add-box btn btn-newentry btn-default" data-type="textarea"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TEMPLATE_DESIGNER_ADD_BOX'); ?></div>
+    <div class="add-box btn btn-primary" data-type="textarea"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TEMPLATE_DESIGNER_ADD_BOX'); ?></div>
 	<div class="secretary-designer-hr"></div>
 	
 <div class="secretary-designer-fields-desc"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TEMPLATE_DESIGNER_MOVE_FIELDS'); ?></div>

@@ -59,7 +59,7 @@ class SecretaryViewBusinesses extends \Joomla\CMS\MVC\View\HtmlView
 		if ($this->canDo->get('core.create'))
 		{
 			$addEventText = \Joomla\CMS\Language\Text::_('COM_SECRETARY_BUSINESS');
-			$html[] = Secretary\Navigation::ToolbarItem('business.add', \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_NEW_ENTRY_TOOLBAR', $addEventText), false, 'newentry');
+			$html[] = Secretary\Navigation::ToolbarItem('business.add', \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_NEW_ENTRY_TOOLBAR', $addEventText), false, 'primary');
 		}
 
 		if (!empty($this->items[0]) && \Secretary\Joomla::getUser()->authorise('core.admin', 'com_secretary'))

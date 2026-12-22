@@ -74,7 +74,7 @@ $features = array(
                     <?php if (empty($id))
                     {
                         ?>
-                        <span class="btn btn-danger">
+                        <span class="badge bg-danger">
                             <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NOT_INSTALLED'); ?>
                         </span>
                     <?php }

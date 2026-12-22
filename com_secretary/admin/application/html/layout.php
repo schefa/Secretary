@@ -15,14 +15,26 @@ class Layout
 {
 
     /**
+     * The colour scheme: dark ("black") or light ("white"). The red and blue
+     * ones of earlier releases had the dark one's sidebar and became it.
+     *
+     * @param string|null $value the stored setting
+     *
+     * @return string black or white
+     */
+    public static function templateColor($value)
+    {
+        return in_array($value, array('black', 'red', 'blue'), true) ? 'black' : 'white';
+    }
+
+    /**
      * Method to get additional css for template style
      */
     public static function templateCssStyle()
     {
-        $params = \Secretary\Application::parameters();
-        $value = $params->get('templateColor', 'white');
-        $filename = SECRETARY_MEDIA_PATH . '/css/style.' . $value . '.css';
-        \Joomla\CMS\Factory::getDocument()->addStyleSheet($filename);
+        $value = self::templateColor(\Secretary\Application::parameters()->get('templateColor'));
+        $file  = \Secretary\Application::asset('css/style.' . $value . '.css');
+        \Joomla\CMS\Factory::getDocument()->addStyleSheet($file);
     }
 
     /**
@@ -34,7 +46,7 @@ class Layout
     {
         if (version_compare(\Secretary\Application::getLatestVersion(), \Secretary\Application::getVersion(), '>'))
 		{
-            return '<div class="alert alert-info">' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_DOWNLOAD_NEW_VERSION') . '&nbsp;<a href="https://github.com/schefa/Secretary/releases" class="btn btn-info" target="_blank">Download</a></div>';
+            return '<div class="alert alert-info">' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_DOWNLOAD_NEW_VERSION') . '&nbsp;<a href="https://github.com/schefa/Secretary/releases" class="btn btn-primary" target="_blank">Download</a></div>';
         }
     }
 

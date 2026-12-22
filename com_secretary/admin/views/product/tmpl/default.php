@@ -27,7 +27,7 @@ $locationTitle = Secretary\Database::getQuery('locations',$this->item->location,
 			<?php if ($this->checkedOut == false && (\Secretary\Helpers\Access::edit('product',$this->item->id,$this->item->created_by)))
 			{
                 ?>
-            <a class="btn btn-saveentry" href="index.php?option=com_secretary&task=product.edit&id=<?php echo $this->item->id;?>&catid=<?php echo $this->item->catid;?>"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_EDIT'); ?></a>
+            <a class="btn btn-primary" href="index.php?option=com_secretary&task=product.edit&id=<?php echo $this->item->id;?>&catid=<?php echo $this->item->catid;?>"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_EDIT'); ?></a>
 			<?php } ?>
             
             <div class="btn-group pull-right">

@@ -110,7 +110,7 @@ class SecretaryViewItems extends \Joomla\CMS\MVC\View\HtmlView
 			
             if ($this->canDo->get('core.create'))
 			{
-				echo '<a href="index.php?option=com_secretary&task=item.add&extension=' . $this->extension . $module . '" class="btn btn-newentry">' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_NEW') . '</a>';
+				echo '<a href="index.php?option=com_secretary&task=item.add&extension=' . $this->extension . $module . '" class="btn btn-primary">' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_NEW') . '</a>';
             }
 
             if ($this->canDo->get('core.edit') && isset($this->items[0]) && $this->canDo->get('core.delete'))

@@ -97,8 +97,8 @@ class SecretaryViewTemplate extends \Joomla\CMS\MVC\View\HtmlView
 		// If not checked out, can save the item.
 		if (!$this->checkedOut && ($this->canDo->get('core.edit')||($this->canDo->get('core.create'))))
 		{
-			echo Secretary\Navigation::ToolbarItem('template.apply', 'COM_SECRETARY_TOOLBAR_APPLY', false, 'saveentry');
-			echo Secretary\Navigation::ToolbarItem('template.save', 'COM_SECRETARY_TOOLBAR_SAVE', false, 'saveentry');
+			echo Secretary\Navigation::ToolbarItem('template.apply', 'COM_SECRETARY_TOOLBAR_APPLY', false, 'primary');
+			echo Secretary\Navigation::ToolbarItem('template.save', 'COM_SECRETARY_TOOLBAR_SAVE', false, 'primary');
 		}
 		
         if (!$this->checkedOut && ($this->canDo->get('core.create')))

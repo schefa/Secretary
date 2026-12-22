@@ -51,7 +51,7 @@ echo Secretary\HTML::_('datafields.item');
                 {
                     ?>
             	<li class="nav-item pull-right secretary-document-pdf-print">
-                    <a class="btn btn-danger" data-joomla-dialog='{"popupType": "iframe", "src": "<?php echo Secretary\Route::create('template', array('format'=>'pdf', 'id'=> $this->item->id )); ?>"}'><img src="<?php echo SECRETARY_MEDIA_PATH; ?>/images/pdf-20.png" />&nbsp;<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PREVIEW'); ?></a>
+                    <a class="btn btn-primary" data-joomla-dialog='{"popupType": "iframe", "src": "<?php echo Secretary\Route::create('template', array('format'=>'pdf', 'id'=> $this->item->id )); ?>"}'><img src="<?php echo SECRETARY_MEDIA_PATH; ?>/images/pdf-20.png" />&nbsp;<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PREVIEW'); ?></a>
                 </li>
                 <?php }  ?>
             <?php } ?>
@@ -106,7 +106,7 @@ echo Secretary\HTML::_('datafields.item');
                             <div class="secretary-designer-hr"></div>
                             
                             <div class="margin-bottom">
-                                <div class="btn-group secretary-template-designer">
+                                <div class="btn-group secretary-choices secretary-template-designer">
                                     <div id="secretary-template-designer-toggle" class="btn designer">Designer</div>
                                     <div class="btn html active">HTML Code</div>
                                 </div>

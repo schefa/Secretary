@@ -59,15 +59,13 @@ if ( !extension_loaded ( "Calendar" ))
 		<div class="fullwidth times-filter">
         
             <div class="pull-left">
-                <div class="btn-group">
+                <div class="btn-group secretary-choices">
                     <a href="<?php echo Secretary\Route::create('times', array('section' => 'list')); ?>" class="btn <?php if ($this->section == 'list')
                     {
                         echo 'active';
                              }?>">
                         <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TIMES_LIST'); ?>
                     </a>
-                </div>
-                <div class="btn-group">
                 	<?php echo \Secretary\Helpers\Times::getTimesToolbar($this->section); ?>
                 </div>
                 <div class="toolbar-view-text">

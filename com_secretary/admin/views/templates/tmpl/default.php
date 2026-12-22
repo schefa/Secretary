@@ -48,7 +48,7 @@ $areas = array('documents','subjects','products');
         
         <hr />
         <div class="btn-toolbar">
-            <div class="btn-group">
+            <div class="btn-group secretary-choices">
             
             	<?php foreach ($areas AS $area )
             	{

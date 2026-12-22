@@ -153,7 +153,7 @@ if ($this->item->document_id > 0 )
                                     <?php echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', $options, 'value', 'text');?>
                                 </select>
                                 </div>
-                                <div id="add_document" class="btn btn-newentry"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NEW'); ?></div>
+                                <div id="add_document" class="btn btn-primary"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NEW'); ?></div>
                                 <script>
                                 (function($){
                                     $('#add_document').click(function(){

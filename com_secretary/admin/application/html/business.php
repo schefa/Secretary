@@ -56,7 +56,7 @@ class Business
         $html[] = '<div class="fullwidth"><img class="secretary-start-logo" src="' . SECRETARY_MEDIA_PATH . '/images/secretary_medium_logo.png" /></div>';
         $html[] = '<h1>' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_BUSINESS_WELCOME') . '</h1>';
 
-        $html[] = '<a href="' . \Secretary\Route::create('index.php?option=com_secretary&task=business.edit') . '" class="btn-large btn btn-success">' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_BUSINESS_STARTBUSINESS') . '</a>';
+        $html[] = '<a href="' . \Secretary\Route::create('index.php?option=com_secretary&task=business.edit') . '" class="btn-large btn btn-primary">' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_BUSINESS_STARTBUSINESS') . '</a>';
 
         $html[] = '<div class="secretary-install-or">' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_OR') . '</div><a href="' . \Secretary\Route::create('index.php?option=com_secretary&task=business.csample') . '&amp;' . \Joomla\CMS\Session\Session::getFormToken() . '=1" class="btn btn-large btn-default">' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_INSTALL_SAMPLE_DATA') . '</a>';
         $html[] = '<div class="secretary-install-desc">' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_BUSINESS_STARTBUSINESS_DESC') . '</div>';

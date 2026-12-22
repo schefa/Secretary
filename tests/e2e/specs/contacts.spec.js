@@ -31,11 +31,34 @@ test("the postcode summary shows its counts and lists the contacts without a pos
 
     await Promise.all([page.waitForNavigation(), entry.locator("a").click()]);
     expect(await listed()).toEqual(without);
-    await expect(summary.locator("a", { hasText: "Reset" })).toBeVisible();
+    await expect(summary.locator("[aria-current]")).toHaveText("No postcode");
 
     // Sorting the list sends its form: the filter stays
     await Promise.all([page.waitForNavigation(), page.locator("#documentsList thead a", { hasText: "Name" }).click()]);
     expect(await listed()).toEqual(without);
+    await expect(summary.locator("[aria-current]")).toHaveText("No postcode");
+});
+
+test("the chosen postcode is marked, and a click on it again shows every contact", async ({ adminPage: page }) => {
+    await page.secretary("view=subjects");
+    const summary = page.locator(".secretary-list-group");
+    const all = await names(page);
+    await expect(summary.locator("[aria-current]")).toHaveCount(0);
+
+    // It was listed like every other one, the list alone showed the filter
+    await Promise.all([page.waitForNavigation(), summary.locator("a", { hasText: "11111" }).click()]);
+    expect((await names(page)).map((name) => name.trim())).toEqual(["Customer, Carol"]);
+    await expect(summary.locator("[aria-current]")).toHaveText("11111");
+    await expect(summary.locator("li.active")).toHaveCount(1);
+
+    await Promise.all([page.waitForNavigation(), summary.locator("[aria-current]").click()]);
+    expect(await names(page)).toEqual(all);
+    await expect(summary.locator("[aria-current]")).toHaveCount(0);
+
+    // A postcode the summary does not list is shown on top of it
+    await page.secretary("view=subjects&zip=12345");
+    await expect(page.locator("#documentsList tbody tr")).toHaveCount(0);
+    await expect(summary.locator("li").first().locator("[aria-current]")).toHaveText("12345");
 });
 
 test("the postcode summary counts every contact the user may see, whatever the list shows", async ({

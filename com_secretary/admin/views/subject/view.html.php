@@ -142,8 +142,8 @@ class SecretaryViewSubject extends \Joomla\CMS\MVC\View\HtmlView
 		// If not checked out, can save the item.
 		if (!$this->checkedOut && ($this->canDo->get('core.edit')||($this->canDo->get('core.create') || $this->userprofile !== 0 )))
 		{
-			echo Secretary\Navigation::ToolbarItem('subject.apply', 'COM_SECRETARY_TOOLBAR_APPLY', false, 'saveentry');
-			echo Secretary\Navigation::ToolbarItem('subject.save', 'COM_SECRETARY_TOOLBAR_SAVE', false, 'saveentry');
+			echo Secretary\Navigation::ToolbarItem('subject.apply', 'COM_SECRETARY_TOOLBAR_APPLY', false, 'primary');
+			echo Secretary\Navigation::ToolbarItem('subject.save', 'COM_SECRETARY_TOOLBAR_SAVE', false, 'primary');
 		}
 		
 		if ($this->layout === 'edit' &&  $this->userprofile == 0 )

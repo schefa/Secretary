@@ -75,7 +75,7 @@ class SecretaryViewFolders extends \Joomla\CMS\MVC\View\HtmlView
 		// Prepare the toolbar
 		if ($this->canDo->get('core.create') && $user->authorise('core.create','com_secretary.'.substr($this->extension,0,-1)))
 		{
-			$html[] = Secretary\Navigation::ToolbarItem('folder.add', $addEntryText, false, 'newentry', 'fa-plus');
+			$html[] = Secretary\Navigation::ToolbarItem('folder.add', $addEntryText, false, 'primary', 'fa-plus');
 		}
 		
         // Stapel

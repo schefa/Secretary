@@ -120,7 +120,7 @@ class Navigation
 		$active = self::activeLetter();
 		$filters = array_map('rawurlencode', array_filter(array_map('strval', $filters), 'strlen'));
 
-		$result[] = '<div class="btn-group secretary-letters">';
+		$result[] = '<div class="btn-group secretary-choices secretary-letters">';
 
         foreach (range('a', 'z') as $letter)
 		{
@@ -161,10 +161,8 @@ class Navigation
 		// Counter
 		$contactsCounter = NULL;
 
-		// Menu START
-		// Zentrale 
-		$links[] = NavigationModel\Factory::create(new NavigationModel\Headline('COM_SECRETARY_CENTRAL'));
-		$links[] = NavigationModel\Factory::create(new NavigationModel\Item(1, 'dashboard', 'fa-dashboard', 'COM_SECRETARY_DASHBOARD'));
+		// Menu START, with a line under Secretary's name
+		$links[] = NavigationModel\Factory::create(new NavigationModel\Item(1, 'dashboard', 'fa-dashboard', 'COM_SECRETARY_DASHBOARD', true));
 
 		if ($user->authorise('core.show', 'com_secretary.business'))
 		{
@@ -247,30 +245,31 @@ class Navigation
 		}
 
 
-		// Headline
-		$links[] = NavigationModel\Factory::create(new NavigationModel\Headline('COM_SECRETARY_STANDARDS'));
+		// Setup: what the records are made of, and Secretary itself. Its
+		// headline only stands over links the user may follow.
+		$setup = array();
 
 		if ($user->authorise('core.show', 'com_secretary.template'))
 		{
-			$links[] = NavigationModel\Factory::create(new NavigationModel\Item(100, 'templates', 'fa-print', 'COM_SECRETARY_TEMPLATES'));
+			$setup[] = NavigationModel\Factory::create(new NavigationModel\Item(100, 'templates', 'fa-print', 'COM_SECRETARY_TEMPLATES'));
 		}
 
 		if ($user->authorise('core.admin', 'com_secretary'))
 		{
-			$links[] = NavigationModel\Factory::create(new NavigationModel\Item(101, 'items&extension=fields', 'fa-th-large', 'COM_SECRETARY_FIELDS'));
-			$links[] = NavigationModel\Factory::create(new NavigationModel\Item(102, 'items&extension=status', 'fa-paperclip', 'JSTATUS'));
-			$links[] = NavigationModel\Factory::create(new NavigationModel\Item(103, 'items&extension=entities', 'fa-text-height', 'COM_SECRETARY_ENTITIES'));
-			$links[] = NavigationModel\Factory::create(new NavigationModel\Item(104, 'items&extension=currencies', 'fa-money', 'COM_SECRETARY_CURRENCIES'));
-			$links[] = NavigationModel\Factory::create(new NavigationModel\Item(105, 'language', 'fa-globe', 'COM_SECRETARY_TRANSLATIONS'));
+			$setup[] = NavigationModel\Factory::create(new NavigationModel\Item(101, 'items&extension=fields', 'fa-th-large', 'COM_SECRETARY_FIELDS'));
+			$setup[] = NavigationModel\Factory::create(new NavigationModel\Item(102, 'items&extension=status', 'fa-paperclip', 'JSTATUS'));
+			$setup[] = NavigationModel\Factory::create(new NavigationModel\Item(103, 'items&extension=entities', 'fa-text-height', 'COM_SECRETARY_ENTITIES'));
+			$setup[] = NavigationModel\Factory::create(new NavigationModel\Item(104, 'items&extension=currencies', 'fa-money', 'COM_SECRETARY_CURRENCIES'));
+			$setup[] = NavigationModel\Factory::create(new NavigationModel\Item(105, 'language', 'fa-globe', 'COM_SECRETARY_TRANSLATIONS'));
+			$setup[] = NavigationModel\Factory::create(new NavigationModel\Item(109, 'items&extension=uploads', 'fa-upload', 'COM_SECRETARY_FILES'));
+			$setup[] = NavigationModel\Factory::create(new NavigationModel\Item(111, 'database', 'fa-database', 'COM_SECRETARY_DATABASE'));
+			$setup[] = NavigationModel\Factory::create(new NavigationModel\Item(112, 'item&id=1&layout=edit&extension=settings', 'fa-cog', 'COM_SECRETARY_SETTINGS'));
+		}
 
-			$links[] = NavigationModel\Factory::create(new NavigationModel\Headline('System'));
-
-			if ($user->authorise('core.admin', 'com_secretary'))
-			{
-				$links[] = NavigationModel\Factory::create(new NavigationModel\Item(109, 'items&extension=uploads', 'fa-upload', 'COM_SECRETARY_FILES'));
-			}
-			$links[] = NavigationModel\Factory::create(new NavigationModel\Item(111, 'database', 'fa-database', 'COM_SECRETARY_DATABASE'));
-			$links[] = NavigationModel\Factory::create(new NavigationModel\Item(112, 'item&id=1&layout=edit&extension=settings', 'fa-cog', 'COM_SECRETARY_SETTINGS'));
+		if (!empty($setup))
+		{
+			$links[] = NavigationModel\Factory::create(new NavigationModel\Headline('COM_SECRETARY_SETUP'));
+			$links   = array_merge($links, $setup);
 		}
 
 		// Menu END

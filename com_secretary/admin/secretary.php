@@ -90,8 +90,8 @@ if (is_file(JPATH_ROOT . '/media/secretary/css/custom.css'))
 	$document->addStyleSheet(Secretary\Application::asset('css/custom.css'));
 }
 
-$document->addStyleSheet(SECRETARY_MEDIA_PATH . '/assets/fontawesome/css/all.min.css');
-$document->addStyleSheet(SECRETARY_MEDIA_PATH . '/assets/fontawesome/css/v4-shims.min.css');
+$document->addStyleSheet(Secretary\Application::asset('assets/fontawesome/css/all.min.css'));
+$document->addStyleSheet(Secretary\Application::asset('assets/fontawesome/css/v4-shims.min.css'));
 \Secretary\Html::_('layout.templateCssStyle');
 
 $title = 'Secretary';

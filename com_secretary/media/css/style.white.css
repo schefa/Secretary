@@ -32,6 +32,10 @@ div.sidebar-nav ul.secretary-nav ul li {
 ul.secretary-nav li a {
     color: #5c5c5c;
 }
+/* The open section's links: Atum colours them for its own dark sidebar */
+ul.secretary-nav li.active a {
+    color: #5c5c5c;
+}
 ul.secretary-nav > li.active > a,
 ul.secretary-nav ul > li.active > a {
     color: #666;

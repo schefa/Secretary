@@ -69,7 +69,7 @@ class SecretaryViewLocations extends \Joomla\CMS\MVC\View\HtmlView
 		if ($this->canDo->get('core.create'))
 		{
 			$addEventText = \Joomla\CMS\Language\Text::_('COM_SECRETARY_LOCATION');
-			echo Secretary\Navigation::ToolbarItem('location.add', \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_NEW_ENTRY_TOOLBAR',$addEventText), false, 'newentry' );
+			echo Secretary\Navigation::ToolbarItem('location.add', \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_NEW_ENTRY_TOOLBAR',$addEventText), false, 'primary');
 		}
 
 		if ($this->canDo->get('core.edit'))

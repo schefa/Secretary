@@ -1,8 +1,8 @@
-# Dashboard
+# Overview
 
 `view=dashboard` - the landing page after login. Gives an overview across the active business before you drill into a specific section.
 
-![Dashboard](images/dashboard.png)
+![Overview](images/dashboard.png)
 
 The top row is quick navigation to the areas you work in day to day (Categories, Documents, Contacts, Products, Time Management); the second row covers business-wide setup (Business, Locations, Reports, Templates, Status, Units, Files, Configuration).
 

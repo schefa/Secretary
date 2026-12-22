@@ -128,7 +128,7 @@ foreach ($acceptedColumnsKeys as $pos=>$col)
                     <?php echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', $documents, 'value', 'text');?>
                 </select>
                 </div>
-                <button type="button" id="add_document" class="btn btn-newentry"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NEW'); ?></button>
+                <button type="button" id="add_document" class="btn btn-primary"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NEW'); ?></button>
                 <script>
                 (function($){
                     $('#add_document').click(function(){
@@ -202,7 +202,7 @@ foreach ($acceptedColumnsKeys as $pos=>$col)
                 echo $str;
             }
             ?></div>
-            <button type="button" class="btn btn-newentry" onclick="Joomla.submitbutton('products.applyColumns')"><?php echo \Joomla\CMS\Language\Text::_("COM_SECRETARY_SAVE")?></button>
+            <button type="button" class="btn btn-primary" onclick="Joomla.submitbutton('products.applyColumns')"><?php echo \Joomla\CMS\Language\Text::_("COM_SECRETARY_SAVE")?></button>
         </div>
 
 		<div class="secretary-responsive">

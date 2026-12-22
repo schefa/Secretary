@@ -28,7 +28,7 @@ defined('_JEXEC') or die;
 				<?php if ($this->checkedOut == false && (\Secretary\Helpers\Access::edit('time',$this->item->id,$this->item->created_by)))
 				{
                     ?>
-                <a class="pull-right btn btn-saveentry" href="index.php?option=com_secretary&task=time.edit&id=<?php echo $this->item->id;?>&extension=<?php echo $this->item->extension;?>"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_EDIT'); ?></a>
+                <a class="pull-right btn btn-primary" href="index.php?option=com_secretary&task=time.edit&id=<?php echo $this->item->id;?>&extension=<?php echo $this->item->extension;?>"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_EDIT'); ?></a>
                 <?php } ?>
            	</div>
         </div>

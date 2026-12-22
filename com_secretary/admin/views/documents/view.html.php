@@ -118,7 +118,7 @@ class SecretaryViewDocuments extends \Joomla\CMS\MVC\View\HtmlView
 
 		if ($this->canDo->get('core.create'))
 		{
-			$html[] = Secretary\Navigation::ToolbarItem('document.add', $addEntryText, false, 'newentry');
+			$html[] = Secretary\Navigation::ToolbarItem('document.add', $addEntryText, false, 'primary');
 		}
 
 		// Stapel

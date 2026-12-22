@@ -40,7 +40,7 @@ method="post" enctype="multipart/form-data" name="adminForm" id="adminForm" clas
 
 	<div class="fullwidth clearfix margin-bottom">
 		<div class="pull-left">
-			<button class="btn btn-default btn-newentry" type="submit" name="task" value="language.save"><i class="fa fa-save"></i> <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_APPLY')?></button> 
+			<button class="btn btn-primary" type="submit" name="task" value="language.save"><i class="fa fa-save"></i> <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_APPLY')?></button> 
 			<button class="btn btn-default" type="submit" name="task" value="language.share"><i class="fa fa-heart"></i> <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TRANSLATIONS_SHARE')?></button> 
 		</div> 
         <div class="pull-right select-arrow-control margin-right">

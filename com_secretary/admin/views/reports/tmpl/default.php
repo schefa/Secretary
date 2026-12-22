@@ -68,7 +68,7 @@ if ($this->canDo->get('core.show'))
                             
                         </div>
                         <div class="pull-left">
-                            <button class="btn btn-primary btn-default btn-date-filter" type="submit"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FILTER_DATE_GO'); ?></button>
+                            <button class="btn btn-primary btn-date-filter" type="submit"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FILTER_DATE_GO'); ?></button>
 						</div>  
                         
                         <div class="pull-right">

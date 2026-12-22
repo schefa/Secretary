@@ -112,7 +112,7 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
                 echo $str;
             }
             ?></div>
-            <button type="button" class="btn btn-newentry" onclick="Joomla.submitbutton('subjects.applyColumns')"><?php echo \Joomla\CMS\Language\Text::_("COM_SECRETARY_SAVE")?></button>
+            <button type="button" class="btn btn-primary" onclick="Joomla.submitbutton('subjects.applyColumns')"><?php echo \Joomla\CMS\Language\Text::_("COM_SECRETARY_SAVE")?></button>
         </div>
         
         <div class="secretary-responsive">
@@ -281,24 +281,40 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
         <?php
         $stats = $this->postcodeStats;
 
-        if (!empty($stats['postcodes']) || $stats['other'] > 0 || $stats['without'] > 0)
+        // The chosen postcode is marked, and a click on it again shows every
+        // contact; one the summary does not list (it lists the most frequent)
+        // is shown on top of it.
+        $zip        = (string) $this->zip;
+        $listed     = in_array($zip, array_map('strval', array_column($stats['postcodes'], 'zip')), true);
+        $filterLink = function ($chosen, array $filter, $text) use ($listFilters)
+        {
+            if ($chosen)
+            {
+                return '<a href="' . $this->escape(Secretary\Route::create('subjects', $listFilters)) . '" aria-current="true" title="'
+                    . $this->escape(\Joomla\CMS\Language\Text::_('COM_SECRETARY_RESET_FILTER')) . '">' . $text . '</a>';
+            }
+
+            return '<a href="' . $this->escape(Secretary\Route::create('subjects', $listFilters + $filter)) . '">' . $text . '</a>';
+        };
+
+        if (!empty($stats['postcodes']) || $stats['other'] > 0 || $stats['without'] > 0 || $zip !== '')
         {
             ?>
-        <ul class="secretary-list-group">
-            <?php if (!empty($this->zip) || $this->withoutZip)
+        <ul class="secretary-list-group secretary-filter-list">
+            <?php if ($zip !== '' && !$listed)
             {
                 ?>
-                <li class="list-group-item">
-                    <i class="fa fa-remove"></i>&nbsp;
-                    <a href="<?php echo $this->escape(Secretary\Route::create('subjects', $listFilters)); ?>"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_RESET_FILTER'); ?></a>
+                <li class="fullwidth active">
+                    <?php echo $filterLink(true, array(), \Secretary\Utilities\Text::html($zip)); ?>
                 </li>
             <?php } ?>
             <?php
             foreach ($stats['postcodes'] as $postcode)
             {
+                $chosen = ($zip !== '' && (string) $postcode->zip === $zip);
                 ?>
-                <li class="fullwidth">
-                    <a href="<?php echo $this->escape(Secretary\Route::create('subjects', $listFilters + array('zip' => rawurlencode($postcode->zip)))); ?>"><?php echo \Secretary\Utilities\Text::html($postcode->zip); ?></a>
+                <li class="fullwidth<?php echo $chosen ? ' active' : ''; ?>">
+                    <?php echo $filterLink($chosen, array('zip' => rawurlencode($postcode->zip)), \Secretary\Utilities\Text::html($postcode->zip)); ?>
                 	<span class="text"><?php echo \Secretary\Utilities\Text::html($postcode->location); ?></span>
                     <span class="badge"><?php echo (int) $postcode->total ?></span>
                 </li>
@@ -316,8 +332,8 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
             if ($stats['without'] > 0)
             {
                 ?>
-                <li class="fullwidth">
-                    <a href="<?php echo $this->escape(Secretary\Route::create('subjects', $listFilters + array('nozip' => 1))); ?>"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECTS_WITHOUT_ZIP'); ?></a>
+                <li class="fullwidth<?php echo $this->withoutZip ? ' active' : ''; ?>">
+                    <?php echo $filterLink($this->withoutZip, array('nozip' => 1), \Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECTS_WITHOUT_ZIP')); ?>
                     <span class="badge"><?php echo (int) $stats['without'] ?></span>
                 </li>
                         <?php } ?>

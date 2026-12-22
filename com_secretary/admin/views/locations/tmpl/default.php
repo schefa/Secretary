@@ -44,7 +44,7 @@ $listDirn	= $this->state->get('list.direction');
         <hr />
     
         <div class="btn-toolbar">
-            <div class="btn-group">
+            <div class="btn-group secretary-choices">
             
             	<?php foreach (\Secretary\Helpers\Locations::$options AS $area => $title)
             	{

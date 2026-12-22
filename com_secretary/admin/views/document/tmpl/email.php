@@ -95,7 +95,7 @@ if (!empty($this->item->subject[6]))
 
     <div class="btn-group">
         
-        <a class="btn btn-success btn-email" onclick="Secretary.Ajax.call(this,'document.email',<?php echo $this->item->id; ?>);"><span class="fa fa-paper-plane"></span><?php echo \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_EMAIL_SEND_TO', \Secretary\Utilities\Text::html($this->item->subject[1] . ' (' . $this->item->subject[6] . ')')); ?></a>
+        <a class="btn btn-primary btn-email" onclick="Secretary.Ajax.call(this,'document.email',<?php echo $this->item->id; ?>);"><span class="fa fa-paper-plane"></span><?php echo \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_EMAIL_SEND_TO', \Secretary\Utilities\Text::html($this->item->subject[1] . ' (' . $this->item->subject[6] . ')')); ?></a>
         <?php 
         if (isset($this->item->message['emailed']) && $this->item->message['emailed'] > 0)
         {
