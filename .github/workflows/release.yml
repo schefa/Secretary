@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag to create for this release: a release number newer than the last one, without a v (e.g. 4.5.1)"
+        description: "Tag to create for this release: a release number newer than the last one, without a v (e.g. 4.7.0)"
         required: true
         type: string
 
@@ -32,7 +32,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [[ ! "$TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::The tag must be a release number such as 4.5.1, without a v: '$TAG'"
+            echo "::error::The tag must be a release number such as 4.7.0, without a v: '$TAG'"
             exit 1
           fi
           tags=$(gh api --paginate "repos/$REPOSITORY/git/matching-refs/tags" --jq '.[].ref | ltrimstr("refs/tags/")')

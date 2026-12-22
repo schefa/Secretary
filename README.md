@@ -56,7 +56,7 @@ make secretary          # builds _package/com_secretary_<date>.zip
 make secretary/module   # builds _package/mod_secretary_dashboard_<date>.zip
 ```
 
-Pushing any tag (e.g. `4.0.3`) runs both of these in CI and publishes the resulting zips to the [Releases page](https://github.com/schefa/Secretary/releases) automatically, once lint and tests pass.
+Pushing any tag (e.g. `4.7.0`) runs both of these in CI and publishes the resulting zips to the [Releases page](https://github.com/schefa/Secretary/releases) automatically, once lint and tests pass.
 
 ## Linting
 
@@ -90,7 +90,7 @@ make e2e    # end-to-end tests of the packages in throwaway Joomla sites (tests/
 
 ```
 make e2e ARGS="specs/uploads.spec.js"
-make e2e E2E_FROM=4.3.0 ARGS="--project update"
+make e2e E2E_FROM=4.7.0 ARGS="--project update"
 ```
 
 The report of the last run is in `tests/e2e/results/report`.
