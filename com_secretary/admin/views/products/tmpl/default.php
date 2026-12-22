@@ -363,37 +363,25 @@ foreach ($acceptedColumnsKeys as $pos=>$col)
 		
         <?php }?>
     
-			<div class="table-list-pagination">
-			<div class="margin-top">
-
-                	<div class="pull-left"><?php echo $this->pagination->getListFooter(); ?></div>
-           	 		<div class="pull-left limit-box clearfix"><span class="pagination-filter-text"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_LIMIT');?></span><?php echo $this->pagination->getLimitBox(); ?></div>
-           	 		<div class="pull-left clearfix">
-                    <select name="sortTable" id="sortTable" class="" onchange="Joomla.orderTable()"><option value=""><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SORT_BY');?></option><?php echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', $this->getSortFields(), 'value', 'text', $listOrder);?></select>
-                    </div> 
-                	<div class="pull-left">
-                	
-                		<select name="filter_order_Dir" onchange="this.form.submit()" >
-                        <option <?php if ($listDirn === 'asc')
-                        {
-                            echo 'selected="selected"'; } ?> value="asc"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_ASCENDING') ?></option>
-                        <option <?php 
-                        if ($listDirn === 'desc')
-                        {
-                            echo 'selected="selected"'; } ?> value="desc"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_DESCENDING') ?></option>
-                        </select>
-                        
-                	</div>
-                	<div class="pull-left">
-                    <select id="filter_published" class="filter_category" onchange="this.form.submit()" name="filter_published">
-                        <option value=""><?php echo \Joomla\CMS\Language\Text::_('JOPTION_SELECT_PUBLISHED'); ?></option>
-                        <?php echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', $this->states, 'value', 'text', $this->state->get('filter.state'), true);?>
-                    </select>
-                	</div>
-
-
+		<div class="secretary-list-footer">
+			<?php if (!empty($this->items))
+			{
+				echo $this->pagination->getListFooter();
+			} ?>
+			<div class="secretary-list-footer-controls">
+				<label for="limit"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_LIMIT'); ?></label>
+				<?php echo $this->pagination->getLimitBox(); ?>
+				<select name="sortTable" id="sortTable" class="" onchange="Joomla.orderTable()"><option value=""><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SORT_BY');?></option><?php echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', $this->getSortFields(), 'value', 'text', $listOrder);?></select>
+				<select name="filter_order_Dir" onchange="this.form.submit()">
+					<option value="asc"<?php echo $listDirn === 'asc' ? ' selected="selected"' : ''; ?>><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_ASCENDING'); ?></option>
+					<option value="desc"<?php echo $listDirn === 'desc' ? ' selected="selected"' : ''; ?>><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_DESCENDING'); ?></option>
+				</select>
+				<select id="filter_published" class="filter_category" onchange="this.form.submit()" name="filter_published">
+					<option value=""><?php echo \Joomla\CMS\Language\Text::_('JOPTION_SELECT_PUBLISHED'); ?></option>
+					<?php echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', $this->states, 'value', 'text', $this->state->get('filter.state'), true);?>
+				</select>
 			</div>
-			</div>
+		</div>
     
 		</div>
 	<?php }

@@ -131,18 +131,15 @@ else
         </tr>
         <?php } ?>
     </tbody>
-    <tfoot class="table-list-pagination">
-    <tr>
-        <td colspan="7">
-            <div class="pull-left"><?php echo $this->pagination->getListFooter(); ?></div>
-            <div class="pull-right clearfix">
-            <select name="sortTable" id="sortTable" class="" onchange="Joomla.orderTable()"><option value=""><?php echo \Joomla\CMS\Language\Text::_('JGLOBAL_SORT_BY');?></option><?php echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', $this->getSortFieldsUploads(), 'value', 'text', $this->state->get('list.ordering'));?></select>
-            </div>
-            <div class="pull-right limit-box clearfix"><?php echo $this->pagination->getLimitBox(); ?></div>
-        </td>
-    </tr>
-    </tfoot>
 </table>
+<div class="secretary-list-footer">
+    <?php echo $this->pagination->getListFooter(); ?>
+    <div class="secretary-list-footer-controls">
+        <label for="limit"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_LIMIT'); ?></label>
+        <?php echo $this->pagination->getLimitBox(); ?>
+        <select name="sortTable" id="sortTable" class="" onchange="Joomla.orderTable()"><option value=""><?php echo \Joomla\CMS\Language\Text::_('JGLOBAL_SORT_BY');?></option><?php echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', $this->getSortFieldsUploads(), 'value', 'text', $this->state->get('list.ordering'));?></select>
+    </div>
+</div>
 <?php } ?>
 
 
@@ -190,46 +187,55 @@ else
     </tr>
 	<?php } ?>
 	</tbody>
-	<tfoot>
-	<tr>
-		<td colspan="2">
-		<?php
-		$extraBase  = 'index.php?option=com_secretary&view=items&extension=uploads';
-		$extraFrom  = $this->extraTotal ? $this->extraStart + 1 : 0;
-		$extraTo    = min($this->extraStart + $this->extraLimit, $this->extraTotal);
-		$extraPrev  = max(0, $this->extraStart - $this->extraLimit);
-		$extraNext  = $this->extraStart + $this->extraLimit;
-		?>
-		<div class="pagination pagination-toolbar text-center mt-0 pull-left">
-            <ul class="pagination ms-auto me-0">
-			<?php if ($this->extraStart > 0)
+</table>
+    <?php
+    $extraBase  = 'index.php?option=com_secretary&view=items&extension=uploads';
+    $extraFrom  = $this->extraTotal ? $this->extraStart + 1 : 0;
+    $extraTo    = min($this->extraStart + $this->extraLimit, $this->extraTotal);
+    $extraPrev  = max(0, $this->extraStart - $this->extraLimit);
+    $extraNext  = $this->extraStart + $this->extraLimit;
+    $extraLast  = (int) max(0, ceil($this->extraTotal / $this->extraLimit) - 1) * $this->extraLimit;
+    $extraPages = array(
+        array('icon-angle-double-left', 'JLIB_HTML_GOTO_POSITION_START', 0, $this->extraStart > 0),
+        array('icon-angle-left', 'JLIB_HTML_GOTO_POSITION_PREVIOUS', $extraPrev, $this->extraStart > 0),
+        array('icon-angle-right', 'JLIB_HTML_GOTO_POSITION_NEXT', $extraNext, $extraNext < $this->extraTotal),
+        array('icon-angle-double-right', 'JLIB_HTML_GOTO_POSITION_END', $extraLast, $extraNext < $this->extraTotal),
+    );
+    ?>
+<div class="secretary-list-footer">
+    <nav class="pagination__wrapper" aria-label="<?php echo \Joomla\CMS\Language\Text::_('JLIB_HTML_PAGINATION'); ?>">
+        <div class="text-end"><?php echo \Joomla\CMS\Language\Text::sprintf('JLIB_HTML_PAGINATION_NUMBERS', $extraFrom, $extraTo, $this->extraTotal); ?></div>
+
+        <?php if ($this->extraTotal > $this->extraLimit)
+        {
+            ?>
+        <ul class="pagination">
+            <?php foreach ($extraPages as list($icon, $label, $start, $enabled))
             {
-                ?>
-				<li class="page-item"><a class="page-link" href="<?php echo \Joomla\CMS\Router\Route::_($extraBase . '&filestart=0&filelimit=' . $this->extraLimit); ?>">&laquo;</a></li>
-				<li class="page-item"><a class="page-link" href="<?php echo \Joomla\CMS\Router\Route::_($extraBase . '&filestart=' . $extraPrev . '&filelimit=' . $this->extraLimit); ?>">&lsaquo;</a></li>
-			<?php } ?>
-			    <li class="page-item"><span class="page-link"><?php echo $extraFrom . '-' . $extraTo . ' / ' . $this->extraTotal; ?></span></li>
-			<?php 
-            if ($extraNext < $this->extraTotal)
-            {
-                ?>
-				<li class="page-item"><a class="page-link" href="<?php echo \Joomla\CMS\Router\Route::_($extraBase . '&filestart=' . $extraNext . '&filelimit=' . $this->extraLimit); ?>">&rsaquo;</a></li>
-			<?php } ?>
-            </ul>
-		</div>
-		<div class="pull-right limit-box clearfix">
-			<span class="pagination-filter-text"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_LIMIT'); ?></span>
-			<select onchange="location.href='<?php echo \Joomla\CMS\Router\Route::_($extraBase); ?>&filelimit='+this.value+'&filestart=0';">
-				<?php 
-                foreach (array(10, 25, 50, 100) as $opt)
+                if ($enabled)
                 {
                     ?>
-				<option value="<?php echo $opt; ?>" <?php echo ($opt == $this->extraLimit) ? 'selected' : ''; ?>><?php echo $opt; ?></option>
-				<?php } ?>
-			</select>
-		</div>
-		</td>
-	</tr>
-	</tfoot>
-</table>
+            <li class="page-item"><a class="page-link" aria-label="<?php echo \Joomla\CMS\Language\Text::_($label); ?>" href="<?php echo \Joomla\CMS\Router\Route::_($extraBase . '&filestart=' . $start . '&filelimit=' . $this->extraLimit); ?>"><span class="<?php echo $icon; ?>" aria-hidden="true"></span></a></li>
+                <?php }
+                else
+                {
+                    ?>
+            <li class="page-item disabled"><span class="page-link" aria-hidden="true"><span class="<?php echo $icon; ?>"></span></span></li>
+                <?php }
+            } ?>
+        </ul>
+        <?php } ?>
+    </nav>
+    <div class="secretary-list-footer-controls">
+        <label for="filelimit"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_LIMIT'); ?></label>
+        <select id="filelimit" class="form-select" onchange="location.href='<?php echo \Joomla\CMS\Router\Route::_($extraBase); ?>&filelimit='+this.value+'&filestart=0';">
+
+            <?php foreach (array(10, 25, 50, 100) as $opt)
+            {
+                ?>
+            <option value="<?php echo $opt; ?>" <?php echo ($opt == $this->extraLimit) ? 'selected' : ''; ?>><?php echo $opt; ?></option>
+            <?php } ?>
+        </select>
+    </div>
+</div>
 <?php } ?>

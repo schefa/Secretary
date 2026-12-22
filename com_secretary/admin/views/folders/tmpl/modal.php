@@ -88,13 +88,6 @@ $listDirn	= $this->escape($this->state->get('list.direction'));
 				</th>
 			</tr>
 		</thead>
-		<tfoot>
-			<tr>
-				<td colspan="15">
-					<?php echo $this->pagination->getListFooter(); ?>
-				</td>
-			</tr>
-		</tfoot>
 		<tbody>
 			<?php foreach ($this->items as $i => $item)
             {
@@ -150,6 +143,13 @@ $listDirn	= $this->escape($this->state->get('list.direction'));
 			<?php } ?>
 		</tbody>
 	</table>
+	<?php if (!empty($this->items))
+	{
+		?>
+	<div class="secretary-list-footer">
+		<?php echo $this->pagination->getListFooter(); ?>
+	</div>
+	<?php } ?>
 
 	<input type="hidden" name="extension" value="<?php echo $extension; ?>" />
 	<input type="hidden" name="task" value="" />

@@ -171,14 +171,10 @@ $sections = array('documents','subjects','products','times','templates');
                     <?php } ?>
 
                 </tbody>
-                <tfoot class="table-list-pagination">
-                    <tr>
-                        <td colspan="15">
-                        <div class="pull-left"><?php echo $this->pagination->getListFooter(); ?></div>
-                        </td>
-                    </tr>
-                </tfoot>
             </table>
+            <div class="secretary-list-footer">
+                <?php echo $this->pagination->getListFooter(); ?>
+            </div>
 
             <input type="hidden" name="filter_order" value="<?php echo $listOrder; ?>" />
             <input type="hidden" name="filter_order_Dir" value="<?php echo $listDirn; ?>" />

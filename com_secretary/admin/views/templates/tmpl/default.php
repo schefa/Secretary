@@ -212,14 +212,10 @@ $areas = array('documents','subjects','products');
 				</tr>
             <?php } ?>
 			</tbody>
-			<tfoot>
-			<tr>
-				<td colspan="8">
-                            <?php echo $this->pagination->getListFooter(); ?>
-				</td>
-			</tr>
-			</tfoot>
 		</table>
+		<div class="secretary-list-footer">
+			<?php echo $this->pagination->getListFooter(); ?>
+		</div>
 
         <?php }?>
 

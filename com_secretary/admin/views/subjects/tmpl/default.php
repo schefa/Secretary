@@ -230,15 +230,10 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
                 
             </tbody>
             
-            <tfoot class="table-list-pagination">
-            <tr>
-                <td colspan="<?php echo count(get_object_vars($this->items[0]) ?? []) ?>">
-                    <div class="pull-left"><?php echo $this->pagination->getListFooter(); ?></div>
-                </td>
-            </tr>
-            </tfoot>
-            
         </table>
+        <div class="secretary-list-footer">
+            <?php echo $this->pagination->getListFooter(); ?>
+        </div>
         <?php }?>
         </div>
     </div>

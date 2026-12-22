@@ -97,27 +97,14 @@ $canCheckin	= $user->authorise('core.manage',		'com_secretary');
         </tr>
         <?php } ?>
     </tbody>
-    <tfoot class="table-list-pagination">
-        <?php 
-        if (isset($this->items[0]))
-        {
-            $colspan = count(get_object_vars($this->items[0]) ?? []);
-        }
-        else
-        {
-            $colspan = 10;
-        }
-        ?>
-    <tr>
-        <td colspan="<?php echo $colspan ?>">
-            <div class="pull-left"><?php echo $this->pagination->getListFooter(); ?></div>
-            <div class="pull-right clearfix">
-            <select name="sortTable" id="sortTable" class="" onchange="Joomla.orderTable()"><option value=""><?php echo \Joomla\CMS\Language\Text::_('JGLOBAL_SORT_BY');?></option><?php echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', $this->getSortFieldsStatus(), 'value', 'text', $this->state->get('list.ordering'));?></select>
-            </div>
-            <div class="pull-right limit-box clearfix"><span class="pagination-filter-text"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_LIMIT');?></span><?php echo $this->pagination->getLimitBox(); ?></div>
-        </td>
-    </tr>
-    </tfoot>
 </table>
+<div class="secretary-list-footer">
+    <?php echo $this->pagination->getListFooter(); ?>
+    <div class="secretary-list-footer-controls">
+        <label for="limit"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_LIMIT'); ?></label>
+        <?php echo $this->pagination->getLimitBox(); ?>
+        <select name="sortTable" id="sortTable" class="" onchange="Joomla.orderTable()"><option value=""><?php echo \Joomla\CMS\Language\Text::_('JGLOBAL_SORT_BY');?></option><?php echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', $this->getSortFieldsStatus(), 'value', 'text', $this->state->get('list.ordering'));?></select>
+    </div>
+</div>
 
 <input type="hidden" name="module" value="<?php echo $this->module; ?>" />

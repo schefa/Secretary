@@ -234,16 +234,14 @@ $listDirn	= $this->state->get('list.direction');
                         </tr>
                         <?php } ?>
                     </tbody>
-                    <?php if (count($this->activities ?? []) > $this->state->get('list.limit'))
-                    {
-                        ?>
-                    <tfoot class="table-list-pagination">
-                    <tr>
-                        <td colspan="4"><div class="pull-left"><?php echo $this->pagination->getListFooter(); ?></div></td>
-                    </tr>
-                    </tfoot>
-                    <?php } ?>
                 </table>
+                <?php if (count($this->activities ?? []) > $this->state->get('list.limit'))
+                {
+                    ?>
+                <div class="secretary-list-footer">
+                    <?php echo $this->pagination->getListFooter(); ?>
+                </div>
+                <?php } ?>
         
                 
             <?php }

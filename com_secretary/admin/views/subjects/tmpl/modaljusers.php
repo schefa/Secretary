@@ -69,14 +69,14 @@ $listDirn	= $this->escape($this->state->get('list.direction'));
 			</tr>
 		<?php } ?>
 		</tbody>
-		<tfoot>
-			<tr>
-				<td colspan="3">
-					<?php echo $this->pagination->getListFooter(); ?>
-				</td>
-			</tr>
-		</tfoot>
 	</table>
+	<?php if (!empty($this->items))
+	{
+		?>
+	<div class="secretary-list-footer">
+		<?php echo $this->pagination->getListFooter(); ?>
+	</div>
+	<?php } ?>
 	<div>
 		<input type="hidden" name="task" value="" />
 		<input type="hidden" name="boxchecked" value="0" />
