@@ -43,6 +43,40 @@ test("the first page offers sample data and loads it", async ({ adminPage, db })
     }
 });
 
+test("the templates come in German and in English, and a new invoice takes those of the user's language", async ({
+    as,
+    db,
+}) => {
+    expect(
+        await db.rows("SELECT language, COUNT(*) FROM #__secretary_templates GROUP BY language ORDER BY language"),
+    ).toEqual([
+        ["de-DE", 9],
+        ["en-GB", 9],
+    ]);
+    // Each English one is a translation of the German one of its section
+    expect(
+        await db.count(
+            "templates t",
+            `t.language = 'en-GB' AND EXISTS (SELECT 1 FROM #__secretary_templates g
+                WHERE g.id = t.translation_of AND g.language = 'de-DE' AND g.extension = t.extension)`,
+        ),
+    ).toBe(9);
+
+    // The sample invoices name the German invoice and e-mail
+    const chosen = async () => {
+        const form = await (await as("admin")).get("task=document.add&catid=2");
+
+        return [form.selected("jform[template]"), form.selected("jform[fields][message][template]")];
+    };
+    const user = await db.value("SELECT id FROM #__users WHERE username = 'admin'");
+    const params = await db.value("SELECT params FROM #__users WHERE id = ?", [user]);
+
+    expect(await chosen()).toEqual(["10", "15"]);
+    await db.run("UPDATE #__users SET params = ? WHERE id = ?", [JSON.stringify({ admin_language: "de-DE" }), user]);
+    expect(await chosen()).toEqual(["1", "6"]);
+    await db.run("UPDATE #__users SET params = ? WHERE id = ?", [params, user]);
+});
+
 test("every page opens", async ({ as }) => {
     const admin = await as("admin");
 

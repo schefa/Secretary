@@ -9,6 +9,7 @@
 		<field name="fields" type="textarea" label="COM_SECRETARY_FIELDS" />
 		<field name="css" type="textarea" class="form-control fullwidth" height="250" rows="10" size="10" label="COM_SECRETARY_CSS" filter="safehtml" />
 		<field name="language" type="language" label="COM_SECRETARY_LANGUAGE" filter="Secretary\Utilities::cleaner" />
+		<field name="translation_of" type="templateoriginals" label="COM_SECRETARY_TEMPLATE_TRANSLATION_OF" description="COM_SECRETARY_TEMPLATE_TRANSLATION_OF_DESC" filter="int" />
 		<field name="dpi" type="number" default="96" filter="intval" />
 		<field name="format" type="text" default="210mm;297mm" filter="Secretary\Utilities::cleaner" />
 		<field name="catid" type="categories" class="inputbox" extension="templates" label="COM_SECRETARY_CATEGORY" description="" />

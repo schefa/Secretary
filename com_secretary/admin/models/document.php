@@ -315,9 +315,10 @@ class SecretaryModelDocument extends \Joomla\CMS\MVC\Model\AdminModel
 					
                     foreach ($catFields as $key => $value)
 					{
+						// The category's templates, in the language of the user
 						if ('template' === $value[3] && empty($item->template))
 						{
-							$item->template = $value[2];
+							$item->template = \Secretary\Helpers\Templates::inLanguage($value[2]);
                         }
                         else
                         {
@@ -329,7 +330,7 @@ class SecretaryModelDocument extends \Joomla\CMS\MVC\Model\AdminModel
                             {
                                 if ('emailtemplate' === $value[3] && empty($item->message))
                                             {
-                                    $emailTemplateId = (int) $value[2];
+                                    $emailTemplateId = \Secretary\Helpers\Templates::inLanguage($value[2]);
                                 }
                                 elseif (!empty(array_intersect($searchArray, $value)))
                                             {

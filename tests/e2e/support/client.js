@@ -42,6 +42,15 @@ class Reply {
     shown(...texts) {
         return texts.filter((text) => this.html.includes(text));
     }
+
+    /** The value of the option that a select of the page has chosen, undefined without one. */
+    selected(name) {
+        const select = this.html.match(
+            new RegExp(`<select[^>]*name="${name.replace(/[[\]]/g, "\\$&")}"[^>]*>(.*?)</select>`, "s"),
+        );
+
+        return select?.[1].match(/<option[^>]*value="([^"]*)"[^>]*selected/)?.[1];
+    }
 }
 
 /** Nested values as form fields: {a: [{b: 1}]} below "jform" is jform[a][0][b]=1. */

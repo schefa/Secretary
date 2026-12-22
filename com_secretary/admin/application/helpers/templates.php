@@ -85,6 +85,122 @@ class Templates
 	}
 
 	/**
+	 * The template a new record takes when its category names this one: of
+	 * the template and its translations (column translation_of), the one in
+	 * the language of the user. A template chosen for the record itself is
+	 * kept as it is, so this is only for what a category names.
+	 *
+	 * @param   integer      $id   A template, 0 for none
+	 * @param   string|null  $tag  Language tag; the user's language if null
+	 *
+	 * @return  integer  The template or one of its translations
+	 */
+	public static function inLanguage($id, $tag = null)
+	{
+		$id = (int) $id;
+		$template = ($id > 0) ? self::getTemplate($id) : null;
+
+		if (empty($template))
+		{
+			return $id;
+		}
+
+		$tag = $tag ?? \Joomla\CMS\Factory::getApplication()->getLanguage()->getTag();
+		$original = (int) ($template->translation_of ?? 0) ?: $id;
+
+		$db = \Secretary\Database::getDBO();
+		$query = $db->getQuery(true)
+			->select($db->quoteName(array('id', 'language')))
+			->from($db->quoteName('#__secretary_templates'))
+			->where('(' . $db->quoteName('id') . ' = ' . $original . ' OR ' . $db->quoteName('translation_of') . ' = ' . $original . ')');
+
+		return self::closestLanguage($db->setQuery($query)->loadAssocList('id', 'language'), $id, $tag);
+	}
+
+	/**
+	 * Whether other templates are translations of this one
+	 *
+	 * @param   integer  $id
+	 *
+	 * @return  boolean
+	 */
+	public static function hasTranslations($id)
+	{
+		$db = \Secretary\Database::getDBO();
+		$query = $db->getQuery(true)
+			->select('COUNT(*)')
+			->from($db->quoteName('#__secretary_templates'))
+			->where($db->quoteName('translation_of') . ' = ' . (int) $id);
+
+		return (int) $db->setQuery($query)->loadResult() > 0;
+	}
+
+	/**
+	 * A template as a list offers it: its title, the templates that come with
+	 * Secretary are named by language keys, and its language unless it is for
+	 * all. A template and its translations often have the same title.
+	 *
+	 * @param   object  $template  With title and language
+	 *
+	 * @return  string  Plain text
+	 */
+	public static function optionTitle($template)
+	{
+		$title = \Joomla\CMS\Language\Text::_($template->title);
+		$language = (string) ($template->language ?? '');
+
+		return ($language === '' || $language === '*') ? $title : $title . ' (' . $language . ')';
+	}
+
+	/**
+	 * Of templates that are translations of one another, the one closest to a
+	 * language: its very language (en-GB for en-GB), then the same language
+	 * of another region (en-US), then one for all languages ("*"). The given
+	 * template unless one is closer than it; of equally close ones the first.
+	 *
+	 * @param   string[]  $languages  Language of each template, by id
+	 * @param   integer   $id         The template that was chosen
+	 * @param   string    $tag        Language tag
+	 *
+	 * @return  integer
+	 */
+	public static function closestLanguage(array $languages, $id, $tag)
+	{
+		$base = function ($language) {
+			return strtolower(explode('-', (string) $language)[0]);
+		};
+
+		$closeness = function ($language) use ($tag, $base) {
+			if (strcasecmp((string) $language, (string) $tag) === 0)
+			{
+				return 3;
+			}
+
+			if ($language === '*')
+			{
+				return 1;
+			}
+
+			return ($base($language) === $base($tag)) ? 2 : 0;
+		};
+
+		ksort($languages);
+		$best = (int) $id;
+		$bestCloseness = isset($languages[$id]) ? $closeness($languages[$id]) : 0;
+
+		foreach ($languages as $candidate => $language)
+		{
+			if ($closeness($language) > $bestCloseness)
+			{
+				$best = (int) $candidate;
+				$bestCloseness = $closeness($language);
+			}
+		}
+
+		return $best;
+	}
+
+	/**
 	 * Method to replace template tags with data
 	 *
 	 * @param array $search

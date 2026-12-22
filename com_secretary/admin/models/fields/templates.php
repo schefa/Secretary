@@ -45,7 +45,7 @@ class JFormFieldTemplates extends \Joomla\CMS\Form\Field\ListField
 
 			$db = \Secretary\Database::getDBO();
 			$query = $db->getQuery(true)
-				->select("id,title")
+				->select($db->quoteName(array('id', 'title', 'language')))
 				->from($db->quoteName('#__secretary_templates'))
 				->order('id ASC');
 
@@ -76,7 +76,7 @@ class JFormFieldTemplates extends \Joomla\CMS\Form\Field\ListField
 		
         foreach ($items as $message)
 		{
-			$html[] = \Joomla\CMS\HTML\HTMLHelper::_('select.option', $message->id, \Joomla\CMS\Language\Text::_($message->title));
+			$html[] = \Joomla\CMS\HTML\HTMLHelper::_('select.option', $message->id, \Secretary\Helpers\Templates::optionTitle($message));
 		}
 
 		return $html;

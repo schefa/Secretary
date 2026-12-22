@@ -64,7 +64,50 @@ class SecretaryTableTemplate extends \Joomla\CMS\Table\Table
             $this->ordering = self::getNextOrder();
         }
 
+        // A translation is one of a template that is no translation itself,
+        // and a template with translations is no translation: a template and
+        // its translations are then found from any of them.
+        $this->translation_of = (int) $this->translation_of;
+
+        if ($this->translation_of > 0)
+        {
+            $original = \Secretary\Helpers\Templates::getTemplate($this->translation_of);
+
+            if ($this->translation_of === (int) $this->id || empty($original) || (int) $original->translation_of > 0
+                || ($this->id > 0 && \Secretary\Helpers\Templates::hasTranslations($this->id)))
+            {
+                $this->setError(\Joomla\CMS\Language\Text::_('COM_SECRETARY_TEMPLATE_TRANSLATION_OF_INVALID'));
+
+                return false;
+            }
+        }
+
         return parent::check();
+    }
+
+    /**
+     * The translations of a deleted template stay translations of one
+     * another: the first of them takes its place.
+     *
+     * @param   integer  $id  The deleted template
+     */
+    protected function keepTranslationsTogether($id)
+    {
+        $db = $this->getDbo();
+        $first = (int) $db->setQuery($db->getQuery(true)
+            ->select('MIN(' . $db->quoteName('id') . ')')
+            ->from($db->quoteName($this->_tbl))
+            ->where($db->quoteName('translation_of') . ' = ' . (int) $id))->loadResult();
+
+        if ($first < 1)
+        {
+            return;
+        }
+
+        $db->setQuery($db->getQuery(true)
+            ->update($db->quoteName($this->_tbl))
+            ->set($db->quoteName('translation_of') . ' = CASE WHEN ' . $db->quoteName('id') . ' = ' . $first . ' THEN 0 ELSE ' . $first . ' END')
+            ->where($db->quoteName('translation_of') . ' = ' . (int) $id))->execute();
     }
 
     /**
@@ -98,11 +141,13 @@ class SecretaryTableTemplate extends \Joomla\CMS\Table\Table
     public function delete($pk = null)
     {
         $this->load($pk);
+        $id = (int) $this->id;
         $result = parent::delete($pk);
         
         if ($result)
 		{
             \Secretary\Helpers\Activity::set('templates', 'deleted', $this->catid, $pk);
+            $this->keepTranslationsTogether($id);
         }
         
         return $result;

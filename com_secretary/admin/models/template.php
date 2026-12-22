@@ -179,6 +179,13 @@ class SecretaryModelTemplate extends \Joomla\CMS\MVC\Model\AdminModel
                 return false;
 			}
 
+			if (!$table->check())
+			{
+				$this->setError($table->getError());
+
+				return false;
+			}
+
 			// Store
 			if (!$table->store())
 			{

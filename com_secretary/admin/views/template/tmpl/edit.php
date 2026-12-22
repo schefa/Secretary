@@ -89,6 +89,11 @@ echo Secretary\HTML::_('datafields.item');
                             <?php echo $this->form->getLabel('language'); ?>
                             <?php echo $this->form->getInput('language'); ?>
                         </div>
+
+                        <div class="col-md-2">
+                            <?php echo $this->form->getLabel('translation_of'); ?>
+                            <?php echo $this->form->getInput('translation_of'); ?>
+                        </div>
                     </div>
                     <div class="secretary-designer-hr"></div>
                     <div class="row-fluid">

@@ -126,7 +126,8 @@ for (const [site, { name, update }] of Object.entries(WAYS)) {
         });
 
         test("records, stored files and the site's own styles are kept", async () => {
-            expect(await counts(db)).toEqual(before);
+            // ... and the English templates are added (see below)
+            expect(await counts(db)).toEqual({ ...before, templates: before.templates + 8 });
             expect(fs.readFileSync(customCss(site), "utf8")).toContain("the site's own");
 
             const [[business, folder, title]] = await db.rows(
@@ -141,6 +142,24 @@ for (const [site, { name, update }] of Object.entries(WAYS)) {
             const changed = await db.field("templates", 7, "text");
             expect(changed).toContain("Acrobat Reader");
             expect(changed).toMatch(/<br>Edited$/);
+        });
+
+        test("the templates that came with Secretary get their English translation, a changed one does not", async () => {
+            const english = await db.rows(
+                `SELECT g.id, e.title FROM #__secretary_templates e JOIN #__secretary_templates g ON g.id = e.translation_of
+                 WHERE e.language = 'en-GB' AND g.language = 'de-DE' ORDER BY g.id`,
+            );
+            expect(english).toEqual([
+                [1, "COM_SECRETARY_INVOICE"],
+                [2, "COM_SECRETARY_QUOTE"],
+                [3, "COM_SECRETARY_INVOICE_W_DISCOUNT"],
+                [4, "COM_SECRETARY_CORRESPONDENCE"],
+                [5, "Contact form"],
+                [6, "Your {document-title} dated {created}"],
+                [8, "Payment reminder"],
+                [9, "Payment reminder with fee"],
+            ]);
+            expect(await db.count("templates", "language = 'en-GB'")).toBe(8);
         });
 
         test("every permission entry has its place", async () => {
