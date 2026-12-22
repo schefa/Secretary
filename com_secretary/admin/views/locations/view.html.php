@@ -74,7 +74,7 @@ class SecretaryViewLocations extends \Joomla\CMS\MVC\View\HtmlView
 
 		if ($this->canDo->get('core.edit'))
 		{
-		    echo '<button data-joomla-dialog=\'{"popupType": "inline", "src": "#secretary-batch-dialog"}\' type="button" class="btn btn-small">
+		    echo '<button data-joomla-dialog=\'{"popupType": "inline", "src": "#secretary-batch-dialog"}\' type="button" class="btn btn-small hidden-toolbar-btn">
 						<span class="fa fa-database" title=\"'.\Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_BATCH').'\"></span>'.
 		    \Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_BATCH').'</button>';
 		}

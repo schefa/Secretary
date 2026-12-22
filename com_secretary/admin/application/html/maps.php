@@ -33,13 +33,22 @@ class Maps
     public static function show($items, $type = 'contacts')
     {
         $points = self::points($items, $type);
+        $google = Locations::mapProvider() === Locations::MAP_GOOGLE;
 
-        if (Locations::mapProvider() === Locations::MAP_GOOGLE)
+        // Google without its key finds no position either: the hint, also for
+        // a page without markers
+        if ($google && strlen(Application::parameters()->get('gMapsAPI', '')) === 0)
         {
             return self::google($points);
         }
 
-        return self::openStreetMap($points);
+        // No record of the page has a position: no empty map of the world
+        if (empty($points))
+        {
+            return '';
+        }
+
+        return $google ? self::google($points) : self::openStreetMap($points);
     }
 
     /**

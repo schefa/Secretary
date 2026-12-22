@@ -97,3 +97,42 @@ test("Google Maps draws the map with the key of the settings, and without one as
     expect(src).toContain("key=a%26key%22&");
     expect(src).toContain("callback=initMap");
 });
+
+test("a list draws no map while none of its records has a position", async ({ db, adminPage: page }) => {
+    await settings(db, {});
+    await db.run("UPDATE #__secretary_subjects SET lat = 0, lng = 0");
+    await page.secretary("view=subjects");
+    await expect(page.locator("#documentsList")).toBeVisible();
+    await expect(page.locator(".secretary-map")).toHaveCount(0);
+});
+
+test("Find position looks up the selected contacts anew and names those it cannot place", async ({
+    db,
+    adminPage: page,
+}) => {
+    // No network: no address is found, and the stored position stays
+    await settings(db, {});
+    await db.run("UPDATE #__secretary_subjects SET lat = 52.5163, lng = 13.3777 WHERE id = 1");
+    await page.secretary("view=subjects&filter_search=Carol");
+    const position = () => db.rows("SELECT lat, lng FROM #__secretary_subjects WHERE id = 1");
+    const stored = await position();
+
+    const locate = page.locator(".secretary-toolbar button", { hasText: "Find position" });
+    await expect(locate).toBeHidden();
+    await page.locator('input[name="cid[]"]').first().click({ force: true });
+    await expect(locate).toBeVisible();
+    await Promise.all([page.waitForNavigation(), locate.click()]);
+
+    await expect(page.locator("joomla-alert", { hasText: "No position found for: Carol Customer" })).toBeVisible();
+    await expect(page.locator("joomla-alert", { hasText: "No contact placed on the map" })).toBeVisible();
+    expect(await position()).toEqual(stored);
+    expect(stored[0][0]).toBeCloseTo(52.5163, 3);
+});
+
+test("Find position shows only with the contacts' map", async ({ db, adminPage: page }) => {
+    await settings(db, { gMapsContacts: "0" });
+    await page.secretary("view=subjects");
+    await page.locator('input[name="cid[]"]').first().click({ force: true });
+    await expect(page.locator(".secretary-toolbar button", { hasText: "Delete" })).toBeVisible();
+    await expect(page.locator(".secretary-toolbar button", { hasText: "Find position" })).toHaveCount(0);
+});

@@ -36,16 +36,33 @@ class Subjects
         return $array;
 	}
 
+	/**
+	 * A person's name as one text, split as contacts store it: the last word
+	 * is the last name, the words before it the first name.
+	 *
+	 * @param   string  $name
+	 *
+	 * @return  string[]  first name and last name
+	 */
+	public static function splitName($name)
+	{
+		$words = preg_split('/\s+/u', trim((string) $name), -1, PREG_SPLIT_NO_EMPTY);
+		$lastname = (string) array_pop($words);
+
+		return array(implode(' ', $words), $lastname);
+	}
+
+	/**
+	 * The id of a contact of the active business with these details.
+	 *
+	 * @param   integer  $gender
+	 *
+	 * @return  mixed  the id, null if there is none
+	 */
 	public static function getSubjectByName($gender, $lastname, $firstname = false, $street = false, $zip = false, $location = false)
 	{
-		// Naive Lösung für das Holen der gespeicherten ID
-		// Idee war: Wir speichern die Werte zuerst und suchen danach nach eben diesen Werten und der zugehörigen ID
-		// Neu: $subjectID	= $db->insertid();
-
-		// sollte im constructor stehen funx aber nicht
 		$business = \Secretary\Application::company();
 
-		// test if Exists
 		$db = \Secretary\Database::getDBO();
 		$query = $db->getQuery(true);
 		$query->select("id")
@@ -103,9 +120,7 @@ class Subjects
 		}
         else
 		{
-			$cleanname = explode(" ", trim($name));
-			$lastname = trim(array_pop($cleanname));
-			$firstname = trim(str_replace($lastname, '', $name));
+			list($firstname, $lastname) = self::splitName($name);
 		}
 
 		$subjectID = self::getSubjectByName($gender, $lastname, $firstname, $street, $zip, $location);
@@ -117,7 +132,7 @@ class Subjects
 			$db = \Secretary\Database::getDbo();
 			$profile = new stdClass;
 
-			// Google Maps
+			// The position on the map
 			$coords = (!empty($subject[3])) ? \Secretary\Helpers\Locations::getCoords($street, $zip, $location) : array();
 			$profile->lat = (isset($coords['lat'])) ? $coords['lat'] : 0.0;
 			$profile->lng = (isset($coords['lng'])) ? $coords['lng'] : 0.0;
@@ -201,61 +216,88 @@ class Subjects
 		return json_encode($json);
 	}
 
+	/**
+	 * Makes a contact of the active business of every Joomla user who has
+	 * none there yet: no contact with the user's email address, none of the
+	 * user's name. Run again, it adds only the users added since.
+	 *
+	 * @return string The message for the user, HTML
+	 */
 	public static function importUsers()
 	{
 		$db = \Secretary\Database::getDBO();
-		$users = $db->getQuery(true);
-		$users->select($db->qn(array("id", "name", "email", "registerDate")))
-			->from($db->qn('#__users'));
+		$business = \Secretary\Application::company();
 
 		try
 		{
-			$db->setQuery($users);
-			$allUsers = $db->loadObjectList();
+			$allUsers = $db->setQuery(
+				$db->getQuery(true)
+					->select($db->qn(array('id', 'name', 'email', 'registerDate')))
+					->from($db->qn('#__users'))
+			)->loadObjectList();
+
+			$contacts = $db->setQuery(
+				$db->getQuery(true)
+					->select($db->qn(array('id', 'firstname', 'lastname', 'email')))
+					->from($db->qn('#__secretary_subjects'))
+					->where($db->qn('business') . ' = ' . (int) $business['id'])
+			)->loadObjectList();
 		}
         catch (\RuntimeException $e)
 		{
 			\Joomla\CMS\Factory::getApplication()->enqueueMessage($e->getMessage(), 'warning');
-			
+
             return false;
 		}
 
-		$result = array();
-		
-        foreach ($allUsers as $u)
+		// Compared as typed (contacts store them HTML-encoded) and without case
+		$key = function ($text) {
+			return mb_strtolower(trim(html_entity_decode((string) $text, ENT_QUOTES, 'UTF-8')));
+		};
+		$ids    = array();
+		$emails = array();
+		$names  = array();
+
+		foreach ($contacts as $contact)
 		{
-			$subject = array();
-			$subject[0] = 0;
-			$subject[1] = $u->name;
-			$subject[2] = "";
-			$subject[3] = "";
-			$subject[4] = "";
-			$subject[5] = "";
-			$subject[6] = $u->email;
+			$ids[(int) $contact->id] = true;
+			$emails[$key($contact->email)] = true;
+			$names[$key($contact->firstname) . '|' . $key($contact->lastname)] = true;
+		}
 
-			$cleanname = explode(" ", trim($u->name));
-			$lastname = trim(array_pop($cleanname));
-			$firstname = trim(str_replace($lastname, '', $u->name));
+		$added = array();
 
-			$subjectID = self::getSubjectByName(3, $lastname, $firstname, false, false, false, $u->id);
-			
-            if (empty($subjectID) && !empty($subject[1]))
+		foreach ($allUsers as $u)
+		{
+			list($firstname, $lastname) = self::splitName($u->name);
+			$name  = $key($firstname) . '|' . $key($lastname);
+			$email = $key($u->email);
+
+			if ($lastname === '' || ($email !== '' && isset($emails[$email])) || isset($names[$name]))
 			{
-				self::addNewSubject($subject, $u->registerDate, $u->id);
-				$result[] = $u->name;
-            }
+				continue;
+			}
+
+			$id = (int) self::addNewSubject(array(0, $u->name, '', '', '', '', $u->email), $u->registerDate, $u->id);
+			$emails[$email] = true;
+			$names[$name] = true;
+
+			// addNewSubject() hands back a contact it finds by the name
+			if ($id < 1 || isset($ids[$id]))
+			{
+				continue;
+			}
+
+			$ids[$id] = true;
+			$added[] = htmlspecialchars($u->name, ENT_QUOTES, 'UTF-8');
 		}
 
-		if (empty($result))
+		if (empty($added))
 		{
-			$msg = \Joomla\CMS\Language\Text::_("COM_SECRETARY_SUBJECTS_IMPORT_ADDED_NAMES") . '<br>' . \Joomla\CMS\Language\Text::_("COM_SECRETARY_SUBJECTS_IMPORT_NOONE");
+			return \Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECTS_IMPORT_NOONE');
 		}
-        else
-		{
-			$msg = \Joomla\CMS\Language\Text::sprintf("COM_SECRETARY_SUBJECTS_IMPORT_ADDED_NAMES", count($result ?? [])) . '<br>' . implode(", ", $result);
-		}
-		
-        return $msg;
+
+		return \Joomla\CMS\Language\Text::plural('COM_SECRETARY_SUBJECTS_IMPORT_ADDED_NAMES', count($added)) . '<br>' . implode(', ', $added);
 	}
 
 	public static function convertIDtoJSON($id)

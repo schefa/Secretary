@@ -181,7 +181,7 @@ foreach ($acceptedColumnsKeys as $pos=>$col)
             ?>
 		</div>
     
-		<div class="chk_items_container" style="display:none;">
+		<div class="chk_items_container" id="products-columns" style="display:none;">
             <div class="fullwidth">
             <?php 
             foreach ($this->selectedColumns as $key => $value)
@@ -206,7 +206,7 @@ foreach ($acceptedColumnsKeys as $pos=>$col)
 
 				<tr>
                 	<th colspan="<?php echo (3 + $thPos['endOther'])?>">
-                		<a href="#" class="custom-columns-btn"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_COLUMNS_ADAPT')?></a>
+                		<button type="button" class="custom-columns-btn btn btn-link" aria-expanded="false" aria-controls="products-columns"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_COLUMNS_ADAPT')?></button>
                 	</th>
                 	<?php if (false !== ($thPos['startEingang']))
                 	{

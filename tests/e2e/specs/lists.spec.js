@@ -106,8 +106,8 @@ test("the contacts list names its columns", async ({ adminPage: page }) => {
 test("the buttons for selected rows show only while a row is selected", async ({ adminPage: page }) => {
     // Both lists have a column picker, whose chosen columns are checked boxes too.
     for (const [list, labels] of [
-        ["view=subjects", ["Create Document", "Delete"]],
-        ["view=products", ["Delete"]],
+        ["view=subjects", ["Create Document", "Delete", "Batch"]],
+        ["view=products", ["Delete", "Batch"]],
     ]) {
         await page.secretary(list);
         const buttons = labels.map((label) => page.locator(".secretary-toolbar button", { hasText: label }));

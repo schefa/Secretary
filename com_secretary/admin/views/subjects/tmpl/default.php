@@ -97,7 +97,7 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
         {
             ?>
 
-		<div class="chk_items_container" style="display:none;">
+		<div class="chk_items_container" id="subjects-columns" style="display:none;">
             <div class="fullwidth">
             <?php 
             foreach ($this->selectedColumns as $key => $value)
@@ -119,7 +119,7 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
             <thead>
                 <tr>
                 	<th colspan="<?php echo 4; ?>">
-                	<span class="custom-columns-btn btn-link"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_COLUMNS_ADAPT')?></span>    
+                	<button type="button" class="custom-columns-btn btn btn-link" aria-expanded="false" aria-controls="subjects-columns"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_COLUMNS_ADAPT')?></button>
                 	</th>
                 	<th colspan="<?php echo count($this->acceptedColumns ?? []); ?>"></th>
                 </tr>
@@ -182,22 +182,25 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
                             <?php echo \Joomla\CMS\HTML\HTMLHelper::_('jgrid.checkedout', $i, $item->editor, $item->checked_out_time, 'subjects.', $item->canCheckin); ?>
                     <?php } ?>
                     
-                        <?php if ($item->canEdit && !$item->checked_out)
+                        <?php
+                        $name = \Secretary\Utilities\Text::html($item->lastname);
+
+                        if ($item->canEdit && !$item->checked_out)
                         {
-                            ?>
-                        <a class="hasTooltip" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CLICK_TO_EDIT'); ?>" title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CLICK_TO_EDIT'); ?>"  href="<?php echo \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&task=subject.edit&id='.(int) $item->id); ?>">
-                            <?php echo \Secretary\Utilities\Text::html($item->lastname); ?></a>
-                    <?php }
-                        else
+                            $editTitle = \Joomla\CMS\Language\Text::_('COM_SECRETARY_CLICK_TO_EDIT');
+                            $name = '<a class="hasTooltip" data-original-title="' . $editTitle . '" title="' . $editTitle . '" href="'
+                                . \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&task=subject.edit&id=' . (int) $item->id) . '">' . $name . '</a>';
+                        }
+
+                        // The comma right after the last name, with no space before it
+                        if (!empty($item->firstname))
                         {
-                            echo \Secretary\Utilities\Text::html($item->lastname);
-                        } ?>
-                
-                        <?php if (!empty($item->firstname))
-                        {
-                            echo ", " . \Secretary\Utilities\Text::html($item->firstname);
-                        } ?>
-                    
+                            $name .= ', ' . \Secretary\Utilities\Text::html($item->firstname);
+                        }
+
+                        echo $name;
+                        ?>
+
                         <?php if (!empty($item->upload))
                         {
                             ?>
@@ -277,7 +280,7 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
         {
             ?>
         <ul class="secretary-list-group">
-            <?php if (!empty($this->zip))
+            <?php if (!empty($this->zip) || $this->withoutZip)
             {
                 ?>
                 <li class="list-group-item">
@@ -285,32 +288,24 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
                     <a href="<?php echo Secretary\Route::create( 'subjects', array( 'catid'=> $this->catid )); ?>"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_RESET_FILTER'); ?></a>
                 </li>
             <?php } ?>
-            <?php 
+            <?php
             foreach ($this->contact_locations AS $contact_locations)
             {
                 ?>
-                
+
                 <li class="fullwidth">
-                <?php if (!empty($contact_locations->zip))
+                <?php if ($contact_locations->zip !== '')
                 {
                     ?>
-                    <a href="<?php echo $this->escape(Secretary\Route::create('subjects', array('catid' => $this->catid, 'zip' => rawurlencode($contact_locations->zip)))); ?>">
-                    <?php echo \Secretary\Utilities\Text::html($contact_locations->zip); ?>
-                    </a>
-                <?php } ?>
-                	<span class="text"> 
-                <?php
-                if (!empty($contact_locations->location) && !empty($contact_locations->zip))
-                    {
-                    echo \Secretary\Utilities\Text::html($contact_locations->location);
-                }
+                    <a href="<?php echo $this->escape(Secretary\Route::create('subjects', array('catid' => $this->catid, 'zip' => rawurlencode($contact_locations->zip)))); ?>"><?php echo \Secretary\Utilities\Text::html($contact_locations->zip); ?></a>
+                	<span class="text"><?php echo \Secretary\Utilities\Text::html($contact_locations->location); ?></span>
+                <?php }
                 else
                 {
-                        echo \Joomla\CMS\Language\Text::_('diverse');
-                }
-                ?>
-                	</span>
-                    <span class="badge"><?php echo $contact_locations->total ?></span>
+                    ?>
+                    <a href="<?php echo $this->escape(Secretary\Route::create('subjects', array('catid' => $this->catid, 'nozip' => 1))); ?>"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECTS_WITHOUT_ZIP'); ?></a>
+                <?php } ?>
+                    <span class="badge"><?php echo (int) $contact_locations->total ?></span>
                 </li>
 
             <?php } ?>
@@ -324,6 +319,7 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
     <input type="hidden" name="boxchecked" value="0" />
     <input type="hidden" name="catid" value="<?php echo $this->catid; ?>" id="subjects_catID" />
     <input type="hidden" name="zip" value="<?php echo $this->escape($this->zip); ?>" />
+    <input type="hidden" name="nozip" value="<?php echo $this->withoutZip ? 1 : 0; ?>" />
     <input type="hidden" name="filter_order" value="<?php echo $listOrder; ?>" /> 
     <?php echo \Joomla\CMS\HTML\HTMLHelper::_('form.token'); ?>
     

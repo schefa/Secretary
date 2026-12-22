@@ -113,8 +113,10 @@ class Configuration
 
                     $html[] = '<tr>';
                     $html[] = '<td headers="actions-th' . $section . $group->value . '">';
+                    // Joomla's own actions come without a description
+                    $tooltip = trim(\Joomla\CMS\Language\Text::_($action->title) . ' ' . (empty($action->description) ? '' : \Joomla\CMS\Language\Text::_($action->description)));
                     $html[] = '<label for="jform_' . $idName . '" class="hasTooltip" title="'
-                        . htmlspecialchars(\Joomla\CMS\Language\Text::_($action->title) . ' ' . \Joomla\CMS\Language\Text::_($action->description), ENT_COMPAT, 'UTF-8') . '">';
+                        . htmlspecialchars($tooltip, ENT_COMPAT, 'UTF-8') . '">';
                     $html[] = \Joomla\CMS\Language\Text::_($action->title);
                     $html[] = '</label>';
                     $html[] = '</td>';

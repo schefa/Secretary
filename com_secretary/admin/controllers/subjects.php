@@ -50,6 +50,60 @@ class SecretaryControllerSubjects extends Secretary\Controller\Admin
 		$this->setRedirect(\Joomla\CMS\Router\Route::_($this->redirect_url, false));
 	}
 
+	/**
+	 * Looks up the positions of the selected contacts' addresses anew, with
+	 * the map service of the settings: for contacts saved without one, or
+	 * placed wrongly. Only contacts the user may edit; a position not found
+	 * leaves the stored one.
+	 */
+	public function locate()
+	{
+		\Joomla\CMS\Session\Session::checkToken() or jexit(\Joomla\CMS\Language\Text::_('JINVALID_TOKEN'));
+
+		$ids     = \Secretary\Database::ids($this->input->post->get('cid', array(), 'array'));
+		$db      = \Secretary\Database::getDBO();
+		$located = 0;
+		$missed  = array();
+
+		// OpenStreetMap answers one request a second, two for an address
+		// whose street it does not know
+		@set_time_limit(30 + 7 * count($ids));
+
+		foreach ($ids as $id)
+		{
+			if (!\Secretary\Helpers\Access::allowEdit('subject', array('id' => $id)))
+			{
+				continue;
+			}
+
+			$contact = \Secretary\Database::getQuery('subjects', $id, 'id', 'firstname,lastname,street,zip,location,country', 'loadObject', true);
+			$coords  = empty($contact->location) ? array() : \Secretary\Helpers\Locations::getCoords($contact->street, $contact->zip, $contact->location, $contact->country);
+
+			if (empty($coords))
+			{
+				$missed[] = \Secretary\Utilities\Text::html(trim($contact->firstname . ' ' . $contact->lastname), false);
+				continue;
+			}
+
+			$query = $db->getQuery(true)
+				->update($db->qn('#__secretary_subjects'))
+				->set($db->qn('lat') . ' = ' . (float) $coords['lat'])
+				->set($db->qn('lng') . ' = ' . (float) $coords['lng'])
+				->where($db->qn('id') . ' = ' . (int) $id);
+			$db->setQuery($query)->execute();
+			$located++;
+		}
+
+		$this->setMessage(\Joomla\CMS\Language\Text::plural('COM_SECRETARY_SUBJECTS_N_LOCATED', $located), empty($missed) ? 'message' : 'warning');
+
+		if (!empty($missed))
+		{
+			$this->app->enqueueMessage(\Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_SUBJECTS_NOT_LOCATED', implode(', ', $missed)), 'warning');
+		}
+
+		$this->setRedirect(\Joomla\CMS\Router\Route::_($this->redirect_url, false));
+	}
+
 	public function addDocuments()
 	{
 		$pks	= \Secretary\Database::ids(\Secretary\Joomla::getApplication()->input->get('cid', array(), 'array'));

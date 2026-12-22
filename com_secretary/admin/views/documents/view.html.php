@@ -108,7 +108,7 @@ class SecretaryViewDocuments extends \Joomla\CMS\MVC\View\HtmlView
 		if (isset($this->items[0]) && $this->canDo->get('core.edit') && $this->canDo->get('core.edit.state'))
 		{
 			$title = \Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_BATCH');
-			$html[] = "<button data-joomla-dialog='{\"popupType\": \"inline\", \"src\": \"#secretary-batch-dialog\"}' type=\"button\" class=\"btn btn-small\">
+			$html[] = "<button data-joomla-dialog='{\"popupType\": \"inline\", \"src\": \"#secretary-batch-dialog\"}' type=\"button\" class=\"btn btn-small hidden-toolbar-btn\">
 						<span class=\"fa fa-database\" title=\"" . $title . "\"></span>" . $title . "</button>";
 			$html[] = Secretary\Navigation::ToolbarItem('documents.updateProducts', 'COM_SECRETARY_PRODUCT_INFORMATION_UPDATE', true, 'default hidden-toolbar-btn', 'fa-refresh');
 		}

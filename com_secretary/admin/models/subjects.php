@@ -17,6 +17,7 @@ class SecretaryModelSubjects extends \Joomla\CMS\MVC\Model\ListModel
     private $contact_locations;
     private $layout;
     private $zip;
+    private $withoutZip;
 
     /**
      * Class constructor
@@ -28,6 +29,7 @@ class SecretaryModelSubjects extends \Joomla\CMS\MVC\Model\ListModel
 
         $this->app        = \Secretary\Joomla::getApplication();
         $this->zip        = $this->app->input->getVar('zip');
+        $this->withoutZip = $this->app->input->getBool('nozip');
         $this->catId      = $this->app->input->getInt('catid');
         $this->layout     = $this->app->input->getCmd('layout');
         $this->business   = Secretary\Application::company();
@@ -196,6 +198,12 @@ class SecretaryModelSubjects extends \Joomla\CMS\MVC\Model\ListModel
             if (!empty($this->zip))
 			{
                 $query->where($db->qn('a.zip') . '=' . $db->quote($this->zip));
+            }
+
+            // The contacts the postcode summary lists as without one
+            if ($this->withoutZip)
+			{
+                $query->where('(' . $db->qn('a.zip') . ' IS NULL OR TRIM(' . $db->qn('a.zip') . ') = ' . $db->quote('') . ')');
             }
 
             if (!empty($letter))

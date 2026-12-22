@@ -213,7 +213,7 @@ class SecretaryModelLocation extends \Joomla\CMS\MVC\Model\AdminModel
 		}
 
 		// Geolocation
-		$coords = (!empty($data['location'])) ? \Secretary\Helpers\Locations::getCoords($data['street'], $data['zip'], $data['location']) : array();
+		$coords = (!empty($data['location'])) ? \Secretary\Helpers\Locations::getCoords($data['street'], $data['zip'], $data['location'], $data['country'] ?? null) : array();
 		$data['lat'] = (isset($coords['lat'])) ? $coords['lat'] : 0.0;
 		$data['lng'] = (isset($coords['lng'])) ? $coords['lng'] : 0.0;
 

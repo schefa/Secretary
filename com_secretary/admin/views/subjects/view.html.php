@@ -26,6 +26,7 @@ class SecretaryViewSubjects extends \Joomla\CMS\MVC\View\HtmlView
 	    $app			= Secretary\Joomla::getApplication();
 		$this->view		= $app->input->getCmd('view');
 		$this->zip		= $app->input->getVar('zip');
+		$this->withoutZip	= $app->input->getBool('nozip');
 		$this->catid	= $app->input->getInt('catid');
 		
 		$this->canDo	= \Secretary\Helpers\Access::getActions($this->view);
@@ -84,12 +85,19 @@ class SecretaryViewSubjects extends \Joomla\CMS\MVC\View\HtmlView
 			    $html[] = Secretary\Navigation::ToolbarItem('subjects.addDocuments',  $title, true, 'default hidden-toolbar-btn', 'fa-file');
 			}
 		}
-		
+
+		// The positions of the selected contacts on the map, looked up anew;
+		// the controller asks for the right to edit each of them
+		if ($this->state->params->get('gMapsContacts', 0) == 1 && ($this->canDo->get('core.edit') || $this->canDo->get('core.edit.own')))
+		{
+			$html[] = Secretary\Navigation::ToolbarItem('subjects.locate', 'COM_SECRETARY_SUBJECTS_LOCATE', true, 'default hidden-toolbar-btn', 'fa-map-marker');
+		}
+
 		// Batch button
 		if (isset($this->items[0]) && $this->canDo->get('core.edit') && $this->canDo->get('core.edit.state'))
 		{
 			$title = \Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_BATCH');
-			$html[] = "<button data-joomla-dialog='{\"popupType\": \"inline\", \"src\": \"#secretary-batch-dialog\"}' type=\"button\" class=\"btn btn-small\"><span class=\"fa fa-database\" title=\"". $title ."\"></span>". $title ."</button>";
+			$html[] = "<button data-joomla-dialog='{\"popupType\": \"inline\", \"src\": \"#secretary-batch-dialog\"}' type=\"button\" class=\"btn btn-small hidden-toolbar-btn\"><span class=\"fa fa-database\" title=\"". $title ."\"></span>". $title ."</button>";
 		}
 		
 		if ($this->canDo->get('core.edit.state'))

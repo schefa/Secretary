@@ -105,7 +105,7 @@ class Navigation
 		$alphabet = range('a', 'z');
 		$task = Joomla::getApplication()->input->get('letter');
 
-		$result[] = '<div class="btn-group">';
+		$result[] = '<div class="btn-group secretary-letters">';
 		
         foreach ($alphabet as $letter)
 		{

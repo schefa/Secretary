@@ -88,8 +88,8 @@ class SecretaryTableSubject extends \Joomla\CMS\Table\Table
 		// Data Fields
 		$data['fields']	= (isset($data['fields'])) ? \Secretary\Helpers\Items::saveFields($data['fields']) : FALSE;
 
-		// Google Maps
-		$coords = (!empty($data['location'])) ? \Secretary\Helpers\Locations::getCoords($data['street'], $data['zip'], $data['location']) : array();
+		// The position on the map
+		$coords = (!empty($data['location'])) ? \Secretary\Helpers\Locations::getCoords($data['street'], $data['zip'], $data['location'], $data['country'] ?? null) : array();
 		$data['lat'] = (isset($coords['lat'])) ? $coords['lat'] : 0.0;
 		$data['lng'] = (isset($coords['lng'])) ? $coords['lng'] : 0.0;
 	}
