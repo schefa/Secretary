@@ -334,9 +334,10 @@ class Navigation
 						// Dokumente
 						$class = 'active';
                     }
-                    elseif (strpos($link->url, $active . '&extension=' . $extension) !== false && empty($itemCatid))
+                    elseif (in_array($view, array('item', 'items'), true) && $link->url === 'items&extension=' . $extension)
 					{
-						// Fields
+						// Data fields, status, units, currencies, files: their list or one of
+						// their records. $active holds only the extension for these views
 						$class = 'active';
                     }
                     elseif ((strpos($link->url, $active) !== false) && strpos($link->url, 'items') === false && empty($itemCatid))
