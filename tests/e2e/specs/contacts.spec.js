@@ -124,3 +124,38 @@ test("a column keeps its alignment whatever the first contact holds", async ({ a
         expect(align, direction).toEqual({ postcode: ["left"], id: ["right"] });
     }
 });
+
+test("a letter filters the list until it is clicked again, and keeps the group, the sorting and the search", async ({
+    db,
+    adminPage: page,
+}) => {
+    const letter = (initial) => page.locator("a.letter", { hasText: new RegExp(`^${initial}$`) });
+    const go = (action) => Promise.all([page.waitForNavigation(), action()]);
+    const search = (text) =>
+        page.fill("#filter_search", text).then(() => go(() => page.press("#filter_search", "Enter")));
+    const listed = async () => (await names(page)).map((name) => name.trim()).sort();
+
+    await page.secretary("view=subjects");
+    await go(() => letter("E").click());
+    expect(await listed()).toEqual(["Editor, Edith"]);
+    await expect(page.locator("a.letter.active")).toHaveText("E");
+    await go(() => letter("E").click());
+    await expect(page.locator("a.letter.active")).toHaveCount(0);
+    expect(await listed()).toHaveLength(5);
+
+    // Sorting and searching send the list's form: the letter stays
+    await go(() => letter("C").click());
+    await go(() => page.locator("#documentsList thead a", { hasText: "Name" }).click());
+    expect(await listed()).toEqual(["Contact, Secret", "Customer, Carol"]);
+    // "S" finds Stan Staff and Secret Contact, the letter only the first
+    await go(() => letter("S").click());
+    await search("S");
+    expect(await listed()).toEqual(["Staff, Stan"]);
+    await search("");
+
+    // A group with Carol Customer but not Secret Contact
+    await db.run("UPDATE #__secretary_subjects SET catid = 50 WHERE id = 1");
+    await page.secretary("view=subjects&catid=50");
+    await go(() => letter("C").click());
+    expect(await listed()).toEqual(["Customer, Carol"]);
+});

@@ -14,6 +14,9 @@ $listDirn	= $this->state->get('list.direction');
 
 $category	= (!empty($this->catid)) ? '&catid='.$this->catid : '';
 
+// The group and the letter, which the postcode links keep
+$listFilters = array_filter(array('catid' => (string) $this->catid, 'letter' => Secretary\Navigation::activeLetter()), 'strlen');
+
 // Each column aligned by what it holds, not by the first contact's value:
 // the id is a number, a postcode is text like the street
 $alignColumn = function ($column) {
@@ -91,7 +94,7 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
         ?>
         
         <div class="fullwidth btn-toolbar">
-        <?php echo Secretary\Navigation::displayAlphabeticalToolbar($this->view);  ?>   
+        <?php echo Secretary\Navigation::displayAlphabeticalToolbar($this->view, array('catid' => $this->catid, 'zip' => $this->zip, 'nozip' => $this->withoutZip ? 1 : '')); ?>   
         </div>
           
         <?php if (empty($this->items))
@@ -291,7 +294,7 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
                 ?>
                 <li class="list-group-item">
                     <i class="fa fa-remove"></i>&nbsp;
-                    <a href="<?php echo Secretary\Route::create( 'subjects', array( 'catid'=> $this->catid )); ?>"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_RESET_FILTER'); ?></a>
+                    <a href="<?php echo $this->escape(Secretary\Route::create('subjects', $listFilters)); ?>"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_RESET_FILTER'); ?></a>
                 </li>
             <?php } ?>
             <?php
@@ -303,13 +306,13 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
                 <?php if ($contact_locations->zip !== '')
                 {
                     ?>
-                    <a href="<?php echo $this->escape(Secretary\Route::create('subjects', array('catid' => $this->catid, 'zip' => rawurlencode($contact_locations->zip)))); ?>"><?php echo \Secretary\Utilities\Text::html($contact_locations->zip); ?></a>
+                    <a href="<?php echo $this->escape(Secretary\Route::create('subjects', $listFilters + array('zip' => rawurlencode($contact_locations->zip)))); ?>"><?php echo \Secretary\Utilities\Text::html($contact_locations->zip); ?></a>
                 	<span class="text"><?php echo \Secretary\Utilities\Text::html($contact_locations->location); ?></span>
                 <?php }
                 else
                 {
                     ?>
-                    <a href="<?php echo $this->escape(Secretary\Route::create('subjects', array('catid' => $this->catid, 'nozip' => 1))); ?>"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECTS_WITHOUT_ZIP'); ?></a>
+                    <a href="<?php echo $this->escape(Secretary\Route::create('subjects', $listFilters + array('nozip' => 1))); ?>"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECTS_WITHOUT_ZIP'); ?></a>
                 <?php } ?>
                     <span class="badge"><?php echo (int) $contact_locations->total ?></span>
                 </li>

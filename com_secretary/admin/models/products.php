@@ -48,7 +48,7 @@ class SecretaryModelProducts extends \Joomla\CMS\MVC\Model\ListModel
 
         $this->app      = \Secretary\Joomla::getApplication();
         $this->catId    = $this->app->input->getInt('catid', 0);
-        $this->letter    = $this->app->input->getVar('letter');
+        $this->letter    = \Secretary\Navigation::activeLetter();
         $this->business    = Secretary\Application::company();
         parent::__construct($config);
     }
@@ -144,11 +144,6 @@ class SecretaryModelProducts extends \Joomla\CMS\MVC\Model\ListModel
         if (!empty($search))
 		{
             $search = $db->Quote('%' . $db->escape($search, true) . '%');
-            
-            if (!empty($this->letter))
-            {
-                $search = $db->Quote(strtoupper($this->letter) . $search . '%');
-            }
             $query->where($db->qn('a.title') . ' LIKE ' . $search);
         }
 

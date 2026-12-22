@@ -128,3 +128,29 @@ test("the products list fits a narrow window", async ({ adminPage: page }) => {
     expect(table).toBeLessThanOrEqual(box);
     expect(width).toBeLessThanOrEqual(1100);
 });
+
+test("a letter keeps the category, is removed by a second click, and searching keeps it", async ({
+    db,
+    adminPage: page,
+}) => {
+    await db.run("UPDATE #__secretary_products SET catid = 7 WHERE id = 1");
+    await product(db, { title: "Another product", catid: 0 });
+    await product(db, { title: "Basic product", catid: 7 });
+    const letter = (initial) => page.locator("a.letter", { hasText: new RegExp(`^${initial}$`) });
+    const go = (action) => Promise.all([page.waitForNavigation(), action()]);
+    const listed = async () =>
+        (await page.locator("#documentsList tbody tr td:nth-child(3)").allInnerTexts())
+            .map((title) => title.trim())
+            .sort();
+
+    await page.secretary("view=products&catid=7");
+    await go(() => letter("A").click());
+    expect(await listed()).toEqual(["Alpha product"]);
+    await go(() => letter("A").click());
+    expect(await listed()).toEqual(["Alpha product", "Basic product"]);
+
+    await go(() => letter("A").click());
+    await page.fill("#filter_search", "product");
+    await go(() => page.press("#filter_search", "Enter"));
+    expect(await listed()).toEqual(["Alpha product"]);
+});

@@ -143,7 +143,7 @@ foreach ($acceptedColumnsKeys as $pos=>$col)
 		</div>
           
 		<div class="btn-toolbar">
-        <?php echo Secretary\Navigation::displayAlphabeticalToolbar($this->view);  ?>   
+        <?php echo Secretary\Navigation::displayAlphabeticalToolbar($this->view, array('catid' => $this->categoryId)); ?>   
 		</div>
         
         <hr />

@@ -115,7 +115,7 @@ class SecretaryModelSubjects extends \Joomla\CMS\MVC\Model\ListModel
 
         $orderCol = $this->state->get('list.ordering');
         $orderDirn = $this->state->get('list.direction');
-        $letter    = $this->app->input->getCmd('letter');
+        $letter    = \Secretary\Navigation::activeLetter();
 
         if ($this->layout == 'modaljusers')
 		{
@@ -125,11 +125,6 @@ class SecretaryModelSubjects extends \Joomla\CMS\MVC\Model\ListModel
             if (!empty($search))
 			{
                 $search = $db->Quote('' . $db->escape($search, true) . '%');
-                
-                if (!empty($letter))
-                {
-                    $search = $db->Quote(strtoupper($letter) . $db->escape($search, true) . '%');
-                }
                 $query->where(' ( a.name LIKE ' . $search . ' OR a.username LIKE ' . $search . ')');
             }
 
@@ -184,11 +179,6 @@ class SecretaryModelSubjects extends \Joomla\CMS\MVC\Model\ListModel
             if (!empty($search))
 			{
                 $search = $db->Quote('' . $db->escape($search, true) . '%');
-
-                if (!empty($letter))
-                {
-                            $search = $db->Quote(strtoupper($letter) . $db->escape($search, true) . '%');
-                }
 
                 $search = str_replace(" ", "%", $search);
 

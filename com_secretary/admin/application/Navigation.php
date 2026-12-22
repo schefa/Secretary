@@ -95,25 +95,54 @@ class Navigation
 	}
 
 	/**
-	 * Displays an alphabetical toolbar to filter by letter
-	 * 
-	 *  @param string $view current view
+	 * The letter a list is filtered by: a to z, or empty for none
+	 *
+	 * @return string
 	 */
-	public static function displayAlphabeticalToolbar($view)
+	public static function activeLetter()
+	{
+		$letter = strtolower((string) Joomla::getApplication()->input->getCmd('letter', ''));
+
+		return preg_match('/^[a-z]$/', $letter) ? $letter : '';
+	}
+
+	/**
+	 * Displays an alphabetical toolbar to filter by letter. A letter keeps
+	 * the list's other filters, the active one removes its filter again, and
+	 * the list's form sends it along: sorting or searching keeps it.
+	 *
+	 * @param string $view   current view
+	 * @param array  $filters the list's other filters from its address, as name => value
+	 */
+	public static function displayAlphabeticalToolbar($view, array $filters = array())
 	{
 		$result = array();
-		$alphabet = range('a', 'z');
-		$task = Joomla::getApplication()->input->get('letter');
+		$active = self::activeLetter();
+		$filters = array_map('rawurlencode', array_filter(array_map('strval', $filters), 'strlen'));
 
 		$result[] = '<div class="btn-group secretary-letters">';
-		
-        foreach ($alphabet as $letter)
+
+        foreach (range('a', 'z') as $letter)
 		{
-			$link = Route::create($view, array('letter' => $letter));
-			$active = ($task == $letter) ? ' active' : '';
-			$result[] = '<a class="btn btn-default letter ' . $active . '" href="' . $link . '">' . ucfirst($letter) . '</a>';
+			if ($letter === $active)
+			{
+				$link = Route::create($view, $filters);
+				$result[] = '<a class="btn btn-default letter active" aria-current="true" title="'
+					. htmlspecialchars(\Joomla\CMS\Language\Text::_('COM_SECRETARY_RESET_FILTER'), ENT_QUOTES, 'UTF-8')
+					. '" href="' . htmlspecialchars($link, ENT_QUOTES, 'UTF-8') . '">' . strtoupper($letter) . '</a>';
+				continue;
+			}
+
+			$link = Route::create($view, $filters + array('letter' => $letter));
+			$result[] = '<a class="btn btn-default letter" href="' . htmlspecialchars($link, ENT_QUOTES, 'UTF-8') . '">' . strtoupper($letter) . '</a>';
 		}
 		$result[] = "</div>";
+
+		if ($active !== '')
+		{
+			$result[] = '<input type="hidden" name="letter" value="' . $active . '" />';
+		}
+
 		echo implode($result);
 	}
 
