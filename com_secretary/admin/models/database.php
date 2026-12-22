@@ -489,6 +489,19 @@ class SecretaryModelDatabase extends \Joomla\CMS\MVC\Model\ItemModel
 		exit;
 	}
 
+	/**
+	 * The sample data of the site's database, which the Database page offers.
+	 * The other database's fails on its first statement.
+	 *
+	 * @return  string[]  File names in the samples folder
+	 */
+	public function getSamples()
+	{
+		$suffix = \Secretary\Database::getDbType() === 'postgresql' ? '.postgre.sql' : '.mysql.sql';
+
+		return array_map('basename', glob(SECRETARY_ADMIN_PATH . '/application/install/samples/*' . $suffix) ?: array());
+	}
+
 	public function import()
 	{
 
@@ -497,7 +510,7 @@ class SecretaryModelDatabase extends \Joomla\CMS\MVC\Model\ItemModel
 		$app		= \Secretary\Joomla::getApplication();
 
 		$data			= $app->input->post->get('jform', array(), 'array');
-		$multiple_files	= $data['import'] ?? array();
+		$multiple_files	= (array) ($data['import'] ?? array());
 		$single_file	= $app->input->files->get('jform');
 		$single_file_name = $single_file['import']['name'] ?? '';
 
@@ -519,14 +532,22 @@ class SecretaryModelDatabase extends \Joomla\CMS\MVC\Model\ItemModel
 		}
 		elseif (!empty($multiple_files))
 		{
+			// Only samples the page offers: a name with a path in it would run
+			// any SQL file of the server
+			$samples = $this->getSamples();
+
 			foreach ($multiple_files as $fileName)
 			{
-				// Dateiendung
-				if (!\Secretary\Helpers\Uploads::checkExtension($fileName, 'sql'))
+				if (!in_array($fileName, $samples, true))
 				{
-					throw new \RuntimeException(\Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_DOCUMENT_INVALID_EXTENSION', 'sql'), 403);
-				}
+					$this->setError(\Joomla\CMS\Language\Text::_('COM_SECRETARY_DATABASE_NO_SAMPLE'));
 
+					return false;
+				}
+			}
+
+			foreach ($multiple_files as $fileName)
+			{
 				$filePath	= SECRETARY_ADMIN_PATH . '/application/install/samples/' . $fileName;
 
 				if (!$this->updateSQL($filePath))
