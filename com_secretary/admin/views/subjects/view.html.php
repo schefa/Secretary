@@ -81,7 +81,7 @@ class SecretaryViewSubjects extends \Joomla\CMS\MVC\View\HtmlView
 			if ($this->canDo->get('core.edit'))
 			{
 			    $title = \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_CREATE_THIS', \Joomla\CMS\Language\Text::_('COM_SECRETARY_DOCUMENT'));
-			    $html[] = Secretary\Navigation::ToolbarItem('subjects.addDocuments',  $title, true, 'btn btn-default', 'fa-file');
+			    $html[] = Secretary\Navigation::ToolbarItem('subjects.addDocuments',  $title, true, 'default hidden-toolbar-btn', 'fa-file');
 			}
 		}
 		

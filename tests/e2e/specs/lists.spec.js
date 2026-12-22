@@ -1,4 +1,5 @@
-// The lists: sorting by each column, and keeping the sorting once it is chosen.
+// The lists: sorting by each column, keeping the sorting once it is chosen,
+// naming the columns, and the buttons for the selected rows.
 const { test, expect } = require("../support/test");
 
 // A list and a column to sort it by
@@ -89,5 +90,45 @@ test("the reports draw their charts, also for printing", async ({ adminPage: pag
         for (const chart of ["growth", "genders", "categories", "locations"]) {
             await expect(page.locator(`#secretary-chart-contacts-${chart} svg`), `${query}: ${chart}`).toBeAttached();
         }
+    }
+});
+
+test("the contacts list names its columns", async ({ adminPage: page }) => {
+    await page.secretary("view=subjects");
+    const headers = await page.locator("#documentsList thead").innerText();
+    expect(headers).toContain("Postcode");
+    expect(headers).not.toContain("COM_SECRETARY_");
+    expect((await page.locator(".chk_items_container label").allInnerTexts()).join(" ")).not.toContain(
+        "COM_SECRETARY_",
+    );
+});
+
+test("the buttons for selected rows show only while a row is selected", async ({ adminPage: page }) => {
+    // Both lists have a column picker, whose chosen columns are checked boxes too.
+    for (const [list, labels] of [
+        ["view=subjects", ["Create Document", "Delete"]],
+        ["view=products", ["Delete"]],
+    ]) {
+        await page.secretary(list);
+        const buttons = labels.map((label) => page.locator(".secretary-toolbar button", { hasText: label }));
+        const row = page.locator('input[name="cid[]"]').first();
+        const all = page.locator('input[name="checkall-toggle"]');
+        const shown = async (visible, step) => {
+            for (const [i, button] of buttons.entries()) {
+                await (visible
+                    ? expect(button, `${list} ${step}: ${labels[i]}`).toBeVisible()
+                    : expect(button, `${list} ${step}: ${labels[i]}`).toBeHidden());
+            }
+        };
+
+        await shown(false, "nothing selected");
+        await row.click({ force: true });
+        await shown(true, "a row selected");
+        await row.click({ force: true });
+        await shown(false, "the row deselected");
+        await all.click({ force: true });
+        await shown(true, "all selected");
+        await all.click({ force: true });
+        await shown(false, "all deselected");
     }
 });

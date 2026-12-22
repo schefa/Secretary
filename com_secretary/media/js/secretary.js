@@ -541,12 +541,20 @@ Secretary.printFields = function (fields) {
             });
         });
 
-        $("input[type=checkbox]").on("click", function () {
-            var n = $("input:checked").length;
-            if (n > 0) {
-                $(".secretary-container button.hidden-toolbar-btn").fadeIn();
+        // The buttons for a list's selected rows show while a row is selected.
+        // Joomla counts the selected rows in the form's boxchecked and announces
+        // each change of it; other checkboxes of the page, such as the column
+        // picker's, select no row. Listened to on the document, as some lists
+        // are loaded later.
+        document.addEventListener("change", function (event) {
+            if (event.target.name !== "boxchecked") {
+                return;
+            }
+            var buttons = $(".secretary-container button.hidden-toolbar-btn").stop(true, true);
+            if (parseInt(event.target.value, 10) > 0) {
+                buttons.fadeIn();
             } else {
-                $(".secretary-container button.hidden-toolbar-btn").fadeOut();
+                buttons.fadeOut();
             }
         });
 
