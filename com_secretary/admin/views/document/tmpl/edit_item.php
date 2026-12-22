@@ -6,13 +6,9 @@
  */
 
 defined('_JEXEC') or die;
-
-$app	= \Secretary\Joomla::getApplication();
-$toggleTaxRateColumn= (int) $app->getUserState('filter.toggleTaxRateColumn', 1);
-$taxrateClass = ($toggleTaxRateColumn== 0) ? 'none' : 'block';
 ?>
 
-<div class="table-item clearfix dd-item" style="display:none;" data-id="0">
+<div class="table-item dd-item" style="display:none;" data-id="0">
 	
     <div class="dd-handle"><i class="fa fa-sort"></i></div>
     
@@ -20,7 +16,7 @@ $taxrateClass = ($toggleTaxRateColumn== 0) ? 'none' : 'block';
         <div class="control-group">
             <div class="input-append">
             
-                <input type="text" class="table-item-quantity input-mini validate-number" value="##quantity##"  min="0" name="jform[items][##counter##][quantity]" placeholder="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_QUANTITY');?>" style="float:left;" />
+                <input type="text" class="table-item-quantity input-mini validate-number" value="##quantity##"  min="0" name="jform[items][##counter##][quantity]" placeholder="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_QUANTITY');?>" />
                 
                 <?php if ( $this->state->params->get('entitySelect') == 1)
                 {
@@ -43,7 +39,7 @@ $taxrateClass = ($toggleTaxRateColumn== 0) ? 'none' : 'block';
     
     <div class="table-item-col-2">
     
-        <div class="table-item-head clearfix">
+        <div class="table-item-head">
                     
             <input type="text" class="table-item-title pro" id="title_##counter##" value="##title##" name="jform[items][##counter##][title]" placeholder="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRODUCT_TITLE');?>" />
             <div class="open-desc hasTooltip" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRODUCT_DESC'); ?>"><span class="fa fa-plus"></span></div>
@@ -55,13 +51,13 @@ $taxrateClass = ($toggleTaxRateColumn== 0) ? 'none' : 'block';
         <input type="number" step="0.01" class="table-item-price validate-number" value="##price##" name="jform[items][##counter##][price]" placeholder="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_EINZELPREIS');?>" />
     </div>
     
-    <div class="table-item-col-4" style="display:<?php echo $taxrateClass ?>">
+    <div class="table-item-col-4">
         <input type="number" step="0.01" class="btn-no-bg table-item-taxrate validate-number" value="##taxRate##" name="jform[items][##counter##][taxRate]" placeholder="0" />
         <span class="table-item-taxrate-perc">%</span>
     </div>
     
     <div class="table-item-col-5">
-        <input type="number" step="0.01" class="table-item-total validate-number" value="##total##"  name="jform[items][##counter##][total]" placeholer="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_GESAMTPREIS');?>" />
+        <input type="number" step="0.01" class="table-item-total validate-number" value="##total##"  name="jform[items][##counter##][total]" placeholder="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_GESAMTPREIS');?>" />
     </div>
     
     <div class="table-item-col-6">
@@ -71,7 +67,7 @@ $taxrateClass = ($toggleTaxRateColumn== 0) ? 'none' : 'block';
 </div>
 
 
-<div class="table-item-document clearfix dd-item" style="display:none;" data-id="0">
+<div class="table-item-document dd-item" style="display:none;" data-id="0">
 	
     <div class="dd-handle"><i class="fa fa-sort"></i></div>
     

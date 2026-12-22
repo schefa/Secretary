@@ -31,7 +31,7 @@
                 function insertRow(subjectName) {
                     var rowHtml = html.replace(/##subject##/g, subjectName);
                     $(
-                        '<div class="table-item table-item-document clearfix dd-item" data-id="' +
+                        '<div class="table-item table-item-document dd-item" data-id="' +
                             parseInt(counter) +
                             '">' +
                             rowHtml +
@@ -147,7 +147,7 @@
                 // if( desc != '') html.replace(/style=\"display:none;\"/g, /style=\"display:block;\"/);
 
                 html = html.replace(/##total##/g, total);
-                $('<div class="table-item clearfix dd-item" data-id="' + parseInt(counter) + '">' + html + "</div>")
+                $('<div class="table-item dd-item" data-id="' + parseInt(counter) + '">' + html + "</div>")
                     .appendTo(".table-items-list div.dd-list")
                     .show();
                 Secretary.Document.counter.set(parseInt(counter) + 1);
@@ -458,23 +458,17 @@
             return false;
         });
 
-        $("#item-toggle-tax").click(function () {
-            var down = !$(this).hasClass("active");
+        // Switches above the line items. The tax rate column's state is kept
+        // in the user session.
+        $("#item-toggle-tax").on("change", function () {
             $.ajax({
-                url: "index.php?option=com_secretary&task=ajax.toggleTaxRateColumn&v=" + +down,
+                url: "index.php?option=com_secretary&task=ajax.toggleTaxRateColumn&v=" + +this.checked,
             });
-
-            $(this).toggleClass("active");
-            $(".secretary-documents-table-items").toggleClass("taxSelection");
-            $(".table-item-col-4").toggle();
-
-            return false;
+            $(".secretary-documents-table-items").toggleClass("taxSelection", this.checked);
         });
 
-        $("#item-toggle-pno").click(function () {
-            $(this).toggleClass("active");
-            $(".secretary-documents-table-items").toggleClass("pnoSelection");
-            return false;
+        $("#item-toggle-pno").on("change", function () {
+            $(".secretary-documents-table-items").toggleClass("pnoSelection", this.checked);
         });
 
         $(document).on("change", "#jform_taxtype", function (event) {
@@ -523,9 +517,26 @@
             $(this).next("textarea").toggle();
         });
 
-        $("#openRabattDialog").click(function () {
-            $(this).toggleClass("active");
-            $(".table-rabatt-row").toggle();
+        // Off, the document has no discount. Its values come back when the
+        // switch is turned on again before the page is left.
+        var rabattOff = null;
+        $("#document-toggle-rabatt").on("change", function () {
+            var amount = $("#jform_rabatt");
+            var percent = $("#jform_rabatt_proz");
+
+            if (this.checked) {
+                if (rabattOff) {
+                    amount.val(rabattOff.amount);
+                    percent.val(rabattOff.percent);
+                }
+            } else {
+                rabattOff = { amount: amount.val(), percent: percent.val() };
+                amount.val("");
+                percent.val("");
+            }
+
+            $(".table-rabatt-row").toggle(this.checked);
+            Secretary.Document.calculate.total();
         });
 
         $(document).on("change", "#jform_currency", function (event) {

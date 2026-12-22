@@ -598,6 +598,8 @@ Secretary.printFields = function (fields) {
         });
 
         // Delegated: the answer replaces the button, which is clicked again.
+        // While it loads, the button keeps its content and so its size, and
+        // shows a spinner in place of its label (see secretary.css).
         $(document).on("click", ".secretary-status-button", function () {
             var element = $(this);
 
@@ -606,9 +608,10 @@ Secretary.printFields = function (fields) {
             }
 
             var section = element.data("section");
-            var before = element.html();
-            element.data("busy", true);
-            element.html('<div class="status-documents secretary-state loading-gif" style="height:28px"></div>');
+            var idle = function () {
+                element.data("busy", false).removeClass("is-busy").removeAttr("aria-busy");
+            };
+            element.data("busy", true).addClass("is-busy").attr("aria-busy", "true");
             var data = { section: section, id: element.data("id") };
             data[Joomla.getOptions("csrf.token")] = 1;
             $.ajax({
@@ -619,7 +622,7 @@ Secretary.printFields = function (fields) {
                 .done(function (response) {
                     // Nothing comes back for an item the user may not change
                     if ($.trim(response) === "") {
-                        element.data("busy", false).html(before);
+                        idle();
 
                         return;
                     }
@@ -629,9 +632,7 @@ Secretary.printFields = function (fields) {
                         refreshDocumentsSummary();
                     }
                 })
-                .fail(function () {
-                    element.data("busy", false).html(before);
-                });
+                .fail(idle);
         });
 
         // The documents list's sums by status, for the filters of the page

@@ -147,7 +147,7 @@ $foldersLink    = $user->authorise('core.show','com_secretary.folder');
                             
                             <td class="left nowrap">
                                         
-                            <a class="hasTooltip" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SHOW'); ?>" title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SHOW'); ?>"  href="<?php echo \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&view=document&id='.(int) $item->id); ?>"><i class="fa fa-newspaper-o"></i></a>
+                            <a class="hasTooltip" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_DETAILS'); ?>" title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_DETAILS'); ?>"  href="<?php echo \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&view=document&id='.(int) $item->id); ?>"><i class="fa fa-newspaper-o"></i></a>
                                 
                             <?php if ($item->template > 0)
                                 {

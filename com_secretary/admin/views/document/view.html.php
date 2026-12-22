@@ -33,6 +33,12 @@ class SecretaryViewDocument extends \Joomla\CMS\MVC\View\HtmlView
 	protected $contactIds = array();
 
 	/**
+	 * @var boolean  Whether the line items show their tax rates: the user's
+	 *               choice for the session, on by default
+	 */
+	protected $taxRateColumn = true;
+
+	/**
 	 * Method to display the View
 	 *
 	 * {@inheritDoc}
@@ -47,6 +53,7 @@ class SecretaryViewDocument extends \Joomla\CMS\MVC\View\HtmlView
 
 		$this->state	= $this->get('State');
 		$this->item		= $this->get('Item');
+		$this->taxRateColumn = (int) $app->getUserState('filter.toggleTaxRateColumn', 1) !== 0;
 
 		// A missing record (deleted, or a stale link): its form would be
 		// built from nothing and end in a fatal error.

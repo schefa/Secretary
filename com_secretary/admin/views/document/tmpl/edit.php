@@ -9,9 +9,7 @@ defined('_JEXEC') or die;
 
 $user = \Secretary\Joomla::getUser();
 
-$app = \Secretary\Joomla::getApplication();
-$toggleTaxRateColumn = (int) $app->getUserState('filter.toggleTaxRateColumn', 1);
-$taxSelection = ($toggleTaxRateColumn == 0) ? '' : ' taxSelection';
+$taxSelection = $this->taxRateColumn ? ' taxSelection' : '';
 $hasSubject = (!empty($this->item->subject)) ? true : false;
 ?>
 
@@ -49,7 +47,7 @@ $hasSubject = (!empty($this->item->subject)) ? true : false;
                         {
                             ?>
                             <li class="nav-item pull-right secretary-document-pdf-print">
-                                <a class="nav-link btn-pdf" data-joomla-dialog='{"popupType": "iframe", "src": "<?php echo Secretary\Route::create('document', array('format' => 'pdf', 'id' => $this->item->id)); ?>"}'><img src="<?php echo SECRETARY_MEDIA_PATH; ?>/images/pdf-20.png" />&nbsp;<?php echo \Joomla\CMS\Language\Text::_('PDF'); ?></a>
+                                <a class="nav-link btn-pdf" data-joomla-dialog='{"popupType": "iframe", "src": "<?php echo Secretary\Route::create('document', array('format' => 'pdf', 'id' => $this->item->id)); ?>"}'><i class="fa fa-file-pdf-o"></i>&nbsp;<?php echo \Joomla\CMS\Language\Text::_('PDF'); ?></a>
                             </li>
                         <?php }  ?>
                         <?php 
@@ -65,11 +63,11 @@ $hasSubject = (!empty($this->item->subject)) ? true : false;
                         {
                             ?>
                             <li class="pull-right">
-                                <a class="nav-link" data-joomla-dialog='{"popupType": "iframe", "src": "<?php echo Secretary\Route::create('document', array('layout' => 'email', 'tmpl' => 'component', 'id' => $this->item->id)); ?>"}'><img src="<?php echo SECRETARY_MEDIA_PATH; ?>/images/email-25.png" />&nbsp;<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_EMAIL'); ?></a>
+                                <a class="nav-link" data-joomla-dialog='{"popupType": "iframe", "src": "<?php echo Secretary\Route::create('document', array('layout' => 'email', 'tmpl' => 'component', 'id' => $this->item->id)); ?>"}'><i class="fa fa-envelope-o"></i>&nbsp;<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_EMAIL'); ?></a>
                             </li>
                         <?php } ?>
                         <li class="pull-right">
-                            <a class="nav-link" data-joomla-dialog='{"popupType": "iframe", "src": "<?php echo Secretary\Route::create('document', array('layout' => 'preview', 'tmpl' => 'component', 'id' => $this->item->id)); ?>"}'><img src="<?php echo SECRETARY_MEDIA_PATH; ?>/images/document_print_preview-20.png" />&nbsp;<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PREVIEW'); ?></a>
+                            <a class="nav-link" data-joomla-dialog='{"popupType": "iframe", "src": "<?php echo Secretary\Route::create('document', array('layout' => 'preview', 'tmpl' => 'component', 'id' => $this->item->id)); ?>"}'><i class="fa fa-print"></i>&nbsp;<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PREVIEW'); ?></a>
                         </li>
                     <?php } ?>
                 </ul>
@@ -82,7 +80,6 @@ $hasSubject = (!empty($this->item->subject)) ? true : false;
                                 <div class="table-item-header fullwidth">
                                     <div class="pull-right secretary-documents-datetitle">
                                         <div class="row-fluid">
-                                            <h4 class="title"><?php echo \Joomla\CMS\Language\Text::_('&nbsp;'); ?></h4>
                                             <div class="secretary-control-group row">
                                                 <div class="pull-left col-md-6">
                                                     <?php echo $this->form->getLabel('created'); ?>
@@ -179,22 +176,6 @@ $hasSubject = (!empty($this->item->subject)) ? true : false;
                                 </div>
                                 <div class="secretary-documents-table-items <?php echo $taxSelection ?>">
                                     <h4 class="title"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRODUCTS'); ?></h4>
-                                    <div class="table-item-th">
-                                        <div class="row-fluid table-items clearfix">
-                                            <div class="table-item-col-0">&nbsp;</div>
-                                            <div class="table-item-col-1">
-                                                <div class="row">
-                                                    <div class="col-md-6 text-center"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_QUANTITY'); ?></div>
-                                                    <div class="col-md-6 text-center"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_ENTITY'); ?></div>
-                                                </div>
-                                            </div>
-                                            <div class="table-item-col-pno"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRODUCT_NO'); ?></div>
-                                            <div class="table-item-col-2"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRODUCT'); ?></div>
-                                            <div class="table-item-col-3 text-center"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_EINZELPREIS'); ?></div>
-                                            <div class="table-item-col-4 text-center" style="display: <?php echo (!empty($taxSelection) ? 'block' : 'none') ?>"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_STEUERSATZ'); ?></div>
-                                            <div class="table-item-col-5 text-center"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_GESAMTPREIS'); ?></div>
-                                        </div>
-                                    </div>
                                     <div class="row-fluid table-items-list dd">
                                         <div class="dd-list"></div>
                                     </div>
@@ -202,8 +183,6 @@ $hasSubject = (!empty($this->item->subject)) ? true : false;
                                         <span class="btn btn-default item-counter" id="item-add" counter="<?php echo $this->countParameters; ?>">
                                             <i class="fa fa-plus"></i>&nbsp;<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_ENTRY_ADD_NEW_ROW'); ?>
                                         </span>
-                                        <span class="btn btn-no-bg <?php echo (!empty($taxSelection) ? 'active' : ' ') ?>" id="item-toggle-tax"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TAXRATE_EDIT'); ?></span>
-                                        <span class="btn btn-no-bg" id="item-toggle-pno"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRODUCT_NO_TOGGLE'); ?></span>
                                         <span class="btn btn-no-bg item-counter" id="item-add-document" counter="<?php echo $this->countParameters; ?>"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_ENTRY_ADD_NEW_ROW_DOCUMENT'); ?></span>
                                     </div>
                                 </div>
@@ -212,6 +191,26 @@ $hasSubject = (!empty($this->item->subject)) ? true : false;
                         </div>
                         <div class="col-lg-3">
                             <div class="secretary-document-bottom">
+                                <div class="secretary-document-zahlung">
+                                    <h4 class="title"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_ENTRY_PAYMENTINFORMATIONEN'); ?></h4>
+                                    <div class="control-group">
+                                        <?php echo $this->form->getLabel('state'); ?>
+                                        <div class="controls"><?php echo $this->form->getInput('state'); ?></div>
+                                    </div>
+                                    <div class="control-group">
+                                        <?php echo $this->form->getLabel('deadline'); ?>
+                                        <div class="controls"><?php echo $this->form->getInput('deadline'); ?></div>
+                                    </div>
+                                    <div class="control-group">
+                                        <?php echo $this->form->getLabel('paid'); ?>
+                                        <div class="controls">
+                                            <div class="secretary-input-group clearfix pull-left">
+                                                <div class="secretary-input-group-left"><?php echo $this->form->getInput('paid'); ?></div>
+                                                <div class="secretary-input-group-right currency-control"><?php echo $this->item->currencySymbol; ?></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                                 <div class="secretary-document-template">
                                     <?php if ($this->state->params->get('documents_frontend') == 1 && !empty($this->item->id) && $this->item->template > 0)
                                     {
@@ -264,30 +263,14 @@ $hasSubject = (!empty($this->item->subject)) ? true : false;
                                         <h4 class="title"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_LOCATION_DOCUMENTS'); ?>&nbsp;<a href="index.php?option=com_secretary&view=locations&extension=documents" target="_blank"><i class="fa fa-external-link"></i></a></h4>
                                         <div class="controls"><?php echo $this->form->getInput('office'); ?></div>
                                     </div>
+                                    <div class="control-group">
+                                        <h4 class="title"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CURRENCY'); ?></h4>
+                                        <div class="controls"><?php echo $this->form->getInput('currency'); ?></div>
+                                    </div>
                                 </div>
                                 <div class="secretary-document-upload">
                                     <h4 class="title"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_DOCUMENT_DESC'); ?>&nbsp;<a href="index.php?option=com_secretary&view=items&extension=uploads" target="_blank"><i class="fa fa-external-link"></i></a></h4>
                                     <div class="controls"><?php echo $this->form->getInput('upload'); ?></div>
-                                </div>
-                                <div class="secretary-document-zahlung">
-                                    <h4 class="title"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_ENTRY_PAYMENTINFORMATIONEN'); ?></h4>
-                                    <div class="control-group">
-                                        <?php echo $this->form->getLabel('state'); ?>
-                                        <div class="controls"><?php echo $this->form->getInput('state'); ?></div>
-                                    </div>
-                                    <div class="control-group">
-                                        <?php echo $this->form->getLabel('deadline'); ?>
-                                        <div class="controls"><?php echo $this->form->getInput('deadline'); ?></div>
-                                    </div>
-                                    <div class="control-group">
-                                        <?php echo $this->form->getLabel('paid'); ?>
-                                        <div class="controls">
-                                            <div class="secretary-input-group clearfix pull-left">
-                                                <div class="secretary-input-group-left"><?php echo $this->form->getInput('paid'); ?></div>
-                                                <div class="secretary-input-group-right currency-control"><?php echo $this->item->currencySymbol; ?></div>
-                                            </div>
-                                        </div>
-                                    </div>
                                 </div>
                             </div>
                         </div>

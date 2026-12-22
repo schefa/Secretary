@@ -116,6 +116,40 @@ test("a new document with a line item is saved with its totals", async ({ db, ad
     expect(document.total).toBe(119);
 });
 
+test("the discount's switch takes the discount off the total and brings it back", async ({ db, adminPage: page }) => {
+    const discount = page.locator("#document-toggle-rabatt");
+    const total = page.locator(".document-total");
+
+    await page.secretary("task=document.add&catid=2");
+    await page.fill("#jform_title", "Discount switched off");
+    await page.fill("#jform_subject_name", "Walk-in Customer");
+    await page.fill('input[name="jform[items][0][title]"]', "Consulting");
+    await page.fill('input[name="jform[items][0][quantity]"]', "1");
+    await page.fill('input[name="jform[items][0][price]"]', "100");
+    await page.locator('input[name="jform[items][0][price]"]').press("Tab");
+    await expect(total).toHaveValue("100.00");
+
+    await discount.check();
+    await page.fill("#jform_rabatt_proz", "10");
+    await page.locator("#jform_rabatt_proz").press("Tab");
+    await expect(total).toHaveValue("90.00");
+
+    await discount.uncheck();
+    await expect(page.locator(".table-rabatt-row")).toBeHidden();
+    await expect(total).toHaveValue("100.00");
+
+    await discount.check();
+    await expect(page.locator("#jform_rabatt")).toHaveValue("10.00");
+    await expect(total).toHaveValue("90.00");
+
+    await discount.uncheck();
+    expect(await apply(page)).toContain("Successfully saved");
+    const id = await db.value("SELECT id FROM #__secretary_documents WHERE title = 'Discount switched off'");
+    expect(Number(await db.field("documents", id, "rabatt"))).toBe(0);
+    expect((await stored(db, id)).total).toBe(100);
+    await expect(discount).not.toBeChecked();
+});
+
 test("documents saved unchanged keep their totals and line items", async ({ db, adminPage: page }) => {
     for (const id of [1, 2, 3]) {
         const before = await stored(db, id);

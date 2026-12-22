@@ -100,13 +100,19 @@ else
         
     </div>
     
-    <div class="fullwidth">
-        <a id="openRabattDialog" class="btn btn-white pull-right <?php if ($rabattCSS != 'none')
-        {
-            echo 'active';
-                                                                 } ?>"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_DOCUMENT_RABATTDIALOG');?></a>
-        
-    	<div id="currency-change" class=" pull-right"><?php echo $this->form->getInput('currency');?></div>
+    <div class="document-summary-options">
+        <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="item-toggle-tax" autocomplete="off"<?php echo $this->taxRateColumn ? ' checked' : ''; ?> />
+            <label class="form-check-label" for="item-toggle-tax"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TAXRATE_EDIT'); ?></label>
+        </div>
+        <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="item-toggle-pno" autocomplete="off" />
+            <label class="form-check-label" for="item-toggle-pno"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRODUCT_NO_TOGGLE'); ?></label>
+        </div>
+        <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="document-toggle-rabatt" autocomplete="off"<?php echo ($rabattCSS != 'none') ? ' checked' : ''; ?> />
+            <label class="form-check-label" for="document-toggle-rabatt"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_DOCUMENT_RABATTDIALOG');?></label>
+        </div>
     </div>
     
 </div>
