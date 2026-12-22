@@ -90,6 +90,7 @@ $foldersLink    = $user->authorise('core.show','com_secretary.folder');
                 {
                     ?>
                 
+                <div class="secretary-responsive">
                 <table class="table table-hover" id="documentsList">
                     <thead>
                         <tr>
@@ -219,6 +220,7 @@ $foldersLink    = $user->authorise('core.show','com_secretary.folder');
                     <?php } ?>
                     </tbody>
                 </table>
+                </div>
                 <div class="secretary-list-footer">
                     <?php echo $this->pagination->getListFooter(); ?>
                 </div>

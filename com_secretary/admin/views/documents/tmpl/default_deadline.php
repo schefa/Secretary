@@ -12,6 +12,7 @@ defined('_JEXEC') or die;
 
     <h3><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_DEADLINE_EXCEEDED'); ?></h3>
 
+    <div class="secretary-responsive">
     <table class="table">
     	<thead>
             <tr>
@@ -77,7 +78,7 @@ defined('_JEXEC') or die;
 
             </td>
             
-            <td class="left"><?php echo $item->deadline; ?>
+            <td class="left nowrap"><?php echo $item->deadline; ?>
             </td>
             
             <td class="left">
@@ -88,22 +89,22 @@ defined('_JEXEC') or die;
             {
                 ?>
                 <a class="hasTooltip" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CLICK_TO_EDIT'). $created; ?>"  href="<?php echo Secretary\Route::create(false, array('task'=> 'document.edit', 'id' => (int) $item->id, 'catid' => (int) $item->catid)); ?>">
-                <?php echo $item->created. ' / '. $item->category_title; ?></a>
+                <span class="nowrap"><?php echo $item->created; ?></span> / <?php echo $item->category_title; ?></a>
             <?php }
             else
             {
                 ?>
-                <?php echo $item->created. ' / '. $item->category_title; ?>
+                <span class="nowrap"><?php echo $item->created; ?></span> / <?php echo $item->category_title; ?>
             <?php } ?>
             
             </td>
             
             <td><?php echo $item->contact_name; ?></td>
             
-            <td class="right documents-list-total">
+            <td class="right nowrap">
                 <span class="paid-amount"><?php echo Secretary\Utilities\Number::getNumberFormat($item->paid,$item->currencySymbol); ?></span>
             </td>
-            <td class="right documents-list-total">
+            <td class="right nowrap">
                 <span class="total-amount"><?php echo Secretary\Utilities\Number::getNumberFormat($item->total,$item->currencySymbol); ?></span>
             </td>
 
@@ -124,5 +125,6 @@ defined('_JEXEC') or die;
         <?php } ?>
         </tbody>
     </table>
+    </div>
     
 </div>           

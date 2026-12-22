@@ -115,6 +115,7 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
             <button type="button" class="btn btn-newentry" onclick="Joomla.submitbutton('subjects.applyColumns')"><?php echo \Joomla\CMS\Language\Text::_("COM_SECRETARY_SAVE")?></button>
         </div>
         
+        <div class="secretary-responsive">
         <table class="table table-hover" id="documentsList">
             <thead>
                 <tr>
@@ -234,6 +235,7 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
             </tbody>
             
         </table>
+        </div>
         <div class="secretary-list-footer">
             <?php echo $this->pagination->getListFooter(); ?>
         </div>
