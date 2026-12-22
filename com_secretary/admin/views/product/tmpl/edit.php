@@ -20,12 +20,13 @@ $fields             = (isset($this->datafields['fields'])) ? $this->datafields['
 
 	<div class="secretary-main-area">
 
-        <div class="secretary-toolbar fullwidth">
-            <div class="pull-left secretary-title">
-            <div class="select-arrow-toolbar select-arrow"><?php echo $this->form->getInput('catid');?></div>
-            <span>&nbsp;<i class="fa fa-angle-right"></i>&nbsp;<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRODUCT'); ?></span>
-            <?php $this->addToolbar(); ?>
+        <div class="secretary-toolbar secretary-edit-header">
+            <div class="secretary-title">
+                <div class="select-arrow-toolbar select-arrow"><?php echo $this->form->getInput('catid');?></div>
+                <i class="fa fa-angle-right"></i>
+                <span><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRODUCT'); ?></span>
             </div>
+            <div class="secretary-edit-actions"><?php $this->addToolbar(); ?></div>
         </div>
         
         <ul class="nav nav-tabs fullwidth" id="myTab" role="tablist">

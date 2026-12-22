@@ -26,22 +26,12 @@ defined('_JEXEC') or die;
 
 <div class="secretary-main-area">
  
-	<div class="fullwidth">
-        <h2 class="documents-title">
-            <span class="documents-title-first"><?php echo $this->title; ?></span>
-            <?php 
-            if ($this->extension !== 'settings')
-            {
-                ?>
-                <a class="pull-right btn btn-default" href="<?php echo \Joomla\CMS\Router\Route::_("index.php?option=com_secretary&view=items&extension=".$this->extension); ?>"><i class="fa fa-angle-double-left"></i>&nbsp;<?php echo $this->title; ?></a>
-            <?php } ?>
-        </h2>
-        <hr />
-    </div>
-      
-	<div class="secretary-toolbar clearfix">
-		<?php $this->addToolbar(); ?>
-	</div> 
+	<div class="secretary-toolbar secretary-edit-header">
+		<div class="secretary-title">
+			<span><?php echo $this->title; ?></span>
+		</div>
+		<div class="secretary-edit-actions"><?php $this->addToolbar(); ?></div>
+	</div>
         
     <fieldset class="form-horizontal">   
         <form action="<?php echo Secretary\Route::create('item', array('layout'=>'edit','extension'=>$this->extension,'id'=> (int) $this->item->id)); ?>" 

@@ -19,12 +19,13 @@ $this->datafields   = \Secretary\Helpers\Items::makeFieldsReadyForList($this->it
 
     <div class="secretary-main-area form-horizontal">
     
-        <div class="secretary-toolbar fullwidth">
+        <div class="secretary-toolbar secretary-edit-header">
             <div class="secretary-title">
-            <div class="select-arrow-toolbar select-arrow"><?php echo $this->form->getInput('catid');?></div>
-            <span>&nbsp;<i class="fa fa-angle-right"></i>&nbsp;<?php echo $this->title; ?></span>
-            <?php $this->addToolbar(); ?>
+                <div class="select-arrow-toolbar select-arrow"><?php echo $this->form->getInput('catid');?></div>
+                <i class="fa fa-angle-right"></i>
+                <span><?php echo $this->title; ?></span>
             </div>
+            <div class="secretary-edit-actions"><?php $this->addToolbar(); ?></div>
         </div>
         
         <ul class="nav nav-tabs margin-bottom fullwidth" id="myTab" role="tablist">

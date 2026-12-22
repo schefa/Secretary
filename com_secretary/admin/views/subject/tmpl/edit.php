@@ -19,12 +19,13 @@ $user = \Secretary\Joomla::getUser();
     
 	<div class="secretary-main-area">
     
-        <div class="secretary-toolbar fullwidth">
+        <div class="secretary-toolbar secretary-edit-header">
             <div class="secretary-title">
-            <div class="select-arrow-toolbar select-arrow"><?php echo $this->form->getInput('catid');?></div>
-            <span>&nbsp;<i class="fa fa-angle-right"></i>&nbsp;<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECT'); ?></span>
-            <?php $this->addToolbar(); ?>
+                <div class="select-arrow-toolbar select-arrow"><?php echo $this->form->getInput('catid');?></div>
+                <i class="fa fa-angle-right"></i>
+                <span><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECT'); ?></span>
             </div>
+            <div class="secretary-edit-actions"><?php $this->addToolbar(); ?></div>
         </div>
     
         <ul class="nav nav-tabs fullwidth" id="myTab" role="tablist">

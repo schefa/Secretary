@@ -24,11 +24,11 @@ echo Secretary\HTML::_('datafields.item');
     
         <div class="form-horizontal">
                 
-            <div class="secretary-toolbar fullwidth">
+            <div class="secretary-toolbar secretary-edit-header">
                 <div class="secretary-title">
-                    <span><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TEMPLATE'); ?>:&nbsp;<?php echo $this->title; ?>&nbsp;<i class="fa fa-angle-right"></i></span>
-                    <?php $this->addToolbar(); ?>
+                    <span><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TEMPLATE'); ?>:&nbsp;<?php echo $this->title; ?></span>
                 </div>
+                <div class="secretary-edit-actions"><?php $this->addToolbar(); ?></div>
             </div>
                 
             <ul class="nav nav-tabs margin-bottom fullwidth" id="myTab" role="tablist">

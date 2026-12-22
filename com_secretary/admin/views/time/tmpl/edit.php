@@ -19,18 +19,19 @@ $fields				= ($this->datafields && array_key_exists('fields', $this->datafields)
 <form action="<?php echo \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&view=time&layout=edit&id=' . (int) $this->item->id .'&extension='.$this->item->extension); ?>" method="post" enctype="multipart/form-data" name="adminForm" id="adminForm">
 
 <div class="secretary-main-area">
-    <div class="secretary-toolbar fullwidth">
+    <div class="secretary-toolbar secretary-edit-header">
         <div class="secretary-title">
-            <span><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TIMES'); ?>&nbsp;<i class="fa fa-angle-right"></i>&nbsp;</span>
-			<?php 
-            if ($this->item->extension === 'tasks')
+            <span><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TIMES'); ?></span>
+            <i class="fa fa-angle-right"></i>
+            <?php if ($this->item->extension === 'tasks')
             {
-                ?>  
-            <span><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PROJECT'); ?>&nbsp;<i class="fa fa-angle-right"></i>&nbsp;</span>
+                ?>
+            <span><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PROJECT'); ?></span>
+            <i class="fa fa-angle-right"></i>
             <?php } ?>
-            <span><?php echo $this->title; ?>&nbsp;<i class="fa fa-angle-right"></i>&nbsp;</span>
-            <?php $this->addToolbar(); ?>
+            <span><?php echo $this->title; ?></span>
         </div>
+        <div class="secretary-edit-actions"><?php $this->addToolbar(); ?></div>
     </div>
     
     <?php echo $this->loadTemplate($template); ?>

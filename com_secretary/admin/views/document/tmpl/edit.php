@@ -21,10 +21,13 @@ $hasSubject = (!empty($this->item->subject)) ? true : false;
     <form action="<?php echo \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&view=document&layout=edit&id=' . (int) $this->item->id); ?>" method="post" enctype="multipart/form-data" name="adminForm" id="adminForm" class="form-validate">
         <div class="secretary-main-area secretary-document">
             <div class="secretary-document-padding">
-                <div class="secretary-toolbar fullwidth">
-                    <div class="select-arrow-toolbar "><?php echo $this->form->getInput('catid'); ?></div>
-                    <div class="select-arrow-toolbar-next">&#10095;</div>
-                    <?php $this->addToolbar(); ?>
+                <div class="secretary-toolbar secretary-edit-header">
+                    <div class="secretary-title">
+                        <div class="select-arrow-toolbar select-arrow"><?php echo $this->form->getInput('catid'); ?></div>
+                        <i class="fa fa-angle-right"></i>
+                        <span><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_DOCUMENT'); ?></span>
+                    </div>
+                    <div class="secretary-edit-actions"><?php $this->addToolbar(); ?></div>
                 </div>
                 <ul class="nav nav-tabs fullwidth margin-bottom" id="myTab" role="tablist">
                     <li class="nav-item">

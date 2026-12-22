@@ -26,13 +26,11 @@ if ($this->item->extension == 'documents')
         action="<?php echo \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&view=folder&extension=' . $this->extension . '&layout=edit&id=' . (int) $this->item->id); ?>"
         method="post" name="adminForm" id="adminForm" class="form-validate">
         <div class="secretary-main-area">
-            <div class="secretary-toolbar fullwidth">
+            <div class="secretary-toolbar secretary-edit-header">
                 <div class="secretary-title">
-                    <span>
-                        <?php echo \Joomla\CMS\Language\Text::_($this->title); ?>&nbsp;<i class="fa fa-angle-right"></i>&nbsp;
-                    </span>
-                    <?php $this->addToolbar(); ?>
+                    <span><?php echo \Joomla\CMS\Language\Text::_($this->title); ?></span>
                 </div>
+                <div class="secretary-edit-actions"><?php $this->addToolbar(); ?></div>
             </div>
             <ul class="nav nav-tabs margin-bottom fullwidth" id="myTab" role="tablist">
                 <li class="nav-item"><a href="#home" role="tab" data-bs-toggle="tab" class="nav-link active">

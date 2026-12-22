@@ -19,8 +19,11 @@ $owner              = Secretary\Database::getJDataResult('users',(int) $this->it
 
 	<div class="secretary-main-area">
     
-    	<div class="secretary-toolbar fullwidth">
-            <?php $this->addToolbar(); ?>
+        <div class="secretary-toolbar secretary-edit-header">
+            <div class="secretary-title">
+                <span><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_BUSINESS'); ?></span>
+            </div>
+            <div class="secretary-edit-actions"><?php $this->addToolbar(); ?></div>
         </div>
      
         <ul class="nav nav-tabs fullwidth" id="myTab" role="tablist">
