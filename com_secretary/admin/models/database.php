@@ -568,22 +568,23 @@ class SecretaryModelDatabase extends \Joomla\CMS\MVC\Model\ItemModel
 		// Allow an exception to be thrown.
 		try
 		{
-			$fileTempPath	= $single_file['import']['tmp_name'];
-			$return 		= $this->updateSQL($fileTempPath);
-			// Store the data.
-			if ($return === false)
+			// The number of statements run: 0 for a file without any, or once
+			// one failed, whose error is already among the messages
+			if (!$this->updateSQL($single_file['import']['tmp_name']))
 			{
 				return false;
 			}
-
-			$app->enqueueMessage(\Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_DATABASE_EXECUTED_AND_UPDATED', $fileName), 'message');
 		}
         catch (Exception $e)
 		{
 			$this->setError($e->getMessage());
-			
+
             return false;
 		}
+
+		$app->enqueueMessage(\Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_DATABASE_EXECUTED_AND_UPDATED', $fileName), 'message');
+
+		return true;
 	}
 
 	private function updateSQL($file)
