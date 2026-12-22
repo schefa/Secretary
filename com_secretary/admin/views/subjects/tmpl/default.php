@@ -76,11 +76,11 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
         </div>
         
         <?php
-        $gmaps = $this->state->params->get('gMapsContacts', 0);
+        $showMap = $this->state->params->get('gMapsContacts', 0);
         
-        if (!empty($this->items[0]) && isset($gmaps) && ($gmaps == 1))
+        if (!empty($this->items[0]) && isset($showMap) && ($showMap == 1))
         {
-            echo Secretary\HTML::_('google.maps', $this->items, 'contacts' );
+            echo Secretary\HTML::_('maps.show', $this->items, 'contacts');
         }
         ?>
         

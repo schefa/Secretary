@@ -25,44 +25,113 @@ class Locations
 	);
 
 	/**
-	 * Method to get the GPS coordinates
-	 * 
+	 * Map services of the setting "mapProvider"
+	 */
+	public const MAP_OPENSTREETMAP = 'osm';
+	public const MAP_GOOGLE = 'google';
+
+	/**
+	 * The map service of the settings, for the maps and the coordinates of
+	 * addresses: OpenStreetMap unless Google Maps is chosen.
+	 *
+	 * @return string self::MAP_OPENSTREETMAP or self::MAP_GOOGLE
+	 */
+	public static function mapProvider()
+	{
+		$provider = \Secretary\Application::parameters()->get('mapProvider', self::MAP_OPENSTREETMAP);
+
+		return ($provider === self::MAP_GOOGLE) ? self::MAP_GOOGLE : self::MAP_OPENSTREETMAP;
+	}
+
+	/**
+	 * Method to get the GPS coordinates, from the map service of the settings
+	 *
 	 * @param string $street
 	 * @param string $zip
 	 * @param string $location
-	 * @return array latitude and longitude
+	 * @return array latitude and longitude, empty when the address was not found
 	 */
 	public static function getCoords($street = NULL, $zip = NULL, $location = NULL)
 	{
-		// Google answers only requests with a key, the one of the settings.
-		// Saving a contact or a location waits for the answer, so a server that
-		// cannot reach Google gives up after a few seconds.
-		$key = \Secretary\Application::parameters()->get('gMapsAPI', '');
-
-		if (strlen($key) === 0)
-		{
-			return array();
-		}
-
 		$address = html_entity_decode(trim($street . ' ' . $zip . ' ' . $location), ENT_QUOTES, 'UTF-8');
-		$url = 'https://maps.googleapis.com/maps/api/geocode/json?' . http_build_query(array('address' => $address, 'key' => $key));
 
+		// Saving a contact or a location waits for the answer, so a server that
+		// cannot reach the service gives up after a few seconds.
 		try
 		{
-			$response = (new \Joomla\Http\HttpFactory)->getHttp()->get($url, array(), 3);
-			$place = json_decode((string) $response->getBody(), true)['results'][0]['geometry']['location'] ?? null;
+			$place = (self::mapProvider() === self::MAP_GOOGLE) ? self::geocodeGoogle($address) : self::geocodeOpenStreetMap($address);
 		}
 		catch (\Exception $e)
 		{
 			return array();
 		}
 
-		if (!isset($place['lat'], $place['lng']))
+		if (!isset($place['lat'], $place['lng']) || !is_numeric($place['lat']) || !is_numeric($place['lng']))
 		{
 			return array();
 		}
 
 		return array('lat' => (float) $place['lat'], 'lng' => (float) $place['lng']);
+	}
+
+	/**
+	 * Coordinates of an address from Google, which answers only requests with
+	 * a key, the one of the settings.
+	 *
+	 * @param string $address
+	 * @return array|null lat and lng
+	 */
+	protected static function geocodeGoogle($address)
+	{
+		$key = \Secretary\Application::parameters()->get('gMapsAPI', '');
+
+		if (strlen($key) === 0)
+		{
+			return null;
+		}
+
+		$url = 'https://maps.googleapis.com/maps/api/geocode/json?' . http_build_query(array('address' => $address, 'key' => $key));
+		$response = (new \Joomla\Http\HttpFactory)->getHttp()->get($url, array(), 3);
+
+		return json_decode((string) $response->getBody(), true)['results'][0]['geometry']['location'] ?? null;
+	}
+
+	/**
+	 * Coordinates of an address from OpenStreetMap's geocoder Nominatim. Its
+	 * usage policy asks for a User-Agent of the application and at most one
+	 * request a second, so a request that saves several addresses waits
+	 * between them.
+	 *
+	 * @param string $address
+	 * @return array|null lat and lng
+	 */
+	protected static function geocodeOpenStreetMap($address)
+	{
+		static $lastRequest = 0.0;
+
+		$wait = $lastRequest + 1.0 - microtime(true);
+
+		if ($wait > 0)
+		{
+			usleep((int) ceil($wait * 1000000));
+		}
+
+		$url = 'https://nominatim.openstreetmap.org/search?' . http_build_query(array('q' => $address, 'format' => 'jsonv2', 'limit' => 1));
+		$userAgent = 'Secretary/' . \Secretary\Application::getVersion() . ' (Joomla component; https://github.com/schefa/Secretary)';
+		$http = (new \Joomla\Http\HttpFactory)->getHttp(array('userAgent' => $userAgent));
+
+		try
+		{
+			$response = $http->get($url, array('Referer' => \Joomla\CMS\Uri\Uri::root()), 3);
+		}
+		finally
+		{
+			$lastRequest = microtime(true);
+		}
+
+		$place = json_decode((string) $response->getBody(), true)[0] ?? null;
+
+		return isset($place['lat'], $place['lon']) ? array('lat' => $place['lat'], 'lng' => $place['lon']) : null;
 	}
 
 	/**

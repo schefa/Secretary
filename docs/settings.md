@@ -14,7 +14,7 @@
 | Number format | Decimal/thousands-separator style, and the currency symbol's position |
 | Notification for users with limited rights | Whether restricted users get notified about activity in their area |
 | Caching | Caches frequently-used routines (e.g. navigation) to save load time |
-| Google Maps (API Key / Contacts / Locations) | A Google Maps Javascript API key, and whether to visualise Contact/Location addresses on a map with it (see [Contacts](contacts.md)) |
+| Maps (Map service / Google Maps API Key / Contacts / Locations) | Whether the Contacts and Locations lists show their addresses on a map (see [Contacts](contacts.md#maps)), and from which service: *OpenStreetMap* (the default, needs no key) or *Google Maps* (needs a Google Maps Javascript API key, the field appears once Google Maps is chosen). Saving a contact or location sends its address to that service, which returns its position on the map; records saved without a position get one the next time they are saved |
 | Activity (creation/editing/deletion) | Which event types get logged to the [Dashboard](dashboard.md)'s Activity feed |
 | Uploads (Allowed endings / Allowed file size) | File-type and size limits for document attachments |
 

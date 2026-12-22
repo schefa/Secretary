@@ -100,11 +100,11 @@ $listDirn	= $this->state->get('list.direction');
             ?>
 		
             <?php
-            $gmaps = $this->state->params->get('gMapsLocations', 0);
+            $showMap = $this->state->params->get('gMapsLocations', 0);
         
-            if (!empty($this->items[0]->location) && isset($gmaps) && ($gmaps == 1))
+            if (!empty($this->items[0]->location) && isset($showMap) && ($showMap == 1))
             {
-                        echo Secretary\HTML::_('google.maps', $this->items, 'locations' );
+                        echo Secretary\HTML::_('maps.show', $this->items, 'locations');
             }
             ?>
         

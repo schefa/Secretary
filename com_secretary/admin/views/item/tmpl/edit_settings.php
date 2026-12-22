@@ -103,10 +103,22 @@ $user = \Secretary\Joomla::getUser();
                 
             	<tr>
                 	<td colspan="3">
-                    <h3><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SETTINGS_GOOGLEMAPS');?></h3>
+                    <h3><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SETTINGS_MAPS');?></h3>
                     </td>
                 </tr>
             	<tr>
+                	<td><?php echo $this->form->getLabel('mapProvider'); ?></td>
+                	<td><?php echo $this->form->getInput('mapProvider'); ?></td>
+                	<td><div class="secretary-desc"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SETTINGS_MAPS_PROVIDER_DESC')?></div></td>
+                </tr>
+                <?php
+                // The key only for Google Maps: the row follows the field's
+                // showon, as Joomla's own field layout would.
+                $keyField = $this->form->getField('gMapsAPI');
+                $keyShowOn = \Joomla\CMS\Form\FormHelper::parseShowOnConditions($keyField->showon, $keyField->formControl, $keyField->group);
+                \Joomla\CMS\Factory::getApplication()->getDocument()->getWebAssetManager()->useScript('showon');
+                ?>
+            	<tr data-showon="<?php echo htmlspecialchars(json_encode($keyShowOn), ENT_QUOTES, 'UTF-8'); ?>">
                 	<td><?php echo $this->form->getLabel('gMapsAPI'); ?></td>
                 	<td><?php echo $this->form->getInput('gMapsAPI'); ?></td>
                 	<td><div class="secretary-desc"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SETTINGS_GOOGLEMAPS_API_KEY_DESC')?></div></td>
@@ -114,12 +126,12 @@ $user = \Secretary\Joomla::getUser();
             	<tr>
                 	<td><?php echo $this->form->getLabel('gMapsContacts'); ?></td>
                 	<td><?php echo $this->form->getInput('gMapsContacts'); ?></td>
-                	<td><div class="secretary-desc"><?php echo \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_SETTINGS_GOOGLEMAPS_DESC',\Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECTS'));?></div></td>
+                	<td><div class="secretary-desc"><?php echo \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_SETTINGS_MAPS_DESC',\Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECTS'));?></div></td>
                 </tr>
             	<tr>
                 	<td><?php echo $this->form->getLabel('gMapsLocations'); ?></td>
                 	<td><?php echo $this->form->getInput('gMapsLocations'); ?></td>
-                	<td><div class="secretary-desc"><?php echo \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_SETTINGS_GOOGLEMAPS_DESC',\Joomla\CMS\Language\Text::_('COM_SECRETARY_LOCATIONS'));?></div></td>
+                	<td><div class="secretary-desc"><?php echo \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_SETTINGS_MAPS_DESC',\Joomla\CMS\Language\Text::_('COM_SECRETARY_LOCATIONS'));?></div></td>
                 </tr>
             	<tr>
                 	<td colspan="3">
