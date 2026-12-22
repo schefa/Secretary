@@ -28,6 +28,15 @@ class SecretaryViewDatabase extends \Joomla\CMS\MVC\View\HtmlView
 		$model = $this->getModel('Database');
 		$this->assetsErrors = $model->assetsErrorMissingParent();
 
+		$this->tables      = Secretary\Database::getTables();
+		$this->tablePrefix = Secretary\Database::getDbo()->getPrefix() . 'secretary_';
+		$this->uploadSize  = ini_get('upload_max_filesize');
+
+		// Only the sample data written for this site's database, whose SQL
+		// the other one cannot run
+		$suffix        = Secretary\Database::getDbType() === 'postgresql' ? '.postgre.sql' : '.mysql.sql';
+		$this->samples = array_map('basename', glob(SECRETARY_ADMIN_PATH . '/application/install/samples/*' . $suffix) ?: array());
+
 		parent::display($tpl);
 	}
 }

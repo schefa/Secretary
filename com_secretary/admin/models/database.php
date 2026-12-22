@@ -151,7 +151,7 @@ class SecretaryModelDatabase extends \Joomla\CMS\MVC\Model\ItemModel
 		$app		= \Secretary\Joomla::getApplication();
 		$user		= \Secretary\Joomla::getUser();
 		$data			= $app->input->post->get('jform', array(), 'array');
-		$exportTables	= $data['exportTables'];
+		$exportTables	= $data['exportTables'] ?? array();
 
 		// Check permission
 		$authorised = $user->authorise('core.admin', 'com_secretary');
@@ -497,9 +497,9 @@ class SecretaryModelDatabase extends \Joomla\CMS\MVC\Model\ItemModel
 		$app		= \Secretary\Joomla::getApplication();
 
 		$data			= $app->input->post->get('jform', array(), 'array');
-		$multiple_files	= $data['import'];
+		$multiple_files	= $data['import'] ?? array();
 		$single_file	= $app->input->files->get('jform');
-		$single_file_name = $single_file['import']['name'];
+		$single_file_name = $single_file['import']['name'] ?? '';
 
 		// Datei ausgewählt
 		if (empty($single_file_name) && empty($multiple_files))
