@@ -27,7 +27,9 @@
 
 **Exceeded payday**: above the list, the documents of the page whose deadline has passed and that are not fully paid. *paid-up* there sets a document's paid amount to its total; its status stays as it is.
 
-The sidebar panel on the right lets you filter the list by date range, office, currency, and status, and shows a running total (e.g. "Open: 595.00 €") for whatever's currently filtered. A click on a status in the list updates the totals at once. Search filters by document number, title, or contact name.
+**Totals by status**: at the top of the sidebar on the right, the total of each status (e.g. "Open: 595.00 €") for the documents of the other filters, and their sum. Each status there is also a filter: a click shows only the documents with that status, a click on another status switches to it, and a second click on the chosen status, marked with ×, shows all documents again. A click on a status in the list updates the totals at once.
+
+Below them, the sidebar filters the list by date range (*Start* and *End*, then *apply*), office, currency, and status (the same filter as the totals'). Search filters by document number, title, or contact name.
 
 ## A document's page
 

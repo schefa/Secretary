@@ -520,7 +520,7 @@ class SecretaryControllerAjax extends \Joomla\CMS\MVC\Controller\FormController
 		if (\Secretary\Helpers\Access::getActions('documents')->get('core.show') || $model->itemsFilter > 0)
 		{
 			$report = $model->getSummary();
-			echo Secretary\HTML::_('documents.summary', $report['data'], $report['totat_amount']);
+			echo Secretary\HTML::_('documents.summary', $report['data'], $report['totat_amount'], (string) $model->getState('filter.state'));
 		}
 
 		$this->app->close();

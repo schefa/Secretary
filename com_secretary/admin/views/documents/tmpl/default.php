@@ -230,9 +230,8 @@ $foldersLink    = $user->authorise('core.show','com_secretary.folder');
 
         <div class="secretary-main-container-right">
             <div class="row-fluid documents-sidebar-stats">
-                <h3 class="documents-sidebar-title"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_ERGEBNIS'); ?></h3>
-                <div class="documents-sidebar-stats-status" data-summary-url="<?php echo $this->escape($this->summaryUrl); ?>">
-                <?php echo Secretary\HTML::_('documents.summary', $this->report['data'], $this->report['totat_amount']); ?>
+                <div class="documents-sidebar-stats-status" role="group" aria-label="<?php echo $this->escape(\Joomla\CMS\Language\Text::_('COM_SECRETARY_STATISTICS')); ?>" data-summary-url="<?php echo $this->escape($this->summaryUrl); ?>">
+                <?php echo Secretary\HTML::_('documents.summary', $this->report['data'], $this->report['totat_amount'], (string) $this->state->get('filter.state')); ?>
                 </div>
             </div>
   
@@ -243,11 +242,11 @@ $foldersLink    = $user->authorise('core.show','com_secretary.folder');
             <div class="row-fluid">
                 <h3 class="documents-sidebar-title"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FILTER'); ?><button class="btn headline-sidebar-button" type="submit"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FILTER_DATE_GO'); ?></button></h3>
                 <div class="filter-date clearfix">
-                    <label><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FILTER_DATE_START'); ?></label>
+                    <label for="start_date"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FILTER_DATE_START'); ?></label>
                     <?php echo \Joomla\CMS\HTML\HTMLHelper::_('calendar', $this->state->get('start_date'), 'start_date', 'start_date', "%Y-%m-%d", array('class'=>'form-control input-date')); ?>
                 </div>
                 <div class="filter-date clearfix">
-                    <label><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FILTER_DATE_END'); ?></label>
+                    <label for="end_date"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FILTER_DATE_END'); ?></label>
                     <?php echo \Joomla\CMS\HTML\HTMLHelper::_('calendar', $this->state->get('end_date'), 'end_date', 'end_date', "%Y-%m-%d", array('class'=>'form-control input-date')); ?>
                 </div>
             </div>   

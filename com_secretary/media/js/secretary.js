@@ -652,6 +652,27 @@ Secretary.printFields = function (fields) {
             });
         }
 
+        // A status of the documents' statistics filters the list by it, the
+        // status already filtered by shows every status again. Delegated: the
+        // sums are replaced after a status button (see above).
+        $(document).on("click", ".documents-summary-filter", function () {
+            var form = this.form;
+            var select = $(form.elements.filter_published);
+            var state = $(this).attr("aria-pressed") === "true" ? "" : String($(this).data("state"));
+
+            // A status missing from the select (deleted, or of another list)
+            // still filters: the form sends only a value the select offers
+            var known = select.find("option").filter(function () {
+                return this.value === state;
+            });
+
+            if (!known.length) {
+                select.append(new Option(state, state));
+            }
+            select.val(state);
+            form.submit();
+        });
+
         $(".secretary-sort .move-up").click(function () {
             var parent = $(this).closest(".secretary-row-inner").parent();
             if (parent.hasClass("secretary-sort-row")) {

@@ -44,6 +44,58 @@ test("a status button changes the sums beside the list at once", async ({ db, ad
     expect(await sums.innerText()).toBe(shown);
 });
 
+test("each status of the statistics filters the list, a second click shows every status again", async ({
+    db,
+    adminPage: page,
+}) => {
+    await db.run("UPDATE #__secretary_documents SET state = 6 WHERE id = 2");
+    await page.secretary("view=documents");
+    const statistics = page.locator(".documents-sidebar-stats-status");
+    const status = (title) => statistics.getByRole("button", { name: new RegExp(`^${title}:`) });
+    const rows = page.locator("#documentsList tbody tr");
+    await expect(rows).toHaveCount(3);
+
+    await status("Done").click();
+    await expect(rows).toHaveCount(1);
+    await expect(rows).toContainText("R-2");
+    await expect(status("Done")).toHaveAttribute("aria-pressed", "true");
+    // The other statuses stay, to switch to
+    await expect(status("Open")).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator("#filter_published")).toHaveValue("6");
+
+    await status("Open").click();
+    await expect(rows).toHaveCount(2);
+    await expect(status("Open")).toHaveAttribute("aria-pressed", "true");
+
+    // The sums asked for again after a status button keep the filter
+    await page.locator('.secretary-status-button[data-id="1"]').click();
+    await expect(status("Done")).toContainText("357.00");
+    await expect(status("Open")).toHaveAttribute("aria-pressed", "true");
+
+    await status("Open").click();
+    await expect(rows).toHaveCount(3);
+    await expect(statistics.locator('[aria-pressed="true"]')).toHaveCount(0);
+    await expect(page.locator("#filter_published")).toHaveValue("");
+});
+
+test("a contact's page lists all of its documents, whatever the documents list shows", async ({
+    db,
+    adminPage: page,
+}) => {
+    // Of an earlier year, before the documents list's date range
+    await db.run("UPDATE #__secretary_documents SET created = '2020-05-04' WHERE id = 3");
+    // The documents list by status, search and dates, one per page, its second page
+    await page.secretary(
+        "view=documents&filter_published=6&filter_search=Staff&start_date=2000-01-01&end_date=2000-01-02&limit=1&limitstart=1",
+    );
+
+    await page.secretary("view=subject&id=3");
+    const documents = page.locator("#documents tbody tr");
+    await expect(documents).toHaveCount(2);
+    expect(await documents.locator("td:nth-child(4)").allTextContents()).toEqual(["R-1", "7"]);
+    await expect(page.locator("#documents")).toContainText("Open: 178.50");
+});
+
 test("a new document with a line item is saved with its totals", async ({ db, adminPage: page }) => {
     await page.secretary("task=document.add&catid=2");
     await page.fill("#jform_title", "Typed in the browser");

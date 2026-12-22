@@ -132,9 +132,23 @@ class SecretaryModelDocuments extends \Joomla\CMS\MVC\Model\ListModel
     }
 
     /**
-     * Method to get the items for view 
+     * Method to get the items for view
      */
     public function getListQuery()
+    {
+        return $this->query(true);
+    }
+
+    /**
+     * The documents of the list's filters
+     *
+     * @param bool $byState Whether the status filter applies: the sums by
+     *                      status keep every status, so that each of them
+     *                      can be chosen as the list's filter (see getSummary())
+     *
+     * @return \Joomla\Database\QueryInterface
+     */
+    private function query(bool $byState)
     {
         $db     = $this->getDbo();
         $query  = $db->getQuery(true);
@@ -187,8 +201,8 @@ class SecretaryModelDocuments extends \Joomla\CMS\MVC\Model\ListModel
 
         // Filter by published state
         $published = $this->getState('filter.state');
-        
-        if (is_numeric($published))
+
+        if ($byState && is_numeric($published))
 		{
             $query->where($db->qn('a.state') . ' = ' . (int) $published);
         }
@@ -329,14 +343,14 @@ class SecretaryModelDocuments extends \Joomla\CMS\MVC\Model\ListModel
     }
 
     /**
-     * Method to get summary report for selected filters
-     * 
+     * The sums by status for the list's filters, the status filter aside
+     *
      * @return array[]|number[]
      */
     public function getSummary()
     {
         $db        = \Secretary\Database::getDBO();
-        $query  = $this->getListQuery();
+        $query  = $this->query(false);
         $db->setQuery($query);
         $items = $db->loadObjectList();
 
