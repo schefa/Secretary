@@ -186,9 +186,6 @@ class Navigation
 			$links[] = NavigationModel\Factory::create(new NavigationModel\Item(4, 'folders', 'fa-columns', 'COM_SECRETARY_CATEGORIES', true));
 		}
 
-		// Headline 
-		$links[] = NavigationModel\Factory::create(new NavigationModel\Headline('COM_SECRETARY_SECTIONS'));
-
 		// Dokumente
 		if ($user->authorise('core.show', 'com_secretary.document'))
 		{
