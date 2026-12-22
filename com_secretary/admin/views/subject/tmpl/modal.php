@@ -53,7 +53,7 @@ $this->ignore_fieldsets = array('details', 'display', 'email', 'item_association
 
         <div class="col-md-6 form-horizontal">
             <div class="control-group">
-                <div class="control-label"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_GROUP'); ?></div>
+                <div class="control-label"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CATEGORY'); ?></div>
                 <div class="controls select-arrow select-arrow-white"><?php echo $this->form->getInput('catid'); ?></div>
             </div>
             <hr />

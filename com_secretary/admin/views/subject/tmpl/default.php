@@ -40,7 +40,7 @@ defined('_JEXEC') or die;
     
                     <div class="col-md-6 form-horizontal">
                         <div class="control-group">
-                            <div class="control-label"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_GROUP'); ?></div>
+                            <div class="control-label"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CATEGORY'); ?></div>
                             <div class="controls">
                             <?php if (isset($this->item->catid))
                             {

@@ -28,7 +28,7 @@ Configures the *Custom columns* pickers on the [Products](products.md) and [Cont
 
 ![Settings - Permissions](images/settings-permissions.png)
 
-Joomla's standard Access Control List editor, scoped per section (Component, Businesses, Documents, Folders, Products, Reports, Locations, Contacts, Time Management, Templates) - each with its own Public/Guest/Manager/.../Super Users tabs. Same mechanism used for per-document permissions under [Documents → Permissions](documents.md#editing-a-document). A section's own setting overrides what it inherits from Component.
+Joomla's standard Access Control List editor, scoped per section (Component, Businesses, Documents, Categories, Products, Reports, Locations, Contacts, Time Management, Templates) - each with its own Public/Guest/Manager/.../Super Users tabs. Same mechanism used for per-document permissions under [Documents → Permissions](documents.md#editing-a-document). A section's own setting overrides what it inherits from Component.
 
 *Show* opens a section; on its own it reaches only the user's own records. Seeing other people's records takes *Show Others* or *Edit* on the section, or *Show Others* on the single record. "Own" means created by the user, and for documents also addressed to the user's contact. The same rule applies to the autocomplete searches in the forms. A user who should pick from all contacts or products when writing a document therefore needs *Show Others* on Contacts or Products.
 

@@ -20,8 +20,8 @@ class JFormFieldSecretarySections extends \Joomla\CMS\Form\Field\ListField
 		return $result = array(
 			'system' => ('---'),
 			'businesses' => '<i class="fa fa-home"></i>',
-			'folders' => '<i class="fa fa-folders-o"></i>',
-			'documents' => '<i class="fa fa-file-o"></i>',
+			'folders' => '<i class="fa fa-columns"></i>',
+			'documents' => '<i class="fa fa-file"></i>',
 			'subjects' => '<i class="fa fa-users"></i>',
 			'products' => '<i class="fa fa-shopping-cart"></i>',
 			'newsletters' => '<i class="fa fa-newspaper-o"></i>',

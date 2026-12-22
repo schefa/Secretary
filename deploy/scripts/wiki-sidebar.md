@@ -7,7 +7,7 @@
 - [Products](products.md)
 - [Time Management](time-management.md)
 - [Reports](reports.md)
-- [Categories (Folders)](categories.md)
+- [Categories](categories.md)
 - [Settings](settings.md)
 - [PDF generation](pdf.md)
 

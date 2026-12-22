@@ -1,21 +1,21 @@
 # Documents
 
-`view=documents&catid=<folder id>` - invoicing and accounting. This is the most-used part of the component.
+`view=documents&catid=<category id>` - invoicing and accounting. This is the most-used part of the component.
 
-**Folders**: by default, Invoices, Quotes, and Reminders (a business can add more under [Categories](categories.md)). Switch between them with the folder dropdown at the top of the list, or view everything at once via *All Documents*.
+**Categories**: by default, Invoices, Quotes, and Reminders (a business can add more under [Categories](categories.md)). Switch between them with the category dropdown at the top of the list, or view everything at once via *All Documents*.
 
 ![Documents list](images/documents-list.png)
 
 **List toolbar**:
 | Action | What it does |
 |---|---|
-| New: *\<Folder\>* | Creates a new document in the current folder (e.g. "New: Invoice") |
-| Batch | Bulk-edit selected documents (e.g. move folder, change status) via a dialog |
+| New: *\<Category\>* | Creates a new document in the current category (e.g. "New: Invoice") |
+| Batch | Bulk-edit selected documents (e.g. move to another category, change status) via a dialog |
 | Update product data | Refreshes selected documents' line items from the current product prices/descriptions |
 | Delete | Removes the selected documents |
 | Check-In | Releases a document that's stuck "checked out" (e.g. after a crashed edit session). Your own locks always; someone else's only with *Edit* on documents, or with *Edit Own* on documents you created |
 
-**List columns**: Number, per-row quick actions, Date / Folder, Contact, Total, Status.
+**List columns**: Number, per-row quick actions, Date / Category, Contact, Total, Status.
 
 **Per-row quick actions** (icons next to the document number):
 - **Show** - opens the document detail view

@@ -71,7 +71,7 @@ if ($showTimes === 1)
         <div class="grid-item">
             <div class="qicon">
                 <a href="<?php echo \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&view=folders&extension=documents'); ?>">
-                    <span class="fa fa-folder-o"></span>
+                    <span class="fa fa-columns"></span>
                     <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CATEGORIES'); ?>
                 </a>
             </div>

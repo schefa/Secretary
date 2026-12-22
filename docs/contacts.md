@@ -1,6 +1,6 @@
 # Contacts
 
-`view=subjects&catid=<group id>` - customers, employees, and suppliers, grouped into Customer/Employee/Supplier categories by default (also managed under [Categories](categories.md)).
+`view=subjects&catid=<category id>` - customers, employees, and suppliers, sorted into the Customers/Employees/Suppliers categories by default (also managed under [Categories](categories.md)).
 
 ![Contacts list](images/contacts-list.png)
 
@@ -19,7 +19,7 @@ The buttons that act on selected contacts (from Create Document on) show only wh
 
 Above the list, a map shows a marker for every contact of the page with a known position; a click on a marker shows its name and address. The Locations lists have the same map. It is switched on per list under [Settings](settings.md#details), which also chooses the service: OpenStreetMap by default, or Google Maps with an API key. A contact gets its position when it is saved with an address; the place is required, street, postcode and country make it exact. Contacts saved without a position, or placed wrongly, get one with **Find position**: select them and click it. OpenStreetMap answers one lookup a second, so a long selection takes a while; contacts whose address is not found are named in a message and keep their old position. A page whose contacts have no position shows no map.
 
-An A-Z bar filters the list by last-name initial, within the chosen group; a click on the active letter shows all contacts again. The letter stays while the list is sorted, searched or paged, and searching then looks among its contacts only. The list's columns are user-configurable via *Custom columns* (Category, Street, Postcode, Location, Country, Phone, Email, Number, ID) - pick what's relevant and save; the same picker is what [Settings → Areas](settings.md#areas) configures by default.
+An A-Z bar filters the list by last-name initial, within the chosen category; a click on the active letter shows all contacts again. The letter stays while the list is sorted, searched or paged, and searching then looks among its contacts only. The list's columns are user-configurable via *Custom columns* (Category, Street, Postcode, Location, Country, Phone, Email, Number, ID) - pick what's relevant and save; the same picker is what [Settings → Areas](settings.md#areas) configures by default.
 
 The panel beside the list counts the contacts of the page by postcode. A click on a postcode lists only its contacts, **No postcode** those without one, and **Reset Filter** all of them again.
 
@@ -27,6 +27,6 @@ The panel beside the list counts the contacts of the page by postcode. A click o
 
 ![Contact edit view](images/contact-edit.png)
 
-The **Details** tab holds the contact's group, title, name, and address/contact fields. **Documents** lists every document tied to this contact; **Projects** does the same for time entries. The address is also where the contact appears on the list's map (see [Maps](#maps)).
+The **Details** tab holds the contact's category, title, name, and address/contact fields. **Documents** lists every document tied to this contact; **Projects** does the same for time entries. The address is also where the contact appears on the list's map (see [Maps](#maps)).
 
 ← [Back to overview](index.md)

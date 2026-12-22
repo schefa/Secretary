@@ -80,8 +80,6 @@ class JFormFieldCategories extends \Joomla\CMS\Form\Field\ListField
 				$defaultText = \Joomla\CMS\Language\Text::_('COM_SECRETARY_FILTER_DOCUMENTS');
 				break;
 			case 'subjects':
-				$defaultText = \Joomla\CMS\Language\Text::_('COM_SECRETARY_GROUPS_ALL');
-				break;
 			case 'templates':
 				$defaultText = \Joomla\CMS\Language\Text::_('COM_SECRETARY_CATEGORIES_ALL');
 				break;
@@ -140,11 +138,7 @@ class JFormFieldCategories extends \Joomla\CMS\Form\Field\ListField
 				$defaultText = \Joomla\CMS\Language\Text::_('COM_SECRETARY_FILTER_DOCUMENTS');
 				break;
 			case 'subjects':
-				$defaultText = \Joomla\CMS\Language\Text::_('COM_SECRETARY_GROUPS_ALL');
-				break;
 			case 'templates':
-				$defaultText = \Joomla\CMS\Language\Text::_('COM_SECRETARY_CATEGORIES_ALL');
-				break;
 			case 'times':
 				$defaultText = \Joomla\CMS\Language\Text::_('COM_SECRETARY_CATEGORIES_ALL');
 				break;

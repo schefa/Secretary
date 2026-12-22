@@ -29,8 +29,8 @@ $listDirn	= $this->state->get('list.direction');
                 ?>
             <div class="col-md-3">
                 <a class="icon" href="index.php?option=com_secretary&view=folders&extension=documents">
-                    <span class="fa fa-folder-o"></span>
-                    <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FOLDERS'); ?>
+                    <span class="fa fa-columns"></span>
+                    <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CATEGORIES'); ?>
                 </a>
             </div>
             <?php } ?>
@@ -40,7 +40,7 @@ $listDirn	= $this->state->get('list.direction');
                 ?>
             <div class="col-md-3">
                 <a class="icon" href="index.php?option=com_secretary&view=documents&catid=0">
-                    <span class="fa fa-list"></span>
+                    <span class="fa fa-file"></span>
                     <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_DOCUMENTS'); ?>
                 </a>
             </div>
@@ -133,7 +133,7 @@ $listDirn	= $this->state->get('list.direction');
                 ?>
             <div class="col-md-3">
                     <a class="icon" href="index.php?option=com_secretary&view=items&extension=status">
-                        <span class="fa fa-folder-o"></span>
+                        <span class="fa fa-paperclip"></span>
                     <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_STATUS'); ?>
                     </a>
             </div>
@@ -144,7 +144,7 @@ $listDirn	= $this->state->get('list.direction');
                 ?>
             <div class="col-md-3">
                     <a class="icon" href="index.php?option=com_secretary&view=items&extension=entities">
-                        <span class="fa fa-magic"></span>
+                        <span class="fa fa-text-height"></span>
                     <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_ENTITIES'); ?>
                     </a>
             </div>

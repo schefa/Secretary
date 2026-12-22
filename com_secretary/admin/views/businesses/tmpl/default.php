@@ -63,15 +63,16 @@ defined('_JEXEC') or die;
             </div>
         <?php } ?>
         </div>
-        
+
+        <?php if (!empty($this->items))
+        {
+            ?>
+        <div class="secretary-list-footer">
+            <?php echo $this->pagination->getListFooter(); ?>
+        </div>
+        <?php } ?>
+
     </div>
-    <?php if (!empty($this->items))
-    {
-        ?>
-    <div class="secretary-list-footer">
-        <?php echo $this->pagination->getListFooter(); ?>
-    </div>
-    <?php } ?>
     <input type="hidden" name="task" value="" />
     <input type="hidden" name="boxchecked" value="0" />
     <?php echo \Joomla\CMS\HTML\HTMLHelper::_('form.token'); ?>
