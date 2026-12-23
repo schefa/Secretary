@@ -91,7 +91,8 @@ class SecretaryModelTemplate extends \Joomla\CMS\MVC\Model\AdminModel
 	{
 		if (empty(self::$_item[$pk]) && ($item = parent::getItem($pk)))
 		{
-			$item->text		= Secretary\Utilities::cleaner($item->text, true);
+			// Decoded as the forms store it, and what that made markup filtered
+			$item->text		= \Secretary\Utilities\Text::template(Secretary\Utilities::cleaner($item->text, true));
 			$item->dpi      = (isset($item->dpi)) ? $item->dpi : 96;
 
 			$margins = explode(";", $item->margins ?? '');

@@ -25,7 +25,8 @@ foreach (array(15, 15, 10, 10) as $i => $default)
     // The template's own styles, on the screen as on paper: the preview shows what a print gives
     ?>
     <style>
-    <?php echo $template->css; ?>
+    <?php // A "<" in it, written as CSS writes one in a string, cannot end the element
+    echo str_replace('<', '\\3c ', (string) $template->css); ?>
     </style>
 <?php } ?>
 <style media="print">

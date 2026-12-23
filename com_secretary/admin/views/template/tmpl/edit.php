@@ -120,7 +120,7 @@ echo Secretary\HTML::_('datafields.item');
                             <div class="secretary-margin-bottom"><?php echo $this->form->getInput('header'); ?></div>
 
                             <div style="display:none;" id="secretary-canvas" class="secretary-canvas-shadow"><?php echo $this->item->text; ?></div>
-                            <textarea style="display:block;" name="jform[text]" placeholder="Body" id="secretary-canvas-input"><?php echo $this->item->text; ?></textarea>
+                            <textarea style="display:block;" name="jform[text]" placeholder="Body" id="secretary-canvas-input"><?php echo htmlspecialchars((string) $this->item->text, ENT_QUOTES, 'UTF-8'); ?></textarea>
 
                             <div class="secretary-margin-top"><?php echo $this->form->getInput('footer'); ?></div>
                             

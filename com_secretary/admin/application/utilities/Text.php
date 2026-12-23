@@ -99,11 +99,38 @@ class Text
      */
     public static function formatted($text, $breaks = true)
     {
-        // The filter drops the text behind a "<" that starts no tag ("< 5 kg")
-        $text = preg_replace('/<(?![a-z\/!])/i', '&lt;', self::decode($text));
-        $text = InputFilter::getInstance(array(), array(), InputFilter::ONLY_BLOCK_DEFINED_TAGS, InputFilter::ONLY_BLOCK_DEFINED_ATTRIBUTES)->clean($text, 'html');
+        $text = self::withoutScripts(self::decode($text));
 
         return $breaks ? nl2br($text) : $text;
+    }
+
+    /**
+     * A template's HTML for a page or a PDF: its formatting is kept, its
+     * scripts are removed. Takes the HTML as the templates are decoded for
+     * it, and decodes nothing more: an entity it still holds stays text.
+     *
+     * @param   string|null  $html
+     *
+     * @return  string
+     */
+    public static function template($html)
+    {
+        return self::withoutScripts((string) $html);
+    }
+
+    /**
+     * HTML without scripts, as the forms' "safehtml" filter stores it
+     *
+     * @param   string  $html
+     *
+     * @return  string
+     */
+    private static function withoutScripts($html)
+    {
+        // The filter drops the text behind a "<" that starts no tag ("< 5 kg")
+        $html = preg_replace('/<(?![a-z\/!])/i', '&lt;', $html);
+
+        return InputFilter::getInstance(array(), array(), InputFilter::ONLY_BLOCK_DEFINED_TAGS, InputFilter::ONLY_BLOCK_DEFINED_ATTRIBUTES)->clean($html, 'html');
     }
 
     /**

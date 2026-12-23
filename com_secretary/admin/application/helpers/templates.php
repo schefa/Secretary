@@ -286,6 +286,10 @@ class Templates
 			$text = html_entity_decode($text);
 		}
 
+		// What the decoding made markup was never filtered as such. The
+		// values below are added after this, HTML-escaped.
+		$text = \Secretary\Utilities\Text::template($text);
+
 		$search = array();
 		$replace = array();
 

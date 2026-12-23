@@ -153,3 +153,52 @@ test.describe("the template form", () => {
         expect(await db.field("templates", fr, "translation_of")).toBe(en);
     });
 });
+
+test("a template keeps its formatting, and no script of it runs in the editor or the preview", async ({
+    as,
+    db,
+    adminPage: page,
+}) => {
+    /** Text as the form posts it when that text is typed in, HTML-encoded so many times. */
+    const encoded = (text, times) =>
+        times < 1
+            ? text
+            : encoded(
+                  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"),
+                  times - 1,
+              );
+    // An unquoted attribute: the label has no space
+    const markup = (label) => `<img src=x onerror=window.qa.push("${label}")>`;
+    const times = [0, 1, 2];
+
+    const reply = await (
+        await as("staff")
+    ).save("task=template.add&extension=documents", "template.apply", {
+        title: "Marked template",
+        text: `<p>Kept <b>bold</b> {nr}</p>${times.map((n) => encoded(markup(`text${n}`), n)).join("")}`,
+        css: `p { color: #123456; }${times.map((n) => encoded(`</style>${markup(`css${n}`)}`, n)).join("")}`,
+    });
+    expect(reply.messages).toContain("Successfully saved");
+    const id = await db.value("SELECT id FROM #__secretary_templates WHERE title = 'Marked template'");
+
+    // A style sheet that ends the style element, as the form never stored one
+    await db.run("UPDATE #__secretary_templates SET css = CONCAT(css, ?) WHERE id = ?", [
+        `</style>${markup("storedcss")}`,
+        id,
+    ]);
+    await db.run("UPDATE #__secretary_documents SET template = ? WHERE id = 2", [id]);
+    await page.addInitScript(() => {
+        window.qa = [];
+    });
+
+    await page.secretary(`task=template.edit&id=${id}`);
+    expect(await page.evaluate(() => window.qa)).toEqual([]);
+    await expect(page.locator("#secretary-canvas b")).toHaveText("bold");
+
+    await page.secretary("view=document&layout=preview&tmpl=component&id=2");
+    expect(await page.evaluate(() => window.qa)).toEqual([]);
+    const kept = page.locator("#section-to-print p").first();
+    await expect(kept).toHaveText("Kept bold R-2");
+    await expect(kept.locator("b")).toHaveText("bold");
+    expect(await kept.evaluate((element) => getComputedStyle(element).color)).toBe("rgb(18, 52, 86)");
+});
