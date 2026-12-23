@@ -90,7 +90,7 @@ defined('_JEXEC') or die;
                 <div class="secretary-col-3">
                     <div class="secretary-field">
                         <div class="secretary-field-label"><label><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TAX'); ?></label></div>
-                        <div class="secretary-field-control"><?php echo $this->item->taxPrepo; ?></div>
+                        <div class="secretary-field-control"><?php echo \Joomla\CMS\Language\Text::_(array('COM_SECRETARY_NOTAX', 'COM_SECRETARY_INKLUSIV', 'COM_SECRETARY_EXKLUSIV')[(int) $this->item->taxPrepo] ?? 'COM_SECRETARY_NOTAX'); ?></div>
                     </div>
                 </div>
                 <div class="secretary-col-3">
@@ -160,20 +160,7 @@ defined('_JEXEC') or die;
                         <h3><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FIELDS'); ?></h3>
     
                         <div class="fields-items">
-                            <?php if (!empty($this->item->fields) && ($fields = json_decode($this->item->fields, true)))
-                            {
-                                ?>
-                                <?php foreach ($fields as $field)
-                                {
-                                    ?>
-                                    
-                                <div class="secretary-field">
-                                <div class="secretary-field-label"><label><?php echo $field[1]; ?></label></div>
-                                <div class="secretary-field-control"><?php echo $field[2]; ?></div>
-                                </div>
-    
-                                <?php } ?>
-                            <?php } ?>
+                            <?php echo \Secretary\HTML::_('datafields.values', $this->item->fields); ?>
                         </div>
                         
                     </div>
@@ -200,7 +187,7 @@ defined('_JEXEC') or die;
         <div class="secretary-col-4">
             <div class="secretary-field">
                 <div class="secretary-field-label"><label><?php echo \Joomla\CMS\Language\Text::_('JDEFAULT'); ?></label></div>
-                <div class="secretary-field-control"><?php echo $this->item->home;?></div>
+                <div class="secretary-field-control"><?php echo \Joomla\CMS\Language\Text::_($this->item->home ? 'JYES' : 'JNO'); ?></div>
             </div>
         </div>
     </div> 

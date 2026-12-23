@@ -175,6 +175,21 @@ class Uploads
 	}
 
 	/**
+	 * The file attached to a record, for its detail page
+	 *
+	 * @param integer $id    the record's upload id, 0 for none
+	 * @param integer $width image width
+	 * @return string HTML; "None" without a file the user may see
+	 */
+	public static function attachment($id, $width = 200)
+	{
+		$item = ((int) $id > 0) ? \Secretary\Database::getQuery('uploads', (int) $id) : null;
+		$file = self::canShow($item) ? self::getUploadFile($item, '', $width, true) : false;
+
+		return $file ?: \Joomla\CMS\Language\Text::_('COM_SECRETARY_NONE');
+	}
+
+	/**
 	 * An uploaded image as an <img> with its data inline; '' for any other or
 	 * a missing file. Templates ({logo}, {contact-upload}) take images only.
 	 *

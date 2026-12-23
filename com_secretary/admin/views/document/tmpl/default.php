@@ -262,7 +262,7 @@ $taxTypesOptions = array( 0 => 'COM_SECRETARY_NONE', 1 => 'COM_SECRETARY_INKLUSI
         <div>
             <div class="secretary-field">
                 <div class="secretary-field-label"><?php echo $this->form->getLabel('upload');?></div>
-                <div class="secretary-field-control"><?php echo $this->item->upload; ?></div>
+                <div class="secretary-field-control"><?php echo \Secretary\Helpers\Uploads::attachment($this->item->upload); ?></div>
             </div>
         </div>
         <div>
@@ -298,20 +298,7 @@ $taxTypesOptions = array( 0 => 'COM_SECRETARY_NONE', 1 => 'COM_SECRETARY_INKLUSI
                 <h3 class="title"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FIELDS'); ?></h3>
         
                 <div class="fields-items">
-                    <?php if (!empty($this->item->fields) && ($fields = json_decode($this->item->fields, true)))
-                    {
-                        ?>
-                        <?php foreach (array_filter($fields, function ($field) { return isset($field[1], $field[2]); }) as $field)
-                        {
-                            ?>
-                                    
-                            <div class="secretary-field">
-                                <div class="secretary-field-label"><label><?php echo \Secretary\Utilities\Text::html($field[1]); ?></label></div>
-                                <div class="secretary-field-control"><?php echo (($field[3] ?? '') === 'html') ? \Secretary\Utilities\Text::formatted($field[2], false) : \Secretary\Utilities\Text::html($field[2]); ?></div>
-                            </div>
-    
-                        <?php } ?>
-                    <?php } ?>
+                    <?php echo \Secretary\HTML::_('datafields.values', $this->item->fields); ?>
                 </div>
                 
             </div>

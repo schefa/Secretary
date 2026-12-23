@@ -30,6 +30,37 @@ class Datafields
 </div>';
 	}
 
+	/**
+	 * The data fields of a record on its detail page
+	 *
+	 * @param   string|array|null  $fields  As the record stores them; the
+	 *                                      models give an empty array for none
+	 *
+	 * @return  string  HTML
+	 */
+	public static function values($fields)
+	{
+		$html = '';
+		$fields = empty($fields) ? array() : (array) json_decode($fields, true);
+
+		foreach ($fields as $field)
+		{
+			// Settings are stored among the fields: a plain value by its name
+			if (!is_array($field) || !isset($field[1], $field[2]))
+			{
+				continue;
+			}
+
+			$html .= '
+<div class="secretary-field">
+	<div class="secretary-field-label"><label>' . \Secretary\Utilities\Text::html(\Joomla\CMS\Language\Text::_($field[1])) . '</label></div>
+	<div class="secretary-field-control">' . \Secretary\Helpers\Items::fieldValue($field) . '</div>
+</div>';
+		}
+
+		return $html;
+	}
+
 	public static function listOptions($extension, $unsets = array())
 	{
 		// Liste aller Standard Datenfelder

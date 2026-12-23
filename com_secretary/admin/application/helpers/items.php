@@ -164,6 +164,65 @@ class Items
 	}
 
 	/**
+	 * The name of a record another one refers to by its number (its status,
+	 * category, business or place), for a detail page.
+	 *
+	 * @param   string   $table  Table of the record, without prefix
+	 * @param   integer  $id     Its number, 0 for none
+	 *
+	 * @return  string  HTML; "None" without such a record
+	 */
+	public static function name($table, $id)
+	{
+		$title = ((int) $id > 0) ? \Secretary\Database::getQuery($table, (int) $id, 'id', 'title', 'loadResult') : '';
+
+		return \Secretary\Utilities\Text::html(\Joomla\CMS\Language\Text::_($title ?: 'COM_SECRETARY_NONE'));
+	}
+
+	/**
+	 * The value of a data field, for a detail page. Fields to choose from
+	 * store the number of the choice: shown is its name, as in the form. The
+	 * query of an own SQL field is not run for this, its number stays.
+	 *
+	 * @param   array  $field  Id, title, value and key, as saveFields() stores it
+	 *
+	 * @return  string  HTML
+	 */
+	public static function fieldValue(array $field)
+	{
+		$value = $field[2];
+		$key = $field[3] ?? '';
+		$none = \Joomla\CMS\Language\Text::_('COM_SECRETARY_NONE');
+
+		switch ($key)
+		{
+			case 'template':
+			case 'emailtemplate':
+				$template = \Secretary\Database::getQuery('templates', (int) $value, 'id', 'title,language');
+
+				return \Secretary\Utilities\Text::html($template ? Templates::optionTitle($template) : $none);
+			case 'newsletter':
+				return self::name('folders', $value);
+			case 'pUsage':
+				\Joomla\CMS\Form\FormHelper::addFieldPath(SECRETARY_ADMIN_PATH . '/models/fields');
+				$options = \Joomla\CMS\Form\FormHelper::loadFieldType('productUsage', false)->getOptions();
+
+				return \Secretary\Utilities\Text::html(array_column($options, 'text', 'value')[$value] ?? $none);
+		}
+
+		$definition = \Secretary\Database::getQuery('fields', (int) ($field[0] ?? 0));
+		$type = $definition->type ?? $key;
+
+		if ($type === 'list')
+		{
+			$options = json_decode($definition->values ?? '', true);
+			$value = isset($options[$value]) ? \Joomla\CMS\Language\Text::_($options[$value]) : $value;
+		}
+
+		return ($type === 'html') ? \Secretary\Utilities\Text::formatted($value, false) : \Secretary\Utilities\Text::html($value);
+	}
+
+	/**
 	 * Method to get an objectlist of all standard fields for an extension/view
 	 * Usage: Selectbox in a view
 	 *  

@@ -11,9 +11,6 @@ $user = \Secretary\Joomla::getUser();
 $business	= \Secretary\Application::company('currency,taxvalue');
 $currency	= $business['currency'];
 
-$categoryTitle = Secretary\Database::getQuery('folders',$this->item->catid,'id','title','loadResult');
-$businessTitle = Secretary\Database::getQuery('businesses',$this->item->business,'id','title','loadResult');
-$locationTitle = Secretary\Database::getQuery('locations',$this->item->location,'id','title','loadResult');
 ?>
 
 <div class="secretary-main-container">
@@ -32,7 +29,7 @@ $locationTitle = Secretary\Database::getQuery('locations',$this->item->location,
 		<?php } ?>
         
         <div class="secretary-btn-group secretary-push-end">
-            <div class="secretary-btn"><?php echo $businessTitle; ?></div>
+            <div class="secretary-btn"><?php echo \Secretary\Helpers\Items::name('businesses', $this->item->business); ?></div>
             <div class="secretary-btn" style="width:50px;"><?php echo $this->item->year; ?></div>
         </div>
     </div>
@@ -86,14 +83,7 @@ $locationTitle = Secretary\Database::getQuery('locations',$this->item->location,
                 <div class="secretary-col-3">
                     <div class="secretary-field">
                         <div class="secretary-field-label"><?php echo $this->form->getLabel('catid'); ?></div>
-                        <div class="secretary-field-control">
-                        <?php if (!empty($categoryTitle))
-                        {
-                            echo $categoryTitle; }
-                        else
-                        {
-                            echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NONE'); } ?>
-                        </div>
+                        <div class="secretary-field-control"><?php echo \Secretary\Helpers\Items::name('folders', $this->item->catid); ?></div>
                     </div>
                 </div>
                 <div class="secretary-col-3">
@@ -105,14 +95,7 @@ $locationTitle = Secretary\Database::getQuery('locations',$this->item->location,
                 <div class="secretary-col-3">
                     <div class="secretary-field">
                         <div class="secretary-field-label"><?php echo $this->form->getLabel('location'); ?></div>
-                        <div class="secretary-field-control">
-                        <?php if (!empty($locationTitle))
-                        {
-                            echo $locationTitle; }
-                        else
-                        {
-                            echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NONE'); } ?>
-                        </div>
+                        <div class="secretary-field-control"><?php echo \Secretary\Helpers\Items::name('locations', $this->item->location); ?></div>
                     </div>
                 </div>
             </div>
@@ -180,20 +163,7 @@ $locationTitle = Secretary\Database::getQuery('locations',$this->item->location,
                 <h3 class="title"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FIELDS'); ?></h3>
         
                 <div class="fields-items">
-                    <?php if (!empty($this->item->fields) && ($fields = json_decode($this->item->fields, true)))
-                    {
-                        ?>
-                        <?php foreach ($fields as $field)
-                        {
-                            ?>
-                                    
-                            <div class="secretary-field">
-                                <div class="secretary-field-label"><label><?php echo $field[1]; ?></label></div>
-                                <div class="secretary-field-control"><?php echo $field[2]; ?></div>
-                            </div>
-    
-                        <?php } ?>
-                    <?php } ?>
+                    <?php echo \Secretary\HTML::_('datafields.values', $this->item->fields); ?>
                 </div>
                 
             </div>

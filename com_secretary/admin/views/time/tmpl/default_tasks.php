@@ -183,20 +183,7 @@ $status = Secretary\Database::getQuery('status',$this->item->state,'id','title',
     <div class="secretary-tab-panel" id="fields">
     
         <div class="fields-items">
-            <?php if (!empty($this->item->fields) && ($fields = json_decode($this->item->fields, true)))
-            {
-                ?>
-                <?php foreach ($fields as $field)
-                {
-                    ?>
-                    
-                <div class="secretary-field">
-                    <div class="secretary-field-label"><label><?php echo $field[1]; ?></label></div>
-                    <div class="secretary-field-control"><?php echo $field[2]; ?></div>
-                </div>
-    
-                <?php } ?>
-            <?php } ?>
+            <?php echo \Secretary\HTML::_('datafields.values', $this->item->fields); ?>
         </div>
         
     </div>

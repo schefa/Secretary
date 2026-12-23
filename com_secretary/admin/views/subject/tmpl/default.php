@@ -41,14 +41,7 @@ defined('_JEXEC') or die;
                     <div class="secretary-col-6">
                         <div class="secretary-field">
                             <div class="secretary-field-label"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CATEGORY'); ?></div>
-                            <div class="secretary-field-control">
-                            <?php if (isset($this->item->catid))
-                            {
-                                $catTitle = Secretary\Database::getQuery('folders', $this->item->catid,'id','title','loadResult'); 
-                                echo \Joomla\CMS\Language\Text::_($catTitle);
-                            }
-                            ?>
-                            </div>
+                            <div class="secretary-field-control"><?php echo \Secretary\Helpers\Items::name('folders', $this->item->catid); ?></div>
                         </div>
                         <hr />
                         <div class="secretary-field">
@@ -153,7 +146,7 @@ defined('_JEXEC') or die;
                         <hr />
                         <div class="secretary-field">
                             <div class="secretary-field-label"><?php echo $this->form->getLabel('state'); ?></div>
-                            <div class="secretary-field-control"><?php echo $this->item->state; ?></div>
+                            <div class="secretary-field-control"><?php echo \Secretary\Helpers\Items::name('status', $this->item->state); ?></div>
                         </div>
                         <div class="secretary-field">
                             <div class="secretary-field-label"><?php echo $this->form->getLabel('created'); ?></div>
@@ -172,20 +165,7 @@ defined('_JEXEC') or die;
                 <h3><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FIELDS'); ?></h3>
                 
                 <div class="fields-items">
-                <?php if (!empty($this->item->fields) && ($fields = json_decode($this->item->fields, true)))
-                {
-                    ?>
-                    <?php foreach (array_filter($fields, function ($field) { return isset($field[1], $field[2]); }) as $field)
-                    {
-                        ?>
-
-                        <div class="secretary-field">
-                            <div class="secretary-field-label"><label><?php echo \Secretary\Utilities\Text::html($field[1]); ?></label></div>
-                            <div class="secretary-field-control"><?php echo (($field[3] ?? '') === 'html') ? \Secretary\Utilities\Text::formatted($field[2], false) : \Secretary\Utilities\Text::html($field[2]); ?></div>
-                        </div>
-
-                    <?php } ?>
-                <?php } ?>
+                <?php echo \Secretary\HTML::_('datafields.values', $this->item->fields); ?>
                 </div>
                 
             

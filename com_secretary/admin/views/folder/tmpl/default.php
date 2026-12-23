@@ -52,7 +52,7 @@ defined('_JEXEC') or die;
                 <div class="secretary-col-3">
                     <div class="secretary-field">
                         <div class="secretary-field-label"><?php echo $this->form->getLabel('parent_id'); ?></div>
-                        <div class="secretary-field-control"><?php echo $this->item->parent_id; ?></div>
+                        <div class="secretary-field-control"><?php echo \Secretary\Helpers\Items::name('folders', $this->item->parent_id); ?></div>
                     </div>
                 </div>
             </div>
@@ -75,19 +75,19 @@ defined('_JEXEC') or die;
                 <div class="secretary-col-3">
                     <div class="secretary-field">
                         <div class="secretary-field-label"><?php echo $this->form->getLabel('state'); ?></div>
-                        <div class="secretary-field-control"><?php echo $this->item->state; ?></div>
+                        <div class="secretary-field-control"><?php echo \Secretary\Helpers\Items::name('status', $this->item->state); ?></div>
                     </div>
                 </div>
                 <div class="secretary-col-3">
                     <div class="secretary-field">
                         <div class="secretary-field-label"><?php echo $this->form->getLabel('business'); ?></div>
-                        <div class="secretary-field-control"><?php echo $this->item->business; ?></div>
+                        <div class="secretary-field-control"><?php echo \Secretary\Helpers\Items::name('businesses', $this->item->business); ?></div>
                     </div>
                 </div>
                 <div class="secretary-col-3">
                     <div class="secretary-field">
                         <div class="secretary-field-label"><label><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_EXTENSION'); ?></label></div>
-                        <div class="secretary-field-control"><?php echo $this->item->extension; ?></div>
+                        <div class="secretary-field-control"><?php echo $this->escape(\Joomla\CMS\Form\FormHelper::loadFieldType('SecretarySections', false)->getModuleName($this->item->extension)); ?></div>
                     </div>
                 </div>
             </div>
@@ -98,20 +98,7 @@ defined('_JEXEC') or die;
                 <h3><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FIELDS'); ?></h3>
                 
                 <div class="fields-items">
-                    <?php if (!empty($this->item->fields) && ($fields = json_decode($this->item->fields, true)))
-                    {
-                        ?>
-                        <?php foreach ($fields as $field)
-                        {
-                            ?>
-                                    
-                            <div class="secretary-field">
-                                <div class="secretary-field-label"><label><?php echo \Joomla\CMS\Language\Text::_($field[1]); ?></label></div>
-                                <div class="secretary-field-control"><?php echo $field[2]; ?></div>
-                            </div>
-    
-                        <?php } ?>
-                    <?php } ?>
+                    <?php echo \Secretary\HTML::_('datafields.values', $this->item->fields); ?>
                 </div>
                 
             </div>

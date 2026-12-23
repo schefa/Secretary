@@ -69,17 +69,17 @@ $this->areas = array(
                             
                             <div class="secretary-field">
                                 <div class="secretary-field-label"><?php echo $this->form->getLabel('extension'); ?></div>
-                                <div class="secretary-field-control"><?php echo \Secretary\Helpers\Locations::$options[$this->item->extension] ?? ''; ?></div>
+                                <div class="secretary-field-control"><?php echo \Joomla\CMS\Language\Text::_(\Secretary\Helpers\Locations::$options[$this->item->extension] ?? ''); ?></div>
                             </div>
                             
                             <div class="secretary-field">
                                 <div class="secretary-field-label"><?php echo $this->form->getLabel('catid'); ?></div>
-                                <div class="secretary-field-control"><?php echo $this->item->catid;?></div>
+                                <div class="secretary-field-control"><?php echo \Secretary\Helpers\Items::name('folders', $this->item->catid); ?></div>
                             </div>
                             
                             <div class="secretary-field">
                                 <div class="secretary-field-label"><?php echo $this->form->getLabel('state'); ?></div>
-                                <div class="secretary-field-control"><?php echo $this->item->state;?></div>
+                                <div class="secretary-field-control"><?php echo \Secretary\Helpers\Items::name('status', $this->item->state); ?></div>
                             </div>
                             
                         </div>
@@ -107,7 +107,7 @@ $this->areas = array(
             
                     <div class="secretary-field">
                         <div class="secretary-field-label"><?php echo $this->form->getLabel('upload'); ?></div>
-                        <div class="secretary-field-control"><?php echo $this->item->upload; ?></div>
+                        <div class="secretary-field-control"><?php echo \Secretary\Helpers\Uploads::attachment($this->item->upload); ?></div>
                     </div>
                     
                     <div class="secretary-field secretary-margin-bottom">
@@ -134,20 +134,7 @@ $this->areas = array(
                         <h3><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FIELDS'); ?></h3>
                                     
                         <div class="fields-items">
-                            <?php if (!empty($this->item->fields) && ($fields = json_decode($this->item->fields, true)))
-                            {
-                                ?>
-                                <?php foreach ($fields as $field)
-                                {
-                                    ?>
-                                            
-                                    <div class="secretary-field">
-                                        <div class="secretary-field-label"><label><?php echo $field[1]; ?></label></div>
-                                        <div class="secretary-field-control"><?php echo $field[2]; ?></div>
-                                    </div>
-            
-                                <?php } ?>
-                            <?php } ?>
+                            <?php echo \Secretary\HTML::_('datafields.values', $this->item->fields); ?>
                         </div>
                     
                     </div>
