@@ -202,3 +202,39 @@ test("a file name with markup is shown as text, in a real browser", async ({ adm
     expect(await page.messages()).toMatch(/File deleted from server:\s*1_<img src=x onerror=alert\(1\)>\.pdf/);
     expect(await injected.count()).toBe(0);
 });
+
+test("a task's file is the task's own, not that of the event or project with its number", async ({ as, db }) => {
+    const admin = await as("admin");
+    const staff = await as("staff");
+    const times = () => db.rows("SELECT id, upload, fields FROM #__secretary_times ORDER BY id");
+    const before = await times();
+
+    const save = async (client, id, project) => {
+        const reply = await client.save(
+            `task=time.edit&id=${id}&extension=tasks&pid=${project}`,
+            "time.apply",
+            {},
+            { file: pdfFile(`plan${id}.pdf`) },
+        );
+        expect(reply.messages, `task ${id}`).toContain("Upload successful");
+
+        return db.field("tasks", id, "upload");
+    };
+    // Event 2, the Super User's, has the number of staff's task 2
+    const secret = await save(admin, 1, 1);
+    const own = await save(staff, 2, 3);
+
+    const stored = await db.run(
+        "SELECT extension, itemID, folder, title FROM #__secretary_uploads WHERE id IN (?, ?) ORDER BY id",
+        [secret, own],
+    );
+    expect.soft(stored).toEqual([
+        { extension: "tasks", itemID: 1, folder: "task", title: "1_plan1.pdf" },
+        { extension: "tasks", itemID: 2, folder: "task", title: "2_plan2.pdf" },
+    ]);
+    expect.soft(await times()).toEqual(before);
+
+    expect(await opened(admin, secret)).toEqual(["PDF", "PDF", "PDF"]);
+    expect(await opened(staff, own)).toEqual(["PDF", "PDF", "PDF"]);
+    expect(await opened(staff, secret)).toEqual(["denied", "denied", "denied"]);
+});

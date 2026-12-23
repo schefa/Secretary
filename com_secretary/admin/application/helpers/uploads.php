@@ -89,9 +89,10 @@ class Uploads
 	 * Whether the current user may see an uploaded file. The file of a record
 	 * (a document's attachment, a contact's picture, a business's logo) is for
 	 * whoever may see the record: Access::canSee(), the rule of its single view
-	 * and PDF. A file of no record, or of one deleted since, is for those who
-	 * manage the uploads list (Configure) and of the active business: deleting
-	 * a document must not open its attachment to everyone with Show.
+	 * and PDF, or Access::showTask() for a task's. A file of no record, or of
+	 * one deleted since, is for those who manage the uploads list (Configure)
+	 * and of the active business: deleting a document must not open its
+	 * attachment to everyone with Show.
 	 *
 	 * @param object $item uploads row with business, extension and itemID
 	 * @return bool
@@ -106,6 +107,14 @@ class Uploads
 		$section = \Secretary\Application::getSingularSection($item->extension ?? '');
 		$table   = \Secretary\Application::$sections[$section] ?? '';
 		$itemId  = (int) ($item->itemID ?? 0);
+
+		// A task's file, for those who may see the task (tasks have no section of their own)
+		if ($itemId > 0 && ($item->extension ?? '') === 'tasks')
+		{
+			$task = \Secretary\Database::getQuery('tasks', $itemId, 'id', 'id,business,projectID');
+
+			return !empty($task) && Access::showTask($task);
+		}
 
 		if ($itemId > 0 && in_array($table, \Secretary\Database::$secretary_tables))
 		{

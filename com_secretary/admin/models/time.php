@@ -417,7 +417,15 @@ class SecretaryModelTime extends \Joomla\CMS\MVC\Model\AdminModel
 			
             if ($user->authorise('core.upload', 'com_secretary'))
 			{
-				\Secretary\Helpers\Uploads::upload('time', 'times', $data['upload_title'] ?? '', $newID);
+				// A task's file is the task's: its number is no event's or project's
+				if ($this->extension === 'tasks')
+				{
+					\Secretary\Helpers\Uploads::upload('task', 'tasks', $data['upload_title'] ?? '', $newID);
+				}
+				else
+				{
+					\Secretary\Helpers\Uploads::upload('time', 'times', $data['upload_title'] ?? '', $newID);
+				}
 			}
 
 			// Aktivität
