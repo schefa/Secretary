@@ -106,7 +106,7 @@ $listDirn	= $this->state->get('list.direction');
             </div>
             <?php } ?>
             
-            <?php if ($user->authorise('core.show', 'com_secretary.reports'))
+            <?php if (\Secretary\Helpers\Access::canSeeReports())
             {
                 ?>
             <div class="secretary-col-3">

@@ -198,7 +198,7 @@ class Navigation
 			$links[] = NavigationModel\Factory::create(new NavigationModel\Item(3, 'locations', 'fa-cube', 'COM_SECRETARY_LOCATIONS'));
 		}
 		
-        if ($user->authorise('core.show', 'com_secretary.reports'))
+        if (\Secretary\Helpers\Access::canSeeReports())
 		{
 			$links[] = NavigationModel\Factory::create(new NavigationModel\Item(4, 'reports', 'fa-bar-chart', 'COM_SECRETARY_REPORTS'));
 		}

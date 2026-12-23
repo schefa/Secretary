@@ -219,7 +219,7 @@ if ($showTimes === 1)
         </div>
         <?php } ?>
         
-        <?php if ($user->authorise('core.show', 'com_secretary.reports'))
+        <?php if (\Secretary\Helpers\Access::canSeeReports())
         {
             ?>
         <div class="grid-item">

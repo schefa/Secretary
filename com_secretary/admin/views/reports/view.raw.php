@@ -26,6 +26,12 @@ class SecretaryViewReports extends \Joomla\CMS\MVC\View\HtmlView
 	 */
 	public function display($tpl = null)
 	{
+		// They add up the records of everyone
+		if (!\Secretary\Helpers\Access::canSeeReports())
+		{
+			throw new \RuntimeException(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 403);
+		}
+
 	    $app			= \Secretary\Joomla::getApplication();
 		$this->view		= $app->input->getCmd('view');
 		$this->canDo	= \Secretary\Helpers\Access::getActions($this->view);

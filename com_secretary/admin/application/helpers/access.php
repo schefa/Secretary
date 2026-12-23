@@ -204,6 +204,39 @@ abstract class Access
     }
 
     /**
+     * Whether the current user may see the reports: Show on them, and on the
+     * documents, contacts and products they sum up, the records of others
+     * as well (Show other or Edit on the section, as canSee() counts them).
+     * The reports add up every record of the business, whoever made it.
+     *
+     * @return  boolean
+     */
+    public static function canSeeReports()
+    {
+        $user = Joomla::getUser();
+
+        if (!$user->authorise('core.show', 'com_secretary.reports'))
+        {
+            return false;
+        }
+
+        foreach (array('document', 'subject', 'product') as $section)
+        {
+            $asset = 'com_secretary.' . $section;
+
+            if (
+                !$user->authorise('core.show', $asset)
+                || !($user->authorise('core.show.other', $asset) || $user->authorise('core.edit', $asset))
+            )
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
      * Whether the current user may see a record's single view: Show on the
      * section, and then the record is the user's own or the user holds Show
      * other on it or on the section. A record without an owner (created_by

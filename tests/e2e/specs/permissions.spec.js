@@ -562,6 +562,33 @@ test.describe("rules on a section or a record", () => {
         ).post("view=folders", "folders.rebuild", { extension: "documents" });
         expect(reply.status).toBe(404);
     });
+
+    test("the reports are for those who may see the records of everyone", async ({ as }) => {
+        const pages = ["view=reports", "view=reports&layout=default_contacts&format=raw"];
+
+        for (const [user, side] of [
+            ["staff", "admin"],
+            ["carol", "site"],
+        ]) {
+            const client = await as(user, side);
+
+            for (const query of pages) {
+                const reply = await client.get(query);
+                expect(reply.status, `${user} ${query}`).toBe(403);
+                expect(reply.shown("Secretburg"), `${user} ${query}`).toEqual([]);
+            }
+        }
+
+        for (const user of ["editor", "admin"]) {
+            const client = await as(user);
+
+            for (const query of pages) {
+                const reply = await client.get(query);
+                expect(reply.status, `${user} ${query}`).toBe(200);
+                expect(reply.shown("Secretburg"), `${user} ${query}`).toEqual(["Secretburg"]);
+            }
+        }
+    });
 });
 
 test.describe("what users may do keeps working", () => {
