@@ -62,7 +62,7 @@ class SecretaryModelDocuments extends \Joomla\CMS\MVC\Model\ListModel
         // every category, location and currency: the request is the page's
         $contact          = !empty($this->contact_ids);
         $this->catId      = $contact ? null : $this->app->input->getInt('catid', 0);
-        $this->currencyId = $contact ? null : $this->app->input->getVar('currency');
+        $this->currencyId = $contact ? null : $this->app->input->getString('currency');
         $this->locationid = $contact ? 0 : $this->app->input->getInt('location', 0);
 
         if ($this->app->isClient('site'))

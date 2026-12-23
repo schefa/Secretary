@@ -36,7 +36,7 @@ class SecretaryViewDocuments extends \Joomla\CMS\MVC\View\HtmlView
 		$this->task			= $app->input->getVar('task');
 		$this->categoryId	= $app->input->getInt('catid', 0);
 		$this->locationId	= $app->input->getInt('location', 0);
-		$this->currencyId	= $app->input->getVar('currency');
+		$this->currencyId	= $app->input->getString('currency');
 
 		$model = $this->getModel();
 

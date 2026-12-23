@@ -364,3 +364,17 @@ test("a repetition's numbers are stored as numbers, and stay numbers in the form
         expect(await page.locator('[onmouseover="1"]').count(), query).toBe(0);
     }
 });
+
+test("the parameters of a link stay text", async ({ adminPage: page }) => {
+    await page.addInitScript(() => {
+        window.qa = [];
+    });
+
+    // Joomla's filter takes the tags out of the first, not the quotes out of the second
+    for (const marked of [`"><img src=x onerror=window.qa.push("link")>`, `x" onmouseover="1" data-x="`]) {
+        const query = `view=documents&currency=${encodeURIComponent(marked)}`;
+        await page.secretary(query);
+        expect(await page.evaluate(() => window.qa), query).toEqual([]);
+        expect(await page.locator('[onmouseover="1"]').count(), query).toBe(0);
+    }
+});

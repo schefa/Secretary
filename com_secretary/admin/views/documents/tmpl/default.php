@@ -348,7 +348,7 @@ $foldersLink    = $user->authorise('core.show','com_secretary.folder');
     <input type="hidden" name="boxchecked" value="0" />
     <input type="hidden" name="catid" value="<?php echo $this->categoryId; ?>" id="documents_catID" />
     <input type="hidden" name="location" value="<?php echo $this->locationId; ?>" id="documents_locationID" />
-    <input type="hidden" name="currency" value="<?php echo $this->currencyId; ?>" id="documents_currencyID" /> 
+    <input type="hidden" name="currency" value="<?php echo $this->escape((string) $this->currencyId); ?>" id="documents_currencyID" /> 
     <?php echo \Joomla\CMS\HTML\HTMLHelper::_('form.token'); ?>
 
 </form>
