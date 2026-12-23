@@ -18,6 +18,10 @@ const TABLES = ["businesses", "connections", "documents", "folders", "products",
 const counts = async (db) =>
     Object.fromEntries(await Promise.all(TABLES.map(async (table) => [table, await db.count(table)])));
 
+// The update script of 4.7.0 runs only on a site from before it. One of 4.7.0
+// or later came with what the script adds, and keeps it.
+const BEFORE_4_7_0 = process.env.E2E_FROM.localeCompare("4.7.0", "en", { numeric: true }) < 0;
+
 const WAYS = {
     updated: { name: "through Joomla's installer", update: (page) => installPackages(page, "updated", "new") },
     deployed: {
@@ -35,8 +39,10 @@ for (const [site, { name, update }] of Object.entries(WAYS)) {
     test.describe(`an update ${name}`, () => {
         test.describe.configure({ mode: "serial" });
 
+        const mapService = site === "updated" ? "google" : "none";
         let db;
         let before;
+        let edited;
 
         test.beforeAll(async () => {
             db = await Database.connect(site);
@@ -98,11 +104,16 @@ for (const [site, { name, update }] of Object.entries(WAYS)) {
             fs.appendFileSync(customCss(site), "\n/* the site's own */\n");
             // One of the e-mail templates that come with Secretary, changed by the site
             await db.run("UPDATE #__secretary_templates SET text = CONCAT(text, '<br>Edited') WHERE id = 7");
-            // A site that never chose a map service, one of them with a Google Maps key
+            edited = await db.field("templates", 7, "text");
+            // One of the sites has a Google Maps key. Before 4.7.0 a site may never
+            // have chosen a map service, then there is no mapProvider.
             const params = JSON.parse(await db.value("SELECT params FROM #__secretary_settings WHERE id = 1"));
-            delete params.mapProvider;
             await db.run("UPDATE #__secretary_settings SET params = ? WHERE id = 1", [
-                JSON.stringify({ ...params, gMapsAPI: site === "updated" ? "a-key" : "" }),
+                JSON.stringify({
+                    ...params,
+                    gMapsAPI: site === "updated" ? "a-key" : "",
+                    mapProvider: BEFORE_4_7_0 ? undefined : mapService,
+                }),
             ]);
 
             // The old release's warnings are not what this is about.
@@ -133,7 +144,8 @@ for (const [site, { name, update }] of Object.entries(WAYS)) {
 
         test("records, stored files and the site's own styles are kept", async () => {
             // ... and the English templates are added (see below)
-            expect(await counts(db)).toEqual({ ...before, templates: before.templates + 8 });
+            const added = BEFORE_4_7_0 ? 8 : 0;
+            expect(await counts(db)).toEqual({ ...before, templates: before.templates + added });
             expect(fs.readFileSync(customCss(site), "utf8")).toContain("the site's own");
 
             const [[business, folder, title]] = await db.rows(
@@ -145,9 +157,8 @@ for (const [site, { name, update }] of Object.entries(WAYS)) {
 
         test("the e-mail templates that came with Secretary get their new text, a changed one stays", async () => {
             expect(await db.field("templates", 6, "text")).toContain("im Anhang erhalten Sie Ihre {document-title}");
-            const changed = await db.field("templates", 7, "text");
-            expect(changed).toContain("Acrobat Reader");
-            expect(changed).toMatch(/<br>Edited$/);
+            expect(edited).toMatch(/<br>Edited$/);
+            expect(await db.field("templates", 7, "text")).toBe(edited);
         });
 
         test("the templates that came with Secretary get their English translation, a changed one does not", async () => {
@@ -162,15 +173,17 @@ for (const [site, { name, update }] of Object.entries(WAYS)) {
                 [4, "COM_SECRETARY_CORRESPONDENCE"],
                 [5, "Contact form"],
                 [6, "Your {document-title} dated {created}"],
+                // The changed one: a site of 4.7.0 had its translation before the change
+                ...(BEFORE_4_7_0 ? [] : [[7, "{document-title} dated {created}"]]),
                 [8, "Payment reminder"],
                 [9, "Payment reminder with fee"],
             ]);
-            expect(await db.count("templates", "language = 'en-GB'")).toBe(8);
+            expect(await db.count("templates", "language = 'en-GB'")).toBe(english.length);
         });
 
-        test("a site that never chose a map service keeps Google Maps with its key, else has none", async () => {
+        test("a site keeps its map service, or without a choice Google Maps with its key, else none", async () => {
             const params = JSON.parse(await db.value("SELECT params FROM #__secretary_settings WHERE id = 1"));
-            expect(params.mapProvider).toBe(site === "updated" ? "google" : "none");
+            expect(params.mapProvider).toBe(mapService);
         });
 
         test("every permission entry has its place", async () => {
@@ -204,10 +217,11 @@ for (const [site, { name, update }] of Object.entries(WAYS)) {
         });
 
         test("finalising again changes nothing", async () => {
+            const finalised = [await columns(db), await counts(db)];
             const { code, output } = await runOn(site, "finalise");
             expect(code, output).toBe(0);
             expect(await schemaVersion(db)).toBe(newestScript(site));
-            expect(await columns(db)).toHaveLength((await columns(db)).length);
+            expect([await columns(db), await counts(db)]).toEqual(finalised);
         });
     });
 }
