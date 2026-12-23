@@ -21,29 +21,23 @@ $search			= $this->state->get('filter_search');
 method="post" enctype="multipart/form-data" name="adminForm" id="adminForm" class="form-validate">
 <div class="secretary-main-area">
 
-	<div class="fullwidth">
-		<div class="pull-left">
-			<h2 class="documents-title">
-			<span class="documents-title-first"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TRANSLATIONS')?></span>
-			</h2>
-		</div>
-		<div class="pull-right">
-			<div class="secretary-search btn-group">
-			<input type="text" name="filter_search" id="filter_search" value="<?php echo $this->state->filter_search;?>" class="text_area search-query" onchange="document.adminForm.submit();" />
-			<button onclick="this.form.submit();" class="btn"><i class="fa fa-search"></i></button>
-			<button onclick="document.getElementById('filter_search').value='';this.form.submit();" class="btn"><?php echo \Joomla\CMS\Language\Text::_( 'COM_SECRETARY_RESET' ); ?></button>
-			</div>
-		</div>
-	</div>
+    <div class="secretary-bar">
+        <h2 class="documents-title">
+            <span class="documents-title-first"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TRANSLATIONS')?></span>
+        </h2>
+        <div class="secretary-search secretary-btn-group secretary-push-end">
+            <input type="text" name="filter_search" id="filter_search" value="<?php echo $this->state->filter_search;?>" onchange="document.adminForm.submit();" />
+            <button onclick="this.form.submit();" class="secretary-btn"><i class="fa fa-search"></i></button>
+            <button onclick="document.getElementById('filter_search').value='';this.form.submit();" class="secretary-btn"><?php echo \Joomla\CMS\Language\Text::_( 'COM_SECRETARY_RESET' ); ?></button>
+        </div>
+    </div>
         
-	<hr class="fullwidth" />
+	<hr />
 
-	<div class="fullwidth clearfix margin-bottom">
-		<div class="pull-left">
-			<button class="btn btn-primary" type="submit" name="task" value="language.save"><i class="fa fa-save"></i> <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_APPLY')?></button> 
-			<button class="btn btn-default" type="submit" name="task" value="language.share"><i class="fa fa-heart"></i> <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TRANSLATIONS_SHARE')?></button> 
-		</div> 
-        <div class="pull-right select-arrow-control margin-right">
+	<div class="secretary-bar secretary-margin-bottom">
+		<button class="secretary-btn secretary-btn-primary" type="submit" name="task" value="language.save"><i class="fa fa-save"></i> <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_APPLY')?></button> 
+		<button class="secretary-btn" type="submit" name="task" value="language.share"><i class="fa fa-heart"></i> <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TRANSLATIONS_SHARE')?></button> 
+        <div class="select-arrow-control secretary-push-end">
         	<span class="select-label"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TRANSLATIONS_SELECT_LANGUAGE')?></span>
 			<div class="select-arrow select-arrow-white select-small">
 			<?php echo $this->lists['filter_language']; ?>
@@ -52,11 +46,11 @@ method="post" enctype="multipart/form-data" name="adminForm" id="adminForm" clas
 	</div> 
 	
 	<div class="secretary-responsive">
-	<table class="table-hover" id="secretary-language-table">
+	<table class="secretary-table-hover" id="secretary-language-table">
 		<tr>
-			<th class="left" style="width:5%;"></th>
-			<th class="left" style="width:45%;"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TRANSLATIONS_KEY')?> / <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TRANSLATIONS_ORIGINAL')?></th>
-			<th class="left" style="width:50%;"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TRANSLATION')?></th>
+			<th style="width:5%;"></th>
+			<th style="width:45%;"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TRANSLATIONS_KEY')?> / <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TRANSLATIONS_ORIGINAL')?></th>
+			<th style="width:50%;"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TRANSLATION')?></th>
 		</tr>		
 		<?php
 		$x = 1;
@@ -86,10 +80,10 @@ method="post" enctype="multipart/form-data" name="adminForm" id="adminForm" clas
 			{
                 ?>
 			<tr>
-				<td class="left"><span class="key"><?php echo $x ?></span></td>
-				<td class="left"><span class="key"><?php echo $key; ?></span><?php echo $value; ?></td>
+				<td><span class="key"><?php echo $x ?></span></td>
+				<td><span class="key"><?php echo $key; ?></span><?php echo $value; ?></td>
 				<td>
-					<textarea class="fullwidth"  name="jform[values][<?php echo $key; ?>]" size="100" value="" ><?php echo $translatedValue; ?></textarea>
+					<textarea class="secretary-input"  name="jform[values][<?php echo $key; ?>]" size="100" value="" ><?php echo $translatedValue; ?></textarea>
                 <?php 
                 if ($missing)
                     {

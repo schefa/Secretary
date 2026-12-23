@@ -33,7 +33,7 @@ class JFormFieldUpload extends \Joomla\CMS\Form\Field\ListField
 
 			if ($file)
 			{
-				$html[] = '<div class="upload-file fullwidth">' . $file . '</div>';
+				$html[] = '<div class="upload-file">' . $file . '</div>';
 			}
 
 			if ($canUpload && $file && empty($fileId))
@@ -52,11 +52,11 @@ class JFormFieldUpload extends \Joomla\CMS\Form\Field\ListField
 		if ($canUpload)
 		{
 			$html[] = '<div class="upload-file"><input type="file" name="' . $this->name . '" id="' . $this->id . '"></div>';
-			$html[] = '<p class="secretary-desc fullwidth">' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_DOCUMENT_SIZE_ALLOWED') . ' ' . \Secretary\Utilities\Number::human_filesize($documentSize) . 'B</p>';
+			$html[] = '<p class="secretary-desc">' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_DOCUMENT_SIZE_ALLOWED') . ' ' . \Secretary\Utilities\Number::human_filesize($documentSize) . 'B</p>';
 		}
         else
 		{
-			$html[] = '<div class="alert alert-warning">' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSION_FAILED') . '</div>';
+			$html[] = '<div class="secretary-message secretary-message-warning">' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSION_FAILED') . '</div>';
 		}
 
 		return implode("\n", $html);

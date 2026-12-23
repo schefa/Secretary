@@ -34,7 +34,7 @@ class JFormFieldCurrency extends \Joomla\CMS\Form\Field\ListField
 		}
 
 		$html = '<div class="select-arrow select-arrow-white">'
-			. '<select name="' . $this->name . '" id="' . $this->id . '" class="form-control currency-select">'
+			. '<select name="' . $this->name . '" id="' . $this->id . '" class="secretary-input currency-select">'
 			. \Joomla\CMS\HTML\HTMLHelper::_('select.options', $options, 'value', 'text', $this->value)
 			. '</select></div>';
 

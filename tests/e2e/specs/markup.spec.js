@@ -208,7 +208,7 @@ test("the pick dialogs hand the marked names over as text", async ({ db, adminPa
             window.qa = [];
             window[name] = (...args) => got.push(args);
             window.parent[name] = window[name];
-            const entry = [...document.querySelectorAll("a.pointer")].find((link) =>
+            const entry = [...document.querySelectorAll("a[onclick]")].find((link) =>
                 /Marked/i.test(link.textContent + link.getAttribute("onclick")),
             );
             entry?.click();

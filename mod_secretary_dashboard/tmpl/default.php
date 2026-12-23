@@ -54,16 +54,16 @@ if ($showTimes === 1)
     // No business yet: a new installation
     if (!empty($business['title']))
     {
-        ?><h1 class="text-center"><?php echo $business['title'];?></h1><?php }
+        ?><h1><?php echo $business['title'];?></h1><?php }
 
     if (!empty( $business['slogan'] ))
     {
-        ?><h3 class="text-center"><?php echo $business['slogan'];?></h3><?php } ?>
+        ?><h3><?php echo $business['slogan'];?></h3><?php } ?>
 </div>
 
 <div id="secretaryQuickIcons">
 
-	<div class="grid fullwidth">
+	<div class="grid">
     	
         <?php if ($user->authorise('core.show', 'com_secretary.folder'))
         {
@@ -191,7 +191,7 @@ if ($showTimes === 1)
     
 	<hr />
 	
-	<div class="fullwidth">
+	<div class="grid">
         
         <?php if ($user->authorise('core.show', 'com_secretary.business'))
         {
@@ -298,9 +298,6 @@ if ($showTimes === 1)
         </div>
         <?php } ?>
     </div>
-    
-	<div style="clear: both;"></div>
-  
 </div>
 
 <script>

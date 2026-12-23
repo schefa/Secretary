@@ -59,14 +59,14 @@ class Documents
             }
             else
             {
-                $html[] = $label . '<span class="' . $class . ' pull-right">' . $amount . '</span><br>';
+                $html[] = '<div class="secretary-split"><span>' . $label . '</span><span class="' . $class . '">' . $amount . '</span></div>';
             }
 
             if (($totalData - 1) == $i || $currentCurrency !== $nextCurrency)
 			{
                 if (count($sum[$currentCurrency] ?? []) > 1 && ($currentCurrency !==  $nextCurrency))
 				{
-                    $html[] = '<h4 class="text-right">';
+                    $html[] = '<h4 class="secretary-text-end">';
                     $html[] = \Secretary\Utilities\Number::getNumberFormat(array_sum($sum[$currentCurrency]), $data[$i - 1]->currencySymbol);
                     $html[] = '</h4>';
                 }

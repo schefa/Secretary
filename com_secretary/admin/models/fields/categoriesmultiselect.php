@@ -65,6 +65,6 @@ class JFormFieldCategoriesMultiselect extends \Joomla\CMS\Form\FormField
 		}
 
 		// Output
-		return \Joomla\CMS\HTML\HTMLHelper::_('select.genericlist', $folders, $this->name . '[]', 'class="inputbox" style="width:220px;" multiple="multiple" size="6"', 'value', 'title', $this->value);
+		return \Joomla\CMS\HTML\HTMLHelper::_('select.genericlist', $folders, $this->name . '[]', ' style="width:220px;" multiple="multiple" size="6"', 'value', 'title', $this->value);
 	}
 }

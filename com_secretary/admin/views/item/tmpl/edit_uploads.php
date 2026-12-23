@@ -32,13 +32,13 @@ else
 
 <hr />
 
-<div class="control-group">
-    <div class="control-label"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_BUSINESS'); ?></div>
-    <div class="controls"><?php echo $this->escape($business); ?></div>
+<div class="secretary-field">
+    <div class="secretary-field-label"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_BUSINESS'); ?></div>
+    <div class="secretary-field-control"><?php echo $this->escape($business); ?></div>
 </div>
-<div class="control-group">
-    <div class="control-label"><?php echo $this->form->getLabel('extension'); ?></div>
-    <div class="controls">
+<div class="secretary-field">
+    <div class="secretary-field-label"><?php echo $this->form->getLabel('extension'); ?></div>
+    <div class="secretary-field-control">
 	<?php
 	if (isset($this->item->extension))
 	{
@@ -55,12 +55,12 @@ else
 {
     // A new file here belongs to no record: a record's own form attaches one
     ?>
-<div class="control-group">
-    <div class="control-label"><?php echo $this->form->getLabel('itemID'); ?></div>
-    <div class="controls"><?php echo (int) $this->item->itemID; ?></div>
+<div class="secretary-field">
+    <div class="secretary-field-label"><?php echo $this->form->getLabel('itemID'); ?></div>
+    <div class="secretary-field-control"><?php echo (int) $this->item->itemID; ?></div>
 </div>
 <?php } ?>
-<div class="control-group">
-    <div class="control-label"><?php echo $this->form->getLabel('description'); ?></div>
-    <div class="controls"><?php echo $this->form->getInput('description'); ?></div>
+<div class="secretary-field">
+    <div class="secretary-field-label"><?php echo $this->form->getLabel('description'); ?></div>
+    <div class="secretary-field-control"><?php echo $this->form->getInput('description'); ?></div>
 </div>

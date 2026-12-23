@@ -45,7 +45,7 @@ class SecretaryViewLocations extends \Joomla\CMS\MVC\View\HtmlView
 		// Permission
 		if ( !$this->canDo->get('core.show'))
 		{
-		    echo '<div class="alert alert-danger">'. \Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR').'</div>';
+		    echo '<div class="secretary-message secretary-message-danger">'. \Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR').'</div>';
 		    
             return false;
 		}
@@ -69,19 +69,19 @@ class SecretaryViewLocations extends \Joomla\CMS\MVC\View\HtmlView
 		if ($this->canDo->get('core.create'))
 		{
 			$addEventText = \Joomla\CMS\Language\Text::_('COM_SECRETARY_LOCATION');
-			echo Secretary\Navigation::ToolbarItem('location.add', \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_NEW_ENTRY_TOOLBAR',$addEventText), false, 'primary');
+			echo Secretary\Navigation::ToolbarItem('location.add', \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_NEW_ENTRY_TOOLBAR',$addEventText), false, 'secretary-btn-primary');
 		}
 
 		if ($this->canDo->get('core.edit'))
 		{
-		    echo '<button data-joomla-dialog=\'{"popupType": "inline", "src": "#secretary-batch-dialog"}\' type="button" class="btn btn-small hidden-toolbar-btn">
+		    echo '<button data-joomla-dialog=\'{"popupType": "inline", "src": "#secretary-batch-dialog"}\' type="button" class="secretary-btn secretary-btn-small hidden-toolbar-btn">
 						<span class="fa fa-database" title=\"'.\Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_BATCH').'\"></span>'.
 		    \Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_BATCH').'</button>';
 		}
 		
 		if ($this->canDo->get('core.edit') && $this->canDo->get('core.delete') && isset($this->items[0]))
 		{
-			echo Secretary\Navigation::ToolbarItem('locations.delete', 'COM_SECRETARY_TOOLBAR_DELETE', true, 'default hidden-toolbar-btn', 'fa-trash');
+			echo Secretary\Navigation::ToolbarItem('locations.delete', 'COM_SECRETARY_TOOLBAR_DELETE', true, 'hidden-toolbar-btn', 'fa-trash');
 		}
 	} 
 }

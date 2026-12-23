@@ -21,12 +21,12 @@ class Datafields
 	<span class="field-item-key">##hard##</span>
 	<div class="field-item-title secretary-tooltip">
         <span class="tooltip-toggle">##description##</span>
-		<input id="jform_fields_##counter##_id" type="hidden" class="form-control" name="jform[fields][##counter##][id]" value="##id##" />
-		<input id="jform_fields_##counter##_hard" type="hidden" class="form-control" name="jform[fields][##counter##][hard]" value="##hard##" />
-		<input id="jform_fields_##counter##_title" type="text" value="##title##" class="form-control" name="jform[fields][##counter##][title]" placeholder="' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_FIELD_KEY') . '" />
+		<input id="jform_fields_##counter##_id" type="hidden" class="secretary-input" name="jform[fields][##counter##][id]" value="##id##" />
+		<input id="jform_fields_##counter##_hard" type="hidden" class="secretary-input" name="jform[fields][##counter##][hard]" value="##hard##" />
+		<input id="jform_fields_##counter##_title" type="text" value="##title##" class="secretary-input" name="jform[fields][##counter##][title]" placeholder="' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_FIELD_KEY') . '" />
     </div>
 	<div class="field-item-values">##values##</div>
-    <div class="btn btn-default field-remove"><i class="fa fa-remove"></i></div>
+    <div class="secretary-btn field-remove"><i class="fa fa-remove"></i></div>
 </div>';
 	}
 
@@ -46,7 +46,7 @@ class Datafields
 			$extension = implode(",", $extension);
 		}
 
-		$html = '<div class="select-arrow"><select id="getfields" class="form-control inputbox" data-ext="' . $extension . '">';
+		$html = '<div class="select-arrow"><select id="getfields" class="secretary-input" data-ext="' . $extension . '">';
 		$html .= \Joomla\CMS\HTML\HTMLHelper::_('select.options', $fieldOptions, 'value', 'text');
 		$html .= '</select></div>';
 

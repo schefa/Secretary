@@ -32,44 +32,40 @@ if ($this->item->extension == 'documents')
                 </div>
                 <div class="secretary-edit-actions"><?php $this->addToolbar(); ?></div>
             </div>
-            <ul class="nav nav-tabs margin-bottom fullwidth" id="myTab" role="tablist">
-                <li class="nav-item"><a href="#home" role="tab" data-bs-toggle="tab" class="nav-link active">
+            <ul class="secretary-tabs secretary-margin-bottom" role="tablist">
+                <li><a href="#home" role="tab" class="secretary-tab active">
                         <?php echo \Joomla\CMS\Language\Text::_('JDETAILS', true); ?>
                     </a></li>
                 <?php if ($user->authorise('core.admin', 'com_secretary'))
                 {
                     ?>
-                    <li class="nav-item"><a href="#permission" role="tab" data-bs-toggle="tab" class="nav-link">
+                    <li><a href="#permission" role="tab" class="secretary-tab">
                             <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSIONS', true); ?>
                         </a></li>
                 <?php } ?>
             </ul>
-            <div class="tab-content">
-                <div class="tab-pane active" id="home">
-                    <div class="row">
-                        <div class="col-md-9">
-                            <div class="fullwidth">
-                                <div class="col-md-6">
+            <div class="secretary-tab-panels">
+                <div class="secretary-tab-panel active" id="home">
+                    <div class="secretary-columns">
+                        <div class="secretary-col-9">
+                            <div class="secretary-columns">
+                                <div class="secretary-col-6">
                                     <?php echo $this->form->getLabel('title'); ?>
-                                    <div class="control-group">
+                                    <div class="secretary-field">
                                         <?php echo $this->form->getInput('title'); ?>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="control-group">
+                                <div class="secretary-col-6">
+                                    <div class="secretary-field">
                                         <?php echo $this->form->getLabel('alias'); ?>
                                         <?php echo $this->form->getInput('alias'); ?>
                                     </div>
                                 </div>
                             </div>
-                            <div class="fullwidth">
-                                <div class="col-md-12">
-                                    <div class="control-group">
-                                        <?php echo $this->form->getLabel('description'); ?>
-                                        <div class="controls">
-                                            <?php echo $this->form->getInput('description'); ?>
-                                        </div>
-                                    </div>
+                            <div class="secretary-field">
+                                <?php echo $this->form->getLabel('description'); ?>
+                                <div class="secretary-field-control">
+                                    <?php echo $this->form->getInput('description'); ?>
                                 </div>
                             </div>
                             <?php
@@ -82,61 +78,59 @@ if ($this->item->extension == 'documents')
                             {
                                 ?>
                                 <hr>
-                                <div class="col-md-4">
-                                    <label>
-                                        <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TEMPLATE'); ?>
-                                    </label>
-                                    <div class="control-group">
-                                        <?php echo $this->itemtemplates; ?>
+                                <div class="secretary-columns">
+                                    <div class="secretary-col-4">
+                                        <label>
+                                            <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TEMPLATE'); ?>
+                                        </label>
+                                        <div class="secretary-field">
+                                            <?php echo $this->itemtemplates; ?>
+                                        </div>
                                     </div>
                                 </div>
                             <?php } ?>
                         </div>
-                        <div class="col-md-3">
-                            <div class="control-group">
+                        <div class="secretary-col-3">
+                            <div class="secretary-field">
                                 <?php echo $this->form->getLabel('parent_id'); ?>
-                                <div class="select-arrow select-arrow-white margin-bottom">
+                                <div class="select-arrow select-arrow-white secretary-margin-bottom">
                                     <select class="jform_parent_id" name="jform[parent_id]">
                                         <?php echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', $this->folders, 'id', 'title', $this->item->parent_id, true); ?>
                                     </select>
                                 </div>
                             </div>
-                            <div class="control-group">
+                            <div class="secretary-field">
                                 <?php echo $this->form->getLabel('number'); ?>
                                 <?php echo $this->form->getInput('number'); ?>
-                                <div class="secretary-desc margin-bottom">
+                                <div class="secretary-desc secretary-margin-bottom">
                                     <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FOLDER_NUMBER_DESC'); ?>
                                 </div>
                             </div>
-                            <div class="control-group">
+                            <div class="secretary-field">
                                 <?php echo $this->form->getLabel('state'); ?>
-                                <div class="controls select-arrow select-arrow-white margin-bottom">
+                                <div class="secretary-field-control select-arrow select-arrow-white secretary-margin-bottom">
                                     <?php echo $this->form->getInput('state'); ?>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <hr />
-                    <div class="fullwidth">
-                        <div class="col-md-12">
-                            <h3>
-                                <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FIELDS'); ?>
-                            </h3>
-                            <div class="fields-items"></div>
-                            <div class="field-add-container clearfix">
-                                <?php echo Secretary\HTML::_('datafields.listOptions', $this->extension, $unsets); ?>
-                                <div id="field-add" counter="<?php echo 0 + $this->datafields['count']; ?>"><span
-                                        class="fa fa-plus"></span>
-                                    <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NEW'); ?>
-                                </div>
-                            </div>
+                    <h3>
+                        <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FIELDS'); ?>
+                    </h3>
+                    <div class="fields-items"></div>
+                    <div class="field-add-container">
+                        <?php echo Secretary\HTML::_('datafields.listOptions', $this->extension, $unsets); ?>
+                        <div id="field-add" counter="<?php echo 0 + $this->datafields['count']; ?>"><span
+                                class="fa fa-plus"></span>
+                            <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NEW'); ?>
                         </div>
                     </div>
                 </div>
                 <?php if ($user->authorise('core.admin', 'com_secretary'))
                 {
                     ?>
-                    <div class="tab-pane" id="permission">
+                    <div class="secretary-tab-panel" id="permission">
                         <?php echo $this->form->getInput('rules'); ?>
                     </div>
                 <?php } ?>

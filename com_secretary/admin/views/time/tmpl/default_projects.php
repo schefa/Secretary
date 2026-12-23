@@ -29,65 +29,65 @@ if ($this->item->document_id > 0 )
 }
 ?>
            
-<ul class="nav nav-tabs fullwidth" id="myTab" role="tablist">
-    <li class="nav-item"><a href="#home" role="tab" data-bs-toggle="tab" class="nav-link active"><?php echo \Joomla\CMS\Language\Text::_('JDETAILS', true); ?></a></li>
-    <li class="nav-item"><a href="#tasks" role="tab" data-bs-toggle="tab" class="nav-link"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TASKS', true); ?></a></li>
-    <li class="nav-item"><a href="#fields" role="tab" data-bs-toggle="tab" class="nav-link"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FIELDS', true); ?></a></li>
+<ul class="secretary-tabs" role="tablist">
+    <li><a href="#home" role="tab" class="secretary-tab active"><?php echo \Joomla\CMS\Language\Text::_('JDETAILS', true); ?></a></li>
+    <li><a href="#tasks" role="tab" class="secretary-tab"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TASKS', true); ?></a></li>
+    <li><a href="#fields" role="tab" class="secretary-tab"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FIELDS', true); ?></a></li>
 </ul>
 
-<div class="tab-content">
+<div class="secretary-tab-panels">
 
-    <div class="tab-pane active" id="home">
+    <div class="secretary-tab-panel active" id="home">
     
-        <div class="fullwidth">
+        <div class="secretary-columns">
         
-            <div class="col-md-9">
+            <div class="secretary-col-9">
             
-                <div class="row">
+                <div class="secretary-columns">
                 
-                    <div class="col-md-6">
-                        <div class="control-label"><?php echo $this->form->getLabel('title'); ?></div>
-                        <div class="controls"><?php echo \Secretary\Utilities\Text::html($this->item->title); ?></div>
+                    <div class="secretary-col-6">
+                        <div class="secretary-field-label"><?php echo $this->form->getLabel('title'); ?></div>
+                        <div class="secretary-field-control"><?php echo \Secretary\Utilities\Text::html($this->item->title); ?></div>
                     </div>
-                    <div class="col-md-3">
-                        <div class="control-label"><?php echo $this->form->getLabel('state'); ?></div>
-                        <div class="controls"><?php echo \Joomla\CMS\Language\Text::_($status); ?></div>
+                    <div class="secretary-col-3">
+                        <div class="secretary-field-label"><?php echo $this->form->getLabel('state'); ?></div>
+                        <div class="secretary-field-control"><?php echo \Joomla\CMS\Language\Text::_($status); ?></div>
                     </div>
-                    <div class="col-md-3">
-                        <div class="control-label"><?php echo $this->form->getLabel('catid'); ?></div>
-                        <div class="controls"><?php echo \Joomla\CMS\Language\Text::_($category); ?></div>
+                    <div class="secretary-col-3">
+                        <div class="secretary-field-label"><?php echo $this->form->getLabel('catid'); ?></div>
+                        <div class="secretary-field-control"><?php echo \Joomla\CMS\Language\Text::_($category); ?></div>
                     </div>
                     
-                    <div class="col-md-12"><hr /></div>
+                    <div class="secretary-col-12"><hr /></div>
                     
-                    <div class="col-md-6">
-                        <div class="control-group">
-                            <div class="control-label"><?php echo $this->form->getLabel('startDate'); ?></div>
-                            <div class="controls"><?php echo $this->item->startDate; ?></div>
+                    <div class="secretary-col-6">
+                        <div class="secretary-field">
+                            <div class="secretary-field-label"><?php echo $this->form->getLabel('startDate'); ?></div>
+                            <div class="secretary-field-control"><?php echo $this->item->startDate; ?></div>
                         </div>
                     </div>
-                    <div class="col-md-6">
-                        <div class="control-group">
-                            <div class="control-label"><?php echo $this->form->getLabel('endDate'); ?></div>
-                            <div class="controls"><?php echo $this->item->endDate; ?></div>
+                    <div class="secretary-col-6">
+                        <div class="secretary-field">
+                            <div class="secretary-field-label"><?php echo $this->form->getLabel('endDate'); ?></div>
+                            <div class="secretary-field-control"><?php echo $this->item->endDate; ?></div>
                         </div>
                     </div>
                     
-                    <div class="col-md-12">
+                    <div class="secretary-col-12">
                     <hr />
-                        <div class="control-label"><?php echo $this->form->getLabel('text'); ?></div>
-                        <div class="controls"><?php echo $this->item->text; ?></div>
+                        <div class="secretary-field-label"><?php echo $this->form->getLabel('text'); ?></div>
+                        <div class="secretary-field-control"><?php echo $this->item->text; ?></div>
                     </div>
                     
                 </div>
                 
             </div>
-            <div class="col-md-3">
-                <div class="fullwidth">
+            <div class="secretary-col-3">
+                <div>
                 
-                    <div class="control-group">
-                        <div class="control-label"><?php echo $this->form->getLabel('upload'); ?></div>
-                        <div class="controls">
+                    <div class="secretary-field">
+                        <div class="secretary-field-label"><?php echo $this->form->getLabel('upload'); ?></div>
+                        <div class="secretary-field-control">
                             
                         <?php if (!empty($this->item->upload))
                         {
@@ -100,9 +100,9 @@ if ($this->item->document_id > 0 )
 						</div>
                     </div>
                     
-                    <div class="control-group">
-                        <div class="control-label"><label><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TEAM'); ?></label></div>
-                        <div class="controls">
+                    <div class="secretary-field">
+                        <div class="secretary-field-label"><label><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TEAM'); ?></label></div>
+                        <div class="secretary-field-control">
                         
 						<?php if (!empty( $this->contacts))
 						{
@@ -122,9 +122,9 @@ if ($this->item->document_id > 0 )
                     </div>
                     
                     <hr />
-                    <div class="control-group">
-                        <div class="control-label"><?php echo $this->form->getLabel('document_id'); ?></div>
-                        <div class="controls">
+                    <div class="secretary-field">
+                        <div class="secretary-field-label"><?php echo $this->form->getLabel('document_id'); ?></div>
+                        <div class="secretary-field-control">
 						<?php
                         if (!empty($document) && $this->item->document_id > 0)
                         {
@@ -153,7 +153,7 @@ if ($this->item->document_id > 0 )
                                     <?php echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', $options, 'value', 'text');?>
                                 </select>
                                 </div>
-                                <div id="add_document" class="btn btn-primary"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NEW'); ?></div>
+                                <div id="add_document" class="secretary-btn secretary-btn-primary"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NEW'); ?></div>
                                 <script>
                                 (function($){
                                     $('#add_document').click(function(){
@@ -167,9 +167,9 @@ if ($this->item->document_id > 0 )
                         <?php } ?>
                         </div>
                     </div>
-                    <div class="control-group">
-                        <div class="control-label"><?php echo $this->form->getLabel('location_id'); ?></div>
-                        <div class="controls"><?php 
+                    <div class="secretary-field">
+                        <div class="secretary-field-label"><?php echo $this->form->getLabel('location_id'); ?></div>
+                        <div class="secretary-field-control"><?php 
                         if ($this->item->location_id > 0)
                         {
                             echo '<a href="index.php?option=com_secretary&view=location&id='.$this->item->location_id .'">'
@@ -185,56 +185,54 @@ if ($this->item->document_id > 0 )
                   
     </div>
     
-    <div class="tab-pane" id="tasks">
-		<div class="col-md-12"> 
-            <div class="project-task-items">
-            <?php if (!empty($this->item->tasks))
+    <div class="secretary-tab-panel" id="tasks">
+        <div class="project-task-items">
+        <?php if (!empty($this->item->tasks))
+        {
+            // P r o j e k t a u f g a b e n 
+            foreach ($this->item->tasks as $x => $task)
             {
-                // P r o j e k t a u f g a b e n 
-                foreach ($this->item->tasks as $x => $task)
+                Secretary\HTML::_('times.singleViewProjectTask', $x , $task, $userId, $this->canDo->get('core.edit') );
+                        
+                if (!empty($task->subtasks) && !empty($task->subtasks[0]->id))
                 {
-                    Secretary\HTML::_('times.singleViewProjectTask', $x , $task, $userId, $this->canDo->get('core.edit') );
-                            
-                    if (!empty($task->subtasks) && !empty($task->subtasks[0]->id))
+                    // U n t e r a u f g a b e n 
+                    foreach ($task->subtasks as $x => $subtask)
                     {
-                        // U n t e r a u f g a b e n 
-                        foreach ($task->subtasks as $x => $subtask)
+                        if (is_int($x))
                         {
-                            if (is_int($x))
-                            {
-                                Secretary\HTML::_('times.singleViewProjectTask', $x , $subtask, $userId, $this->canDo->get('core.edit'), 2);
-                            }
+                            Secretary\HTML::_('times.singleViewProjectTask', $x , $subtask, $userId, $this->canDo->get('core.edit'), 2);
                         }
                     }
-                    
                 }
-                ?>
-                            
-                <script>
-                (function($){
-                    $('.projectTimer a').click(function() {
-                        $(this).parent().children().toggle();
-                        var itemID = $(this).parent().data("item");
-                        var projectID = $(this).parent().data("project");
-                        var task = $(this).data("task");
-                        $.ajax({
-                            url: "index.php?option=com_secretary&task=ajax.projectTimer&action=" + task + "&itemID=" + itemID + "&pid=" + projectID + "&" + Joomla.getOptions('csrf.token') + "=1",
-                            type: 'get',
-                            success: function(response){
-                                if(task == 'stop') $('.totalworktime-'+ itemID).text(response);
-                            }
-                        });
+                
+            }
+            ?>
+                        
+            <script>
+            (function($){
+                $('.projectTimer a').click(function() {
+                    $(this).parent().children().toggle();
+                    var itemID = $(this).parent().data("item");
+                    var projectID = $(this).parent().data("project");
+                    var task = $(this).data("task");
+                    $.ajax({
+                        url: "index.php?option=com_secretary&task=ajax.projectTimer&action=" + task + "&itemID=" + itemID + "&pid=" + projectID + "&" + Joomla.getOptions('csrf.token') + "=1",
+                        type: 'get',
+                        success: function(response){
+                            if(task == 'stop') $('.totalworktime-'+ itemID).text(response);
+                        }
                     });
-                })(jQuery);
-                </script>
-            <?php } ?>
-            </div>
+                });
+            })(jQuery);
+            </script>
+        <?php } ?>
         </div>
     </div>
         
-    <div class="tab-pane" id="fields">
+    <div class="secretary-tab-panel" id="fields">
 
-        <div class="fields-items form-horizontal">
+        <div class="fields-items">
             <?php if (!empty($this->item->fields) && ($fields = json_decode($this->item->fields, true)))
             {
                 ?>
@@ -242,9 +240,9 @@ if ($this->item->document_id > 0 )
                 {
                     ?>
                     
-                <div class="control-group">
-                    <div class="control-label"><label><?php echo $field[1]; ?></label></div>
-                    <div class="controls"><?php echo $field[2]; ?></div>
+                <div class="secretary-field">
+                    <div class="secretary-field-label"><label><?php echo $field[1]; ?></label></div>
+                    <div class="secretary-field-control"><?php echo $field[2]; ?></div>
                 </div>
     
                 <?php } ?>

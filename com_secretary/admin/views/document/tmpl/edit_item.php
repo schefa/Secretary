@@ -13,10 +13,10 @@ defined('_JEXEC') or die;
     <div class="dd-handle"><i class="fa fa-sort"></i></div>
     
     <div class="table-item-col-1">
-        <div class="control-group">
-            <div class="input-append">
+        <div class="secretary-field">
+            <div class="table-item-amount">
             
-                <input type="text" class="table-item-quantity input-mini validate-number" value="##quantity##"  min="0" name="jform[items][##counter##][quantity]" placeholder="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_QUANTITY');?>" />
+                <input type="text" class="table-item-quantity validate-number" value="##quantity##"  min="0" name="jform[items][##counter##][quantity]" placeholder="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_QUANTITY');?>" />
                 
                 <?php if ( $this->state->params->get('entitySelect') == 1)
                 {
@@ -26,7 +26,7 @@ defined('_JEXEC') or die;
                 elseif ( $this->state->params->get('entitySelect') == 0)
                 {
                     ?>
-                    <input type="text" value="##entity##"  class="table-item-entity input-mini validate-number" name="jform[items][##counter##][entity]" placeholder="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_ENTITY');?>" />	
+                    <input type="text" value="##entity##"  class="table-item-entity validate-number" name="jform[items][##counter##][entity]" placeholder="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_ENTITY');?>" />	
                 <?php } ?>
                     
             </div>
@@ -42,8 +42,8 @@ defined('_JEXEC') or die;
         <div class="table-item-head">
                     
             <input type="text" class="table-item-title pro" id="title_##counter##" value="##title##" name="jform[items][##counter##][title]" placeholder="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRODUCT_TITLE');?>" />
-            <div class="open-desc hasTooltip" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRODUCT_DESC'); ?>"><span class="fa fa-plus"></span></div>
-        	<textarea style="display:none;" class="table-item-title form-control" name="jform[items][##counter##][description]" placeholder="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRODUCT_DESC');?>">##desc##</textarea>
+            <div class="open-desc" title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRODUCT_DESC'); ?>"><span class="fa fa-plus"></span></div>
+        	<textarea style="display:none;" class="table-item-title secretary-input" name="jform[items][##counter##][description]" placeholder="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRODUCT_DESC');?>">##desc##</textarea>
         </div>
     </div>
     
@@ -52,7 +52,7 @@ defined('_JEXEC') or die;
     </div>
     
     <div class="table-item-col-4">
-        <input type="number" step="0.01" class="btn-no-bg table-item-taxrate validate-number" value="##taxRate##" name="jform[items][##counter##][taxRate]" placeholder="0" />
+        <input type="number" step="0.01" class="secretary-input-plain table-item-taxrate validate-number" value="##taxRate##" name="jform[items][##counter##][taxRate]" placeholder="0" />
         <span class="table-item-taxrate-perc">%</span>
     </div>
     
@@ -61,7 +61,7 @@ defined('_JEXEC') or die;
     </div>
     
     <div class="table-item-col-6">
-        <button type="button" class="btn table-item-remove" name="jform_items_##counter##_remove"><i class="fa fa-remove"></i></button>
+        <button type="button" class="secretary-btn table-item-remove" name="jform_items_##counter##_remove"><i class="fa fa-remove"></i></button>
     </div>
 
 </div>
@@ -71,7 +71,7 @@ defined('_JEXEC') or die;
 	
     <div class="dd-handle"><i class="fa fa-sort"></i></div>
     
-    <div class="table-item-col-1"><div class="btn-blank-text"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_DOCUMENT'); ?></div></div>
+    <div class="table-item-col-1"><div class="secretary-blank-text"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_DOCUMENT'); ?></div></div>
     
     <div class="table-item-col-pno">&nbsp;</div>
     
@@ -83,21 +83,21 @@ defined('_JEXEC') or die;
     </div>
     
     <div class="table-item-col-3">
-        <div class="btn-blank-text">
+        <div class="secretary-blank-text">
         <span class="table-item-price">##price##</span> <?php echo $this->item->currencySymbol; ?>
         </div>
         <input type="hidden" name="jform[items][##counter##][subtotal]" />
     </div>
     
     <div class="table-item-col-4">
-        <div class="btn-blank-text">
+        <div class="secretary-blank-text">
         <span class="table-item-taxrate">##tax##</span> <?php echo $this->item->currencySymbol; ?>
         </div>
         <input type="hidden" name="jform[items][##counter##][tax]" />
     </div>
     
     <div class="table-item-col-5">
-        <div class="btn-blank-text"><span class="table-item-total">##total##</span> <?php echo $this->item->currencySymbol; ?></div>
+        <div class="secretary-blank-text"><span class="table-item-total">##total##</span> <?php echo $this->item->currencySymbol; ?></div>
         <input class="table-item-total" name="jform[items][##counter##][total]" type="hidden" value="##total##" min="0.0" step="0.01" />
         <input type="hidden" name="jform[items][##counter##][deadline]" value="##deadline##" class="table-item-deadline" />
         <input type="hidden" name="jform[items][##counter##][created]" value="##created##" class="table-item-created" />
@@ -105,7 +105,7 @@ defined('_JEXEC') or die;
     </div>
     
     <div class="table-item-col-6">
-        <button type="button" class="btn table-item-remove" name="jform_items_##counter##_remove"><i class="fa fa-remove"></i></button>
+        <button type="button" class="secretary-btn table-item-remove" name="jform_items_##counter##_remove"><i class="fa fa-remove"></i></button>
     </div>
 
 

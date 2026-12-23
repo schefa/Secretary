@@ -18,7 +18,7 @@ $canCheckin	= $user->authorise('core.manage', 'com_secretary');
 <?php if (empty($this->items))
 {
     ?>
-    <div class="alert alert-no-items">
+    <div class="secretary-message secretary-message-empty">
         <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NO_MATCHING_RESULTS'); ?>
     </div>
 <?php }
@@ -26,34 +26,34 @@ else
 {
     ?>
 <div class="secretary-responsive">
-<table class="table table-hover">
+<table class="secretary-table secretary-table-hover">
     <thead>
         <tr>
         
-            <th width="1%" class="hidden-phone">
+            <th width="1%" class="secretary-hide-phone">
             <?php echo Secretary\HTML::_('status.checkall'); ?><span class="lbl"></span>
             </th>
             
             <?php if (isset($this->items[0]->id))
             {
                 ?>
-            <th width="1%" class="nowrap center hidden-phone">
+            <th width="1%" class="secretary-nowrap secretary-text-center secretary-hide-phone">
                 <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort', 'JGRID_HEADING_ID', 'a.id', $this->state->get('list.direction'), $this->state->get('list.ordering')); ?>
             </th>
             <?php } ?>
-            <th class='left'>
+            <th>
             <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort',  'COM_SECRETARY_TITLE', 'a.title', $this->state->get('list.direction'), $this->state->get('list.ordering')); ?>
             </th>
-            <th class='left'>
+            <th>
             <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort',  'COM_SECRETARY_ENTRY', 'a.itemID', $this->state->get('list.direction'), $this->state->get('list.ordering')); ?>
             </th>
-            <th class='left'>
+            <th>
             <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort',  'COM_SECRETARY_SECTION', 'a.extension', $this->state->get('list.direction'), $this->state->get('list.ordering')); ?>
             </th>
-            <th class='left'>
+            <th>
             <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort',  'COM_SECRETARY_BUSINESS', 'a.business', $this->state->get('list.direction'), $this->state->get('list.ordering')); ?>
             </th>
-            <th class='left'></th>
+            <th></th>
         
         </tr>
     </thead>
@@ -63,18 +63,18 @@ else
         ?>
         <tr class="row<?php echo $i % 2; ?>">
             
-            <td class="center hidden-phone">
+            <td class="secretary-text-center secretary-hide-phone">
                 <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.id', $i, $item->id); ?>
                 <span class="lbl"></span>
             </td>
             
-            <td class="center hidden-phone"><?php echo (int) $item->id; ?></td>
+            <td class="secretary-text-center secretary-hide-phone"><?php echo (int) $item->id; ?></td>
             
             <td>
                 <?php if ($canCheckin)
                 {
                     ?>
-                    <a class="hasTooltip" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CLICK_TO_EDIT'); ?>"  href="<?php echo \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&view=item&layout=edit&id='.(int) $item->id .'&extension='.$this->extension ); ?>">
+                    <a title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CLICK_TO_EDIT'); ?>"  href="<?php echo \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&view=item&layout=edit&id='.(int) $item->id .'&extension='.$this->extension ); ?>">
                     <?php echo $this->escape($item->title); ?></a>
                 <?php }
                 else
@@ -106,21 +106,21 @@ else
             }
             else
             {
-					$link = \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&task='.$ext.'.edit&secf='.$item->id) .'" class="btn btn-default';
+					$link = \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&task='.$ext.'.edit&secf='.$item->id) .'" class="secretary-btn ';
 					$addEntryText = \Joomla\CMS\Language\Text::_('COM_SECRETARY_'.strtoupper($ext));
 					$title = \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_NEW_ENTRY_TOOLBAR', $addEntryText);
             }
 			?>
-            <td>
-            	<?php if ($link !== '')
+ <td>
+        <?php if ($link !== '')
                 {
-                    ?>
+            ?>
             	<a href="<?php echo $link; ?>"><?php echo $title; ?></a>
             	<?php }
-                else
+        else
                 {
-                    ?>
-                    <?php echo $title; ?>
+            ?>
+            <?php echo $title; ?>
                 <?php } ?>
             </td>
             
@@ -135,7 +135,7 @@ else
 </table>
 </div>
 <div class="secretary-list-footer">
-    <?php echo $this->pagination->getListFooter(); ?>
+    <?php echo Secretary\HTML::_('pagination.footer', $this->pagination); ?>
     <div class="secretary-list-footer-controls">
         <label for="limit"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_LIMIT'); ?></label>
         <?php echo $this->pagination->getLimitBox(); ?>
@@ -149,23 +149,21 @@ else
 {
     ?>
 <div style="height: 20px;"></div>
-<div class="pull-left secretary-toolbar">
-    <div class="select-arrow-toolbar">
-    <h2 class="documents-title">
-    	<span class="documents-title-first"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FILES_AUTOMATIC_GENERATED'); ?></span>
-    </h2>
-    </div>
+<div class="secretary-toolbar">
+<h2 class="documents-title">
+	<span class="documents-title-first"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FILES_AUTOMATIC_GENERATED'); ?></span>
+</h2>
     <div class="select-arrow-toolbar-next">
         &#10095; 
     </div>
-	<?php echo Secretary\Navigation::ToolbarItem('items.deleteFiles', 'COM_SECRETARY_TOOLBAR_DELETE', true, 'default', 'fa-trash'); ?>
+	<?php echo Secretary\Navigation::ToolbarItem('items.deleteFiles', 'COM_SECRETARY_TOOLBAR_DELETE', true, '', 'fa-trash'); ?>
 </div>
 
 <div class="secretary-responsive">
-<table class="table table-hover">
+<table class="secretary-table secretary-table-hover">
     <thead>
         <tr>
-            <th width="1%" class="hidden-phone">
+            <th width="1%" class="secretary-hide-phone">
             <?php echo Secretary\HTML::_('status.checkall'); ?><span class="lbl"></span>
             </th>
             <th><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TITLE') ?></th>
@@ -176,7 +174,7 @@ else
     {
         ?>
     <tr>
-        <td class="center hidden-phone">
+        <td class="secretary-text-center secretary-hide-phone">
             <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.id', $i, $item->file); ?>
             <span class="lbl"></span>
         </td>
@@ -185,7 +183,7 @@ else
     	{
             ?>
             <?php $href = (isset($item->document->id)) ? Secretary\Route::create('document', array('id' => $item->document->id, 'format' => 'pdf')) : ''; ?>
-        <a class="hasTooltip printpdf" data-joomla-dialog='{"popupType": "iframe", "src": "<?php echo $href; ?>"}' data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PDF_PREVIEW') ; ?>"><img src="<?php echo SECRETARY_MEDIA_PATH; ?>/images/pdf-20.png" /></a>
+        <a class="printpdf" data-joomla-dialog='{"popupType": "iframe", "src": "<?php echo $href; ?>"}' title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PDF_PREVIEW') ; ?>"><img src="<?php echo SECRETARY_MEDIA_PATH; ?>/images/pdf-20.png" /></a>
         <?php } ?><?php echo $item->title; ?></td>
     </tr>
 	<?php } ?>
@@ -194,45 +192,27 @@ else
 </div>
     <?php
     $extraBase  = 'index.php?option=com_secretary&view=items&extension=uploads';
-    $extraFrom  = $this->extraTotal ? $this->extraStart + 1 : 0;
-    $extraTo    = min($this->extraStart + $this->extraLimit, $this->extraTotal);
     $extraPrev  = max(0, $this->extraStart - $this->extraLimit);
     $extraNext  = $this->extraStart + $this->extraLimit;
     $extraLast  = (int) max(0, ceil($this->extraTotal / $this->extraLimit) - 1) * $this->extraLimit;
-    $extraPages = array(
-        array('icon-angle-double-left', 'JLIB_HTML_GOTO_POSITION_START', 0, $this->extraStart > 0),
-        array('icon-angle-left', 'JLIB_HTML_GOTO_POSITION_PREVIOUS', $extraPrev, $this->extraStart > 0),
-        array('icon-angle-right', 'JLIB_HTML_GOTO_POSITION_NEXT', $extraNext, $extraNext < $this->extraTotal),
-        array('icon-angle-double-right', 'JLIB_HTML_GOTO_POSITION_END', $extraLast, $extraNext < $this->extraTotal),
+    $extraPage  = function ($start) use ($extraBase)
+    {
+        return array('href' => \Joomla\CMS\Router\Route::_($extraBase . '&filestart=' . $start . '&filelimit=' . $this->extraLimit));
+    };
+    $extraBack  = $this->extraStart > 0;
+    $extraMore  = $extraNext < $this->extraTotal;
+    $extraLinks = $this->extraTotal <= $this->extraLimit ? array() : array(
+        Secretary\HTML::_('pagination.step', 'start', $extraBack ? $extraPage(0) : array()),
+        Secretary\HTML::_('pagination.step', 'previous', $extraBack ? $extraPage($extraPrev) : array()),
+        Secretary\HTML::_('pagination.step', 'next', $extraMore ? $extraPage($extraNext) : array()),
+        Secretary\HTML::_('pagination.step', 'end', $extraMore ? $extraPage($extraLast) : array()),
     );
     ?>
 <div class="secretary-list-footer">
-    <nav class="pagination__wrapper" aria-label="<?php echo \Joomla\CMS\Language\Text::_('JLIB_HTML_PAGINATION'); ?>">
-        <div class="text-end"><?php echo \Joomla\CMS\Language\Text::sprintf('JLIB_HTML_PAGINATION_NUMBERS', $extraFrom, $extraTo, $this->extraTotal); ?></div>
-
-        <?php if ($this->extraTotal > $this->extraLimit)
-        {
-            ?>
-        <ul class="pagination">
-            <?php foreach ($extraPages as list($icon, $label, $start, $enabled))
-            {
-                if ($enabled)
-                {
-                    ?>
-            <li class="page-item"><a class="page-link" aria-label="<?php echo \Joomla\CMS\Language\Text::_($label); ?>" href="<?php echo \Joomla\CMS\Router\Route::_($extraBase . '&filestart=' . $start . '&filelimit=' . $this->extraLimit); ?>"><span class="<?php echo $icon; ?>" aria-hidden="true"></span></a></li>
-                <?php }
-                else
-                {
-                    ?>
-            <li class="page-item disabled"><span class="page-link" aria-hidden="true"><span class="<?php echo $icon; ?>"></span></span></li>
-                <?php }
-            } ?>
-        </ul>
-        <?php } ?>
-    </nav>
+    <?php echo Secretary\HTML::_('pagination.render', $this->extraStart, $this->extraLimit, $this->extraTotal, $extraLinks); ?>
     <div class="secretary-list-footer-controls">
         <label for="filelimit"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_LIMIT'); ?></label>
-        <select id="filelimit" class="form-select" onchange="location.href='<?php echo \Joomla\CMS\Router\Route::_($extraBase); ?>&filelimit='+this.value+'&filestart=0';">
+        <select id="filelimit" onchange="location.href='<?php echo \Joomla\CMS\Router\Route::_($extraBase); ?>&filelimit='+this.value+'&filestart=0';">
 
             <?php foreach (array(10, 25, 50, 100) as $opt)
             {

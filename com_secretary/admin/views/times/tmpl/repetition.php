@@ -24,7 +24,7 @@ $until = \Secretary\Helpers\Times::dueUntil();
     <p class="secretary-repetitions-none"><?php echo Text::_('COM_SECRETARY_REPETITION_NONE_DUE'); ?></p>
 </div>
 <div class="secretary-modal-bottom">
-    <button type="button" class="btn btn-secondary" onclick="this.closest('joomla-dialog').close();">
+    <button type="button" class="secretary-btn" onclick="this.closest('joomla-dialog').close();">
         <?php echo Text::_('JCLOSE'); ?>
     </button>
 </div>
@@ -34,7 +34,7 @@ else
 {
     ?>
 <div class="secretary-modal-content">
-<table class="table secretary-repetitions">
+<table class="secretary-table secretary-repetitions">
     <thead>
         <tr>
             <th><?php echo Text::_('COM_SECRETARY_TITLE'); ?></th>
@@ -69,7 +69,7 @@ else
 
 <div class="secretary-modal-bottom">
     <form action="<?php echo Secretary\Route::create(false, array('task' => 'times.updateRepetitions', 'catid' => $this->categoryId)); ?>" method="post">
-        <button type="submit" class="btn btn-primary">
+        <button type="submit" class="secretary-btn secretary-btn-primary">
             <span class="fa fa-refresh" aria-hidden="true"></span>
             <?php echo Text::_('COM_SECRETARY_REPETITION_CREATE'); ?>
         </button>

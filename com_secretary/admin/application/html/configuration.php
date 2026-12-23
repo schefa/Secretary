@@ -36,11 +36,11 @@ class Configuration
 
         // Prepare output
         $html = array();
-        $html[] = '<div class="secretary-desc margin-bottom">' . \Joomla\CMS\Language\Text::_('JLIB_RULES_SETTINGS_DESC') . '</div>';
+        $html[] = '<div class="secretary-desc secretary-margin-bottom">' . \Joomla\CMS\Language\Text::_('JLIB_RULES_SETTINGS_DESC') . '</div>';
 
         // Begin tabs
-        $html[] = '<div class="tabbable tabs-left">';
-        $html[] =    '<ul class="nav nav-tabs">';
+        $html[] = '<div>';
+        $html[] =    '<ul class="secretary-tabs" role="tablist">';
 
         foreach ($groups as $group)
 		{
@@ -52,9 +52,8 @@ class Configuration
                 $active = "active";
             }
 
-            // Bootstrap 5 carries the active state on the link, not the item.
-            $html[] = '<li class="nav-item">';
-            $html[] = '<a class="nav-link ' . $active . '" href="#permission-' . $section . $group->value . '" data-bs-toggle="tab">';
+            $html[] = '<li>';
+            $html[] = '<a class="secretary-tab ' . $active . '" href="#permission-' . $section . $group->value . '" role="tab">';
             $html[] = str_repeat('<span class="level">&ndash;</span> ', $curLevel = $group->level) . $group->text;
             $html[] = '</a>';
             $html[] = '</li>';
@@ -62,7 +61,7 @@ class Configuration
 
         $html[] = '</ul>';
 
-        $html[] = '<div class="tab-content">';
+        $html[] = '<div class="secretary-tab-panels">';
 
         // Start a row for each user group.
         foreach ($groups as $group)
@@ -75,12 +74,12 @@ class Configuration
             	$active = " active";
             }
 
-            $html[] = '<div class="tab-pane' . $active . '" id="permission-' . $section . $group->value . '">';
-            $html[] = '<table class="table table-striped">';
+            $html[] = '<div class="secretary-tab-panel' . $active . '" id="permission-' . $section . $group->value . '">';
+            $html[] = '<table class="secretary-table secretary-table-striped">';
             $html[] = '<thead>';
             $html[] = '<tr>';
 
-            $html[] = '<th class="actions" id="actions-th' . $section . $group->value . '">';
+            $html[] = '<th id="actions-th' . $section . $group->value . '">';
             $html[] = '<span class="acl-action">' . \Joomla\CMS\Language\Text::_('JLIB_RULES_ACTION') . '</span>';
             $html[] = '</th>';
 
@@ -115,7 +114,7 @@ class Configuration
                     $html[] = '<td headers="actions-th' . $section . $group->value . '">';
                     // Joomla's own actions come without a description
                     $tooltip = trim(\Joomla\CMS\Language\Text::_($action->title) . ' ' . (empty($action->description) ? '' : \Joomla\CMS\Language\Text::_($action->description)));
-                    $html[] = '<label for="jform_' . $idName . '" class="hasTooltip" title="'
+                    $html[] = '<label for="jform_' . $idName . '" title="'
                         . htmlspecialchars($tooltip, ENT_COMPAT, 'UTF-8') . '">';
                     $html[] = \Joomla\CMS\Language\Text::_($action->title);
                     $html[] = '</label>';
@@ -124,7 +123,7 @@ class Configuration
 
                     $html[] = '<td headers="settings-th' . $group->value . '">';
 
-                    $html[] = '<select class="input-small"'
+                    $html[] = '<select class="acl-setting"'
                         . ' data-section="' . $section . '"'
                         . ' data-group="' . $group->value . '"'
                         . ' data-action="' . $action->name . '"'
@@ -159,28 +158,28 @@ class Configuration
 						{
                             if ($inheritedRule === null)
 							{
-                                $html[] = '<span class="label label-important">' . \Joomla\CMS\Language\Text::_('JLIB_RULES_NOT_ALLOWED') . '</span>';
+                                $html[] = '<span class="secretary-badge secretary-badge-danger">' . \Joomla\CMS\Language\Text::_('JLIB_RULES_NOT_ALLOWED') . '</span>';
                             }
                             elseif ($inheritedRule === true)
 							{
-                                $html[] = '<span class="label label-success">' . \Joomla\CMS\Language\Text::_('JLIB_RULES_ALLOWED') . '</span>';
+                                $html[] = '<span class="secretary-badge secretary-badge-success">' . \Joomla\CMS\Language\Text::_('JLIB_RULES_ALLOWED') . '</span>';
                             }
                             elseif ($inheritedRule === false)
 							{
                                 if ($assetRule === false)
 								{
-                                    $html[] = '<span class="label label-important">' . \Joomla\CMS\Language\Text::_('JLIB_RULES_NOT_ALLOWED') . '</span>';
+                                    $html[] = '<span class="secretary-badge secretary-badge-danger">' . \Joomla\CMS\Language\Text::_('JLIB_RULES_NOT_ALLOWED') . '</span>';
                                 }
                                 else
 								{
-                                    $html[] = '<span class="label"><i class="icon-lock icon-white"></i> ' . \Joomla\CMS\Language\Text::_('JLIB_RULES_NOT_ALLOWED_LOCKED')
+                                    $html[] = '<span class="secretary-badge"><i class="fa fa-lock"></i> ' . \Joomla\CMS\Language\Text::_('JLIB_RULES_NOT_ALLOWED_LOCKED')
                                     . '</span>';
                                 }
                             }
                         }
                         elseif (!empty($component))
 						{
-                            $html[] = '<span class="label label-success"><i class="icon-lock icon-white"></i> ' . \Joomla\CMS\Language\Text::_('JLIB_RULES_ALLOWED_ADMIN')
+                            $html[] = '<span class="secretary-badge secretary-badge-success"><i class="fa fa-lock"></i> ' . \Joomla\CMS\Language\Text::_('JLIB_RULES_ALLOWED_ADMIN')
                                 . '</span>';
                         }
                         else
@@ -189,17 +188,17 @@ class Configuration
                             // The admin rights can be changed.
                             if ($action->name === 'core.admin')
 							{
-                                $html[] = '<span class="label label-success">' . \Joomla\CMS\Language\Text::_('JLIB_RULES_ALLOWED') . '</span>';
+                                $html[] = '<span class="secretary-badge secretary-badge-success">' . \Joomla\CMS\Language\Text::_('JLIB_RULES_ALLOWED') . '</span>';
                             }
                             elseif ($inheritedRule === false)
 							{
                                 // Other actions cannot be changed.
-                                $html[] = '<span class="label label-important"><i class="icon-lock icon-white"></i> '
+                                $html[] = '<span class="secretary-badge secretary-badge-danger"><i class="fa fa-lock"></i> '
                                     . \Joomla\CMS\Language\Text::_('JLIB_RULES_NOT_ALLOWED_ADMIN_CONFLICT') . '</span>';
                             }
                             else
 							{
-                                $html[] = '<span class="label label-success"><i class="icon-lock icon-white"></i> ' . \Joomla\CMS\Language\Text::_('JLIB_RULES_ALLOWED_ADMIN')
+                                $html[] = '<span class="secretary-badge secretary-badge-success"><i class="fa fa-lock"></i> ' . \Joomla\CMS\Language\Text::_('JLIB_RULES_ALLOWED_ADMIN')
                                 . '</span>';
                             }
                         }

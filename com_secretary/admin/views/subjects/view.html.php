@@ -49,7 +49,7 @@ class SecretaryViewSubjects extends \Joomla\CMS\MVC\View\HtmlView
 
 		if ( !$this->canDo->get('core.show'))
 		{
-		    echo '<div class="alert alert-danger">'. \Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR').'</div>'; return false;
+		    echo '<div class="secretary-message secretary-message-danger">'. \Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR').'</div>'; return false;
 		}
 		
 		// Check for errors.
@@ -78,18 +78,18 @@ class SecretaryViewSubjects extends \Joomla\CMS\MVC\View\HtmlView
 		if ($this->canDo->get('core.create'))
 		{
 			$addEventText = \Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECT');
-			$html[] = Secretary\Navigation::ToolbarItem('subject.add', \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_NEW_ENTRY_TOOLBAR',$addEventText), false, 'primary');
+			$html[] = Secretary\Navigation::ToolbarItem('subject.add', \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_NEW_ENTRY_TOOLBAR',$addEventText), false, 'secretary-btn-primary');
 		
 			if ($this->canDo->get('core.edit'))
 			{
-				$html[] = '<button type="button" class="btn btn-default hasTooltip" onclick="Joomla.submitbutton(\'subjects.importUsers\')" title="'.\Joomla\CMS\Language\Text::_("COM_SECRETARY_SUBJECTS_IMPORT_DESC").'">
+				$html[] = '<button type="button" class="secretary-btn" onclick="Joomla.submitbutton(\'subjects.importUsers\')" title="'.\Joomla\CMS\Language\Text::_("COM_SECRETARY_SUBJECTS_IMPORT_DESC").'">
 		<span class="fa fa-arrow-circle-o-down"></span>'. \Joomla\CMS\Language\Text::_("COM_SECRETARY_SUBJECTS_IMPORT") . '</button>';
 			}
 			 
 			if ($this->canDo->get('core.edit'))
 			{
 			    $title = \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_CREATE_THIS', \Joomla\CMS\Language\Text::_('COM_SECRETARY_DOCUMENT'));
-			    $html[] = Secretary\Navigation::ToolbarItem('subjects.addDocuments',  $title, true, 'default hidden-toolbar-btn', 'fa-file');
+			    $html[] = Secretary\Navigation::ToolbarItem('subjects.addDocuments',  $title, true, 'hidden-toolbar-btn', 'fa-file');
 			}
 		}
 
@@ -100,26 +100,26 @@ class SecretaryViewSubjects extends \Joomla\CMS\MVC\View\HtmlView
 			&& \Secretary\Helpers\Locations::mapProvider() !== \Secretary\Helpers\Locations::MAP_NONE
 			&& ($this->canDo->get('core.edit') || $this->canDo->get('core.edit.own')))
 		{
-			$html[] = Secretary\Navigation::ToolbarItem('subjects.locate', 'COM_SECRETARY_SUBJECTS_LOCATE', true, 'default hidden-toolbar-btn', 'fa-map-marker');
+			$html[] = Secretary\Navigation::ToolbarItem('subjects.locate', 'COM_SECRETARY_SUBJECTS_LOCATE', true, 'hidden-toolbar-btn', 'fa-map-marker');
 		}
 
 		// Batch button
 		if (isset($this->items[0]) && $this->canDo->get('core.edit') && $this->canDo->get('core.edit.state'))
 		{
 			$title = \Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_BATCH');
-			$html[] = "<button data-joomla-dialog='{\"popupType\": \"inline\", \"src\": \"#secretary-batch-dialog\"}' type=\"button\" class=\"btn btn-small hidden-toolbar-btn\"><span class=\"fa fa-database\" title=\"". $title ."\"></span>". $title ."</button>";
+			$html[] = "<button data-joomla-dialog='{\"popupType\": \"inline\", \"src\": \"#secretary-batch-dialog\"}' type=\"button\" class=\"secretary-btn secretary-btn-small hidden-toolbar-btn\"><span class=\"fa fa-database\" title=\"". $title ."\"></span>". $title ."</button>";
 		}
 		
 		if ($this->canDo->get('core.edit.state'))
 		{
             if ($this->canDo->get('core.delete'))
 			{
-				$html[] = Secretary\Navigation::ToolbarItem('subjects.delete', 'COM_SECRETARY_TOOLBAR_DELETE', true, 'default hidden-toolbar-btn', 'fa-trash');
+				$html[] = Secretary\Navigation::ToolbarItem('subjects.delete', 'COM_SECRETARY_TOOLBAR_DELETE', true, 'hidden-toolbar-btn', 'fa-trash');
 			}
             
             if (isset($this->items[0]->checked_out))
 			{
-				$html[] = Secretary\Navigation::ToolbarItem('subjects.checkin', 'COM_SECRETARY_TOOLBAR_CHECKIN', true, 'default hidden-toolbar-btn', 'fa-refresh');
+				$html[] = Secretary\Navigation::ToolbarItem('subjects.checkin', 'COM_SECRETARY_TOOLBAR_CHECKIN', true, 'hidden-toolbar-btn', 'fa-refresh');
             }
 		}
 		

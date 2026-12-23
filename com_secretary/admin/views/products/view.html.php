@@ -96,30 +96,30 @@ class SecretaryViewProducts extends \Joomla\CMS\MVC\View\HtmlView
 		if ($this->canDo->get('core.create'))
 		{
 			$addEventText = \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRODUCT');
-			$html[] = Secretary\Navigation::ToolbarItem('product.add', \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_NEW_ENTRY_TOOLBAR',$addEventText), false, 'primary');
+			$html[] = Secretary\Navigation::ToolbarItem('product.add', \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_NEW_ENTRY_TOOLBAR',$addEventText), false, 'secretary-btn-primary');
 			
             if (isset($this->items[0]))
 			{
-    			$html[] = Secretary\Navigation::ToolbarItem('products.buy','COM_SECRETARY_BUY', true, 'default hidden-toolbar-btn','fa-sign-in');
-    			$html[] = Secretary\Navigation::ToolbarItem('products.sell','COM_SECRETARY_SELL', true, 'default hidden-toolbar-btn','fa-sign-out');
+    			$html[] = Secretary\Navigation::ToolbarItem('products.buy','COM_SECRETARY_BUY', true, 'hidden-toolbar-btn','fa-sign-in');
+    			$html[] = Secretary\Navigation::ToolbarItem('products.sell','COM_SECRETARY_SELL', true, 'hidden-toolbar-btn','fa-sign-out');
     		}
 		}
 
 		if (isset($this->items[0]) && $this->canDo->get('core.edit'))
 		{
 			$title = \Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_BATCH');
-			$html[] = "<button data-joomla-dialog='{\"popupType\": \"inline\", \"src\": \"#secretary-batch-dialog\"}' type=\"button\" class=\"btn btn-small hidden-toolbar-btn\">
+			$html[] = "<button data-joomla-dialog='{\"popupType\": \"inline\", \"src\": \"#secretary-batch-dialog\"}' type=\"button\" class=\"secretary-btn secretary-btn-small hidden-toolbar-btn\">
 						<i class=\"fa fa-database\" title=\"".$title."\"></i>&nbsp;".$title."</button>";
 		}
 
 		if ($this->canDo->get('core.edit') && isset($this->items[0]) && $this->canDo->get('core.delete'))
 		{
-			$html[] = Secretary\Navigation::ToolbarItem('products.delete', 'COM_SECRETARY_TOOLBAR_DELETE', true, 'default hidden-toolbar-btn', 'fa-trash');
+			$html[] = Secretary\Navigation::ToolbarItem('products.delete', 'COM_SECRETARY_TOOLBAR_DELETE', true, 'hidden-toolbar-btn', 'fa-trash');
 		}
 
 		if ($this->canDo->get('core.edit') && isset($this->items[0]->checked_out))
 		{
-			$html[] = Secretary\Navigation::ToolbarItem('products.checkin', 'COM_SECRETARY_TOOLBAR_CHECKIN', true, 'default hidden-toolbar-btn', 'fa-refresh');
+			$html[] = Secretary\Navigation::ToolbarItem('products.checkin', 'COM_SECRETARY_TOOLBAR_CHECKIN', true, 'hidden-toolbar-btn', 'fa-refresh');
 		}
 		
 		if (!empty($html))

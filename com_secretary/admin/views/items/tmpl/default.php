@@ -25,37 +25,34 @@ $extension = (!empty($this->extension)) ? '&extension='. $this->extension : '';
 <?php if ($entitySelect == 0 && ( $this->extension == 'entity'))
 {
     ?>
-    <div class="alert alert-message"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_ENTITIES_NOENTITYSELECT'); ?></div>
+    <div class="secretary-message secretary-message-info"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_ENTITIES_NOENTITYSELECT'); ?></div>
 <?php } ?>
 
-    <div class="row-fluid fullwidth">
+    <div class="secretary-toolbar">
    
-    <div class="pull-left secretary-toolbar">
-            <div class="select-arrow-toolbar">
-            <h2 class="documents-title">
-            	<span class="documents-title-first"><?php echo $this->title; ?></span>
-            </h2>
-            </div>
-            <div class="select-arrow-toolbar-next">
-                &#10095; 
-            </div>
-        <?php $this->addToolbar(); ?>
-    </div>
-        <?php if ( $this->extension == 'status' || $this->extension == 'fields')
+    <h2 class="documents-title">
+    	<span class="documents-title-first"><?php echo $this->title; ?></span>
+    </h2>
+        <div class="select-arrow-toolbar-next">
+            &#10095; 
+        </div>
+    <?php $this->addToolbar(); ?>
+        <?php 
+        if ( $this->extension == 'status' || $this->extension == 'fields')
         {
             ?>
-            <div class="pull-right select-arrow">
+            <div class="select-arrow secretary-push-end">
                 <select id="filter_section" onchange="this.form.submit()" name="filter_section"> 
                     <?php echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', $this->sections, 'id', 'title', $this->section, true);?>
                 </select>
             </div>
-        <?php } ?>
+                <?php } ?>
     </div>
        
     <?php if (empty($this->items) && $this->extension !== 'uploads')
     {
         ?>
-        <div class="alert alert-no-items">
+        <div class="secretary-message secretary-message-empty">
             <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NO_MATCHING_RESULTS'); ?>
         </div>
     <?php }

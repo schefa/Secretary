@@ -38,11 +38,11 @@ foreach ($this->docsStates AS $state)
 }
 ?>
 
-<div class="btn-toolbar-charts fullwidth">
+<div class="secretary-bar secretary-charts-toolbar">
     <div class="item-stats">
         <div class="subitem">
-            <label class="control-label"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_ERGEBNIS'); ?></label>
-            <div class="controls">
+            <label class="secretary-field-label"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_ERGEBNIS'); ?></label>
+            <div class="secretary-field-control">
 <?php 
 foreach ($this->documents_total as $cur => $values)
 {
@@ -64,8 +64,8 @@ foreach ($this->documents_total as $cur => $values)
     <div class="item-stats">
     
         <div class="subitem">
-            <label class="control-label"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_EINNAHMEN'); ?></label>
-            <div class="controls income status-paid">
+            <label class="secretary-field-label"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_EINNAHMEN'); ?></label>
+            <div class="secretary-field-control income status-paid">
             <?php 
             foreach ($this->documents_total as $cur => $values)
             {
@@ -76,8 +76,8 @@ foreach ($this->documents_total as $cur => $values)
         </div>
         
         <div class="subitem">
-            <label class="control-label"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_AUSGABEN'); ?></label>
-            <div class="controls costs status-paid">
+            <label class="secretary-field-label"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_AUSGABEN'); ?></label>
+            <div class="secretary-field-control costs status-paid">
             <?php 
             foreach ($this->documents_total as $cur => $values)
             {
@@ -91,8 +91,8 @@ foreach ($this->documents_total as $cur => $values)
     <div class="item-stats">
     
         <div class="subitem">
-            <label class="control-label"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_UMSATZSTEUER'); ?></label>
-            <div class="controls">
+            <label class="secretary-field-label"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_UMSATZSTEUER'); ?></label>
+            <div class="secretary-field-control">
             <?php 
             foreach ($this->documents_total as $cur => $values)
             {
@@ -103,8 +103,8 @@ foreach ($this->documents_total as $cur => $values)
         </div>
         
         <div class="subitem">
-            <label class="control-label"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_VORSTEUER'); ?></label>
-            <div class="controls">
+            <label class="secretary-field-label"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_VORSTEUER'); ?></label>
+            <div class="secretary-field-control">
             <?php 
             foreach ($this->documents_total as $cur => $values)
             {
@@ -115,69 +115,61 @@ foreach ($this->documents_total as $cur => $values)
            
     </div>
             
-    <div class="item-stats pull-right">
-    	<div class="btn-group">
-            <div class="pull-right select-arrow select-arrow-white">
-            <select class="form-control"  name="filter_docs_state">
-                <option value="0"><?php echo \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_FILTER_SELECT_LABEL_ALL',  \Joomla\CMS\Language\Text::_('COM_SECRETARY_STATUS')); ?></option>
-                <?php echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', $this->docsStates, 'value', 'text', $this->state->get('filter.docsstate'), true);?>
-            </select> 
-             
-            </div> 
-    	</div>
-    	<div class="btn-group">
-            <div class="pull-right select-arrow select-arrow-white">
-            	<select class="form-control" name="filter_docs_currency">
-                    <?php echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', $currOptions, 'value', 'text',  $this->state->get('filter.docscurrency') );?>
-                </select>
-    		</div>
-    	</div>
+    <div class="secretary-bar secretary-push-end">
+        <div class="select-arrow select-arrow-white">
+        <select class="secretary-input"  name="filter_docs_state">
+            <option value="0"><?php echo \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_FILTER_SELECT_LABEL_ALL',  \Joomla\CMS\Language\Text::_('COM_SECRETARY_STATUS')); ?></option>
+            <?php echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', $this->docsStates, 'value', 'text', $this->state->get('filter.docsstate'), true);?>
+        </select> 
+         
+        </div> 
+        <div class="select-arrow select-arrow-white">
+        	<select class="secretary-input" name="filter_docs_currency">
+                <?php echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', $currOptions, 'value', 'text',  $this->state->get('filter.docscurrency') );?>
+            </select>
+		</div>
         
     </div>
 
 </div>
     
-<div class="row-fluid fullwidth">
-    <div class="col-md-12">
-    <?php if ($hasMultipleCurrencies)
-    {
-        ?>
-        <h3><?php echo \Joomla\CMS\Language\Text::_("COM_SECRETARY_CHARTS_INCOME_AND_COSTS");?></h3>
-        <div class="alert alert-message"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_REPORTS_SELECT_CURRENCY'); ?></div>
-    <?php }
-    else
-    {
-        $currencyIncomeCosts = $reportCurrency ?: $this->business['currencySymbol'];
-        ?>
-        <h3><?php echo \Joomla\CMS\Language\Text::_("COM_SECRETARY_CHARTS_INCOME_AND_COSTS") .' '. $currencyIncomeCosts;?></h3>
-        <div id="secretary-chart-documents" class="secretary-charts" style="width:100%;"></div>
-        <?php } ?>
-    </div>
-</div>
+<?php if ($hasMultipleCurrencies)
+{
+    ?>
+<h3><?php echo \Joomla\CMS\Language\Text::_("COM_SECRETARY_CHARTS_INCOME_AND_COSTS");?></h3>
+<div class="secretary-message secretary-message-info"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_REPORTS_SELECT_CURRENCY'); ?></div>
+<?php }
+else
+{
+    $currencyIncomeCosts = $reportCurrency ?: $this->business['currencySymbol'];
+    ?>
+<h3><?php echo \Joomla\CMS\Language\Text::_("COM_SECRETARY_CHARTS_INCOME_AND_COSTS") .' '. $currencyIncomeCosts;?></h3>
+<div id="secretary-chart-documents" class="secretary-charts" style="width:100%;"></div>
+<?php } ?>
       
 <div class="secretary-responsive">
-<table class="table table-striped" id="overviewList">
+<table class="secretary-table secretary-table-striped" id="overviewList">
     <thead>
         <tr>
         
         <?php if ($filterZeitraum != 3)
         {
             ?>
-        <th class='left'>
+        <th>
             <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_YEAR'); ?>
         </th>
         <?php }?>
         
-        <th class="left table-right-border">
+        <th class="table-right-border">
         <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_DATE'); ?>
         </th>
-        <th class='left'>
+        <th>
         <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_EINNAHMEN'); ?>
         </th>
-        <th class='left'>
+        <th>
         <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_AUSGABEN'); ?>
         </th>
-        <th width="1%" class="table-left-border left nowrap">
+        <th width="1%" class="table-left-border secretary-nowrap">
         <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_DIFFERENCE'); ?>
         </th>
         
@@ -199,7 +191,7 @@ foreach ($this->documents_total as $cur => $values)
         <td width="1%"><?php echo $item['year']; ?></td>
         <?php }?>
         
-        <td width="1%" class="table-right-border left nowrap">
+        <td width="1%" class="table-right-border secretary-nowrap">
         <strong>
         <?php 
         if ($filterZeitraum == 2)
@@ -232,7 +224,7 @@ foreach ($this->documents_total as $cur => $values)
         ?>
 		</strong>
         </td>
-        <td class="left nowrap">
+        <td class="secretary-nowrap">
         <?php 
         if (!isset($item['i']))
         {
@@ -249,7 +241,7 @@ foreach ($this->documents_total as $cur => $values)
         ?>
         </td>
         
-        <td class="nowrap">
+        <td class="secretary-nowrap">
             <?php
             if (!isset($item['c']))
             {
@@ -265,7 +257,7 @@ foreach ($this->documents_total as $cur => $values)
             }
             ?>
         </td>
-        <td class="table-left-border nowrap">
+        <td class="table-left-border secretary-nowrap">
         <?php 
         if (isset($item['i']))
         {

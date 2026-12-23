@@ -13,25 +13,23 @@ defined('_JEXEC') or die;
 <?php echo Secretary\HTML::_('datafields.item'); ?>
 <div class="secretary-main-area entry-default">
 
-    <div class="secretary-toolbar fullwidth">
+    <div class="secretary-toolbar">
       
-        <div class="pull-left margin-right">
-            <div class="secretary-title">
-				<?php if ($this->item->extension === 'tasks')
-				{
-                    ?>  
-                <span><a href="<?php echo Secretary\Route::create('time',array('extension'=>'projects','id'=>$this->item->projectID)); ?>"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PROJECT'); ?></a>&nbsp;<i class="fa fa-angle-right"></i>&nbsp;</span>
-                <?php } ?>
-    			<span><a href="<?php echo Secretary\Route::create('times',array('extension'=>$this->item->extension)); ?>"> <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_'. $this->item->extension); ?></a>&nbsp;<i class="fa fa-angle-right"></i>&nbsp;</span>
-           		<span><?php echo $this->title; ?></span>
-                        
-				<?php if ($this->checkedOut == false && (\Secretary\Helpers\Access::edit('time',$this->item->id,$this->item->created_by)))
-				{
-                    ?>
-                <a class="pull-right btn btn-primary" href="index.php?option=com_secretary&task=time.edit&id=<?php echo $this->item->id;?>&extension=<?php echo $this->item->extension;?>"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_EDIT'); ?></a>
-                <?php } ?>
-           	</div>
+        <div class="secretary-title">
+			<?php if ($this->item->extension === 'tasks')
+			{
+                ?>  
+            <span><a href="<?php echo Secretary\Route::create('time',array('extension'=>'projects','id'=>$this->item->projectID)); ?>"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PROJECT'); ?></a>&nbsp;<i class="fa fa-angle-right"></i>&nbsp;</span>
+            <?php } ?>
+			<span><a href="<?php echo Secretary\Route::create('times',array('extension'=>$this->item->extension)); ?>"> <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_'. $this->item->extension); ?></a>&nbsp;<i class="fa fa-angle-right"></i>&nbsp;</span>
+       		<span><?php echo $this->title; ?></span>
         </div>
+                
+		<?php if ($this->checkedOut == false && (\Secretary\Helpers\Access::edit('time',$this->item->id,$this->item->created_by)))
+		{
+            ?>
+        <a class="secretary-btn secretary-btn-primary" href="index.php?option=com_secretary&task=time.edit&id=<?php echo $this->item->id;?>&extension=<?php echo $this->item->extension;?>"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_EDIT'); ?></a>
+        <?php } ?>
         
     </div>
     
@@ -44,10 +42,10 @@ defined('_JEXEC') or die;
 
 	<hr />
     
-    <div class="fullwidth">
-        <div class="col-md-3">
-            <div class="control-label"><label><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_BUSINESS'); ?></label></div>
-            <div class="controls"><?php echo Secretary\Database::getQuery('businesses',$this->item->business,'id','title','loadResult'); ?></div>
+    <div class="secretary-columns">
+        <div class="secretary-col-3">
+            <div class="secretary-field-label"><label><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_BUSINESS'); ?></label></div>
+            <div class="secretary-field-control"><?php echo Secretary\Database::getQuery('businesses',$this->item->business,'id','title','loadResult'); ?></div>
         </div>
     </div>
 

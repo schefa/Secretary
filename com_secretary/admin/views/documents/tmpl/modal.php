@@ -11,37 +11,37 @@ $listOrder = $this->escape($this->state->get('list.ordering'));
 $listDirn  = $this->escape($this->state->get('list.direction'));
 ?>
 
-<div class="row-fluid secretary-contacts-modal">
+<div class="secretary-contacts-modal">
 
 <form action="<?php echo \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&view=documents&layout=modal&tmpl=component&excluded=' . \Secretary\Joomla::getApplication()->input->get('excluded', '', 'BASE64'));?>" method="post" name="adminForm" id="adminForm">
-	<fieldset class="filter">
-		<div id="filter-bar" class="btn-toolbar">
-			<div class="secretary-search btn-group pull-left">
-				<label for="filter_search" class="element-invisible"><?php echo \Joomla\CMS\Language\Text::_('JSEARCH_FILTER'); ?></label>
-				<input type="text" name="filter_search" id="filter_search" placeholder="<?php echo \Joomla\CMS\Language\Text::_('JSEARCH_FILTER'); ?>" value="<?php echo $this->escape($this->state->get('filter.search')); ?>" class="hasTooltip" title="<?php echo \Joomla\CMS\HTML\HTMLHelper::tooltipText('COM_SECRETARY_SEARCH'); ?>" data-placement="bottom"/>
+	<fieldset>
+		<div id="filter-bar" class="secretary-bar secretary-filters">
+			<div class="secretary-search secretary-btn-group">
+				<label for="filter_search" class="secretary-visually-hidden"><?php echo \Joomla\CMS\Language\Text::_('JSEARCH_FILTER'); ?></label>
+				<input type="text" name="filter_search" id="filter_search" placeholder="<?php echo \Joomla\CMS\Language\Text::_('JSEARCH_FILTER'); ?>" value="<?php echo $this->escape($this->state->get('filter.search')); ?>" title="<?php echo $this->escape(\Joomla\CMS\Language\Text::_('COM_SECRETARY_SEARCH')); ?>"/>
 			</div>
-			<div class="btn-group pull-left">
-				<button type="submit" class="btn hasTooltip" title="<?php echo \Joomla\CMS\HTML\HTMLHelper::tooltipText('JSEARCH_FILTER_SUBMIT'); ?>" data-placement="bottom"><i class="icon-search"></i></button>
-				<button type="button" class="btn hasTooltip" title="<?php echo \Joomla\CMS\HTML\HTMLHelper::tooltipText('JSEARCH_FILTER_CLEAR'); ?>" data-placement="bottom" onclick="document.getElementById('filter_search').value='';this.form.submit();"><i class="icon-remove"></i></button>
-				<button type="button" class="btn" onclick="if (window.parent) window.parent.jSelectDocument('','','','','','');"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NONE'); ?></button>
+			<div class="secretary-btn-group">
+				<button type="submit" class="secretary-btn" title="<?php echo $this->escape(\Joomla\CMS\Language\Text::_('JSEARCH_FILTER_SUBMIT')); ?>"><i class="fa fa-search"></i></button>
+				<button type="button" class="secretary-btn" title="<?php echo $this->escape(\Joomla\CMS\Language\Text::_('JSEARCH_FILTER_CLEAR')); ?>" onclick="document.getElementById('filter_search').value='';this.form.submit();"><i class="fa fa-remove"></i></button>
+				<button type="button" class="secretary-btn" onclick="if (window.parent) window.parent.jSelectDocument('','','','','','');"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NONE'); ?></button>
 			</div>
 		</div>
 	</fieldset>
 
-	<table class="table table-striped table-condensed">
+	<table class="secretary-table secretary-table-striped">
 
         <thead>
             <tr>
-                <th class='center'>
+                <th class='secretary-text-center'>
                 <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort','COM_SECRETARY_NR', 'a.nr', $listDirn, $listOrder); ?>
                 </th>
-                <th class='left'>
+                <th>
                 <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort',  'COM_SECRETARY_DATE', 'a.created', $listDirn, $listOrder) ." / ". \Joomla\CMS\HTML\HTMLHelper::_('grid.sort','COM_SECRETARY_FOLDER', 'a.catid', $listDirn, $listOrder) ; ?>
                 </th> 
-                <th class='left'>
+                <th>
                 <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort',  'COM_SECRETARY_SUBJECT', 'subject', $listDirn, $listOrder); ?>
                 </th>
-                <th class='right'>
+                <th class='secretary-text-end'>
                 <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort',  'COM_SECRETARY_TOTAL', 'a.total', $listDirn, $listOrder); ?>
                 </th>
             </tr>
@@ -54,19 +54,19 @@ $listDirn  = $this->escape($this->state->get('list.direction'));
 
             <tr class="row<?php echo $i % 2 ; ?>"> 
                 
-                <td class="center">
+                <td class="secretary-text-center">
                     <?php echo (!empty($item->nr)) ? $item->nr :  " - "; ?>
                 </td>
                 
-                <td class="left">
-                    <a class="pointer" onclick="<?php echo \Secretary\HTML::_('javascript.pick', 'jSelectDocument', array((int) $item->id, \Secretary\Utilities::cleaner($item->nr, true), $item->created . ' / ' . \Secretary\Utilities::cleaner($item->category_title, true), '', \Secretary\Utilities::cleaner(\Secretary\Utilities\Number::getNumberFormat($item->total, $item->currencySymbol), true))); ?>">
+                <td>
+                    <a onclick="<?php echo \Secretary\HTML::_('javascript.pick', 'jSelectDocument', array((int) $item->id, \Secretary\Utilities::cleaner($item->nr, true), $item->created . ' / ' . \Secretary\Utilities::cleaner($item->category_title, true), '', \Secretary\Utilities::cleaner(\Secretary\Utilities\Number::getNumberFormat($item->total, $item->currencySymbol), true))); ?>">
                     <?php echo $item->created. ' / '. $item->category_title; ?>
                     </a>
                 </td>
                 
                 <td><?php echo $item->contact_name; ?></td>
                 
-                <td class="right">
+                <td class="secretary-text-end">
                     <span class="total-amount"><?php echo Secretary\Utilities\Number::getNumberFormat($item->total,$item->currencySymbol); ?></span>
                 </td>
                 
@@ -79,7 +79,7 @@ $listDirn  = $this->escape($this->state->get('list.direction'));
 	{
 		?>
 	<div class="secretary-list-footer">
-		<?php echo $this->pagination->getListFooter(); ?>
+		<?php echo Secretary\HTML::_('pagination.footer', $this->pagination); ?>
 	</div>
 	<?php } ?>
 

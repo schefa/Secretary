@@ -88,7 +88,6 @@ class SecretaryViewItem extends \Joomla\CMS\MVC\View\HtmlView
 		}
 
 		$this->getJS();
-		\Joomla\CMS\HTML\HTMLHelper::_('bootstrap.tab');
 		parent::display($tpl);
 	}
 
@@ -117,8 +116,8 @@ class SecretaryViewItem extends \Joomla\CMS\MVC\View\HtmlView
 		// If not checked out, can save the item.
 		if (!$checkedOut && ($this->canDo->get('core.edit') || ($this->canDo->get('core.create'))))
 		{
-			echo Secretary\Navigation::ToolbarItem('item.apply', 'COM_SECRETARY_TOOLBAR_APPLY', false, 'primary');
-			echo Secretary\Navigation::ToolbarItem('item.save', 'COM_SECRETARY_TOOLBAR_SAVE', false, 'primary');
+			echo Secretary\Navigation::ToolbarItem('item.apply', 'COM_SECRETARY_TOOLBAR_APPLY', false, 'secretary-btn-primary');
+			echo Secretary\Navigation::ToolbarItem('item.save', 'COM_SECRETARY_TOOLBAR_SAVE', false, 'secretary-btn-primary');
 		}
 		
         if (!$checkedOut && $this->extension != 'settings' && ($this->canDo->get('core.create')))
@@ -128,7 +127,7 @@ class SecretaryViewItem extends \Joomla\CMS\MVC\View\HtmlView
 
 		if ($this->extension == 'settings')
 		{
-			echo '<a href="' . Secretary\Route::create('dashboard') . '" class="btn btn-default">' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_CLOSE') . '</a>';
+			echo '<a href="' . Secretary\Route::create('dashboard') . '" class="secretary-btn">' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_CLOSE') . '</a>';
 		}
         else
 		{

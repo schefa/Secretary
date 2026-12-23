@@ -59,7 +59,7 @@ foreach ($this->items as $i => $item)
 			    if ( $nextItem->parent_id == $item->task_id && $nextItem->level > $item->level)
 			    {
 					// start list new level
-					echo '<!-- Liste Start 1 --><div class="secretary-row-down fullwidth">';
+					echo '<!-- Liste Start 1 --><div class="secretary-row-down">';
 					$expanded = $item->level ;
 			    }
                 elseif ( $nextItem->level == $item->level)
@@ -165,7 +165,7 @@ foreach ($this->items as $i => $item)
 		$taskCount = 0;
         ?>
         
-        <div class="secretary-row fullwidth row<?php echo ($i % 2) . ' times-list-'. $item->extension; ?> secretary-sort-row">
+        <div class="secretary-row row<?php echo ($i % 2) . ' times-list-'. $item->extension; ?> secretary-sort-row">
             
 		<?php Secretary\HTML::_('times.listViewProject', $i , $item, $this->vorspannSecs, $this->intervall); ?>
 	
@@ -175,7 +175,7 @@ foreach ($this->items as $i => $item)
 		{
 		    // Projekt div offen
 			$expandedParent = 1;
-			echo '<div class="fullwidth project-down-row secretary-row-down">';
+			echo '<div class="project-down-row secretary-row-down">';
 			// hat Aufgaben, aber nicht sichtbar, dann schliessen
 			if ($nextItem === false)
 			{

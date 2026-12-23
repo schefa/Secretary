@@ -15,7 +15,7 @@ defined('_JEXEC') or die;
     
 	<div class="secretary-main-area">
     
-        <div class="fullwidth secretary-toolbar">
+        <div class="secretary-toolbar">
             <?php $this->addToolbar(); ?>
         </div>
     
@@ -23,7 +23,7 @@ defined('_JEXEC') or die;
         <?php foreach ($this->items as $i => $item)
         {
             ?>
-            <div class="business fullwidth">
+            <div class="business">
             <?php if ($item->home == '0' || $item->home == '1')
             {
                 ?>
@@ -36,7 +36,7 @@ defined('_JEXEC') or die;
                 <?php if ($item->canEdit)
                 {
                     ?>
-                    <a class="hasTooltip" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CLICK_TO_EDIT'); ?>"  href="<?php echo Secretary\Route::create('business', array('layout'=>'edit', 'id'=> (int) $item->id)); ?>"><?php echo $item->title; ?></a>
+                    <a title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CLICK_TO_EDIT'); ?>"  href="<?php echo Secretary\Route::create('business', array('layout'=>'edit', 'id'=> (int) $item->id)); ?>"><?php echo $item->title; ?></a>
                 <?php }
                 else
                 {
@@ -49,7 +49,7 @@ defined('_JEXEC') or die;
                     </div>
                 </div>
                 
-                <div class="business-checkbox ">
+                <div>
                 	<?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.id', $i, $item->id); ?>
                 	<span class="lbl"></span>
                 </div>
@@ -68,7 +68,7 @@ defined('_JEXEC') or die;
         {
             ?>
         <div class="secretary-list-footer">
-            <?php echo $this->pagination->getListFooter(); ?>
+            <?php echo Secretary\HTML::_('pagination.footer', $this->pagination); ?>
         </div>
         <?php } ?>
 

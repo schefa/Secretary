@@ -7,11 +7,11 @@
 
 defined('_JEXEC') or die; 
 ?>    
-<div class="btn-toolbar-charts fullwidth">
+<div class="secretary-bar secretary-charts-toolbar">
     <div class="item-stats">
         <div class="subitem">
-            <label class="control-label"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TOTAL');?></label>
-            <div class="controls">
+            <label class="secretary-field-label"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TOTAL');?></label>
+            <div class="secretary-field-control">
                 <strong><?php echo $this->contacts['total']; ?></strong>
             </div>
         </div>
@@ -23,8 +23,8 @@ defined('_JEXEC') or die;
         {
             ?>
             <div class="subitem">
-                <label class="control-label"><?php echo $this->contacts['genders']['labels'][$x];?></label>
-                <div class="controls">
+                <label class="secretary-field-label"><?php echo $this->contacts['genders']['labels'][$x];?></label>
+                <div class="secretary-field-control">
                     <strong><?php echo $this->contacts['genders']['series'][$x]; ?></strong>
                 </div>
             </div>
@@ -38,8 +38,8 @@ defined('_JEXEC') or die;
         {
             ?>
             <div class="subitem">
-                <label class="control-label"><?php echo $this->contacts['categories']['labels'][$x];?></label>
-                <div class="controls">
+                <label class="secretary-field-label"><?php echo $this->contacts['categories']['labels'][$x];?></label>
+                <div class="secretary-field-control">
                     <strong><?php echo $this->contacts['categories']['series'][$x]; ?></strong>
                 </div>
             </div>
@@ -47,9 +47,9 @@ defined('_JEXEC') or die;
     </div>
     
     
-    <div class="item-stats pull-right">
+    <div class="item-stats secretary-push-end">
         <div class="select-arrow select-arrow-white">
-        <select class="form-control" name="filter_cont_state">
+        <select class="secretary-input" name="filter_cont_state">
             <option value=""><?php echo \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_FILTER_SELECT_LABEL_ALL',  \Joomla\CMS\Language\Text::_('COM_SECRETARY_STATUS')); ?></option>
             <?php echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', $this->contStates, 'value', 'text', $this->state->get('filter.contstate'), true);?>
         </select> 
@@ -62,25 +62,21 @@ defined('_JEXEC') or die;
 <?php if ($this->contacts['total'] > 0)
 {
     ?>
-<div class="row-fluid fullwidth">
-    <div class="col-md-12">
-        <h3><?php echo \Joomla\CMS\Language\Text::_("COM_SECRETARY_CHARTS_NEW_CONTACTS");?></h3>
-        <div id="secretary-chart-contacts-growth" class="secretary-charts" style="width:100%;"></div>
-        <hr>
-        <div class="col-md-12">
-            <div class="col-md-4">
-        	<h3><?php echo \Joomla\CMS\Language\Text::_("COM_SECRETARY_ANREDE");?></h3>
-            <div id="secretary-chart-contacts-genders" class="secretary-charts"></div>
-            </div>
-            <div class="col-md-4">
-        	<h3><?php echo \Joomla\CMS\Language\Text::_("COM_SECRETARY_CATEGORIES_SUBJECTS");?></h3>
-            <div id="secretary-chart-contacts-categories" class="secretary-charts"></div>
-            </div>
-            <div class="col-md-4">
-        	<h3><?php echo \Joomla\CMS\Language\Text::_("COM_SECRETARY_LOCATION");?></h3>
-            <div id="secretary-chart-contacts-locations" class="secretary-charts"></div>
-            </div>
-        </div>
+<h3><?php echo \Joomla\CMS\Language\Text::_("COM_SECRETARY_CHARTS_NEW_CONTACTS");?></h3>
+<div id="secretary-chart-contacts-growth" class="secretary-charts" style="width:100%;"></div>
+<hr>
+<div class="secretary-columns">
+    <div class="secretary-col-4">
+	<h3><?php echo \Joomla\CMS\Language\Text::_("COM_SECRETARY_ANREDE");?></h3>
+    <div id="secretary-chart-contacts-genders" class="secretary-charts"></div>
+    </div>
+    <div class="secretary-col-4">
+	<h3><?php echo \Joomla\CMS\Language\Text::_("COM_SECRETARY_CATEGORIES_SUBJECTS");?></h3>
+    <div id="secretary-chart-contacts-categories" class="secretary-charts"></div>
+    </div>
+    <div class="secretary-col-4">
+	<h3><?php echo \Joomla\CMS\Language\Text::_("COM_SECRETARY_LOCATION");?></h3>
+    <div id="secretary-chart-contacts-locations" class="secretary-charts"></div>
     </div>
 </div>
       

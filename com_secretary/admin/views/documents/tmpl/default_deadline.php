@@ -13,30 +13,30 @@ defined('_JEXEC') or die;
     <h3><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_DEADLINE_EXCEEDED'); ?></h3>
 
     <div class="secretary-responsive">
-    <table class="table">
+    <table class="secretary-table">
     	<thead>
             <tr>
-                <th class='center'>
+                <th class='secretary-text-center'>
                 <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NR'); ?>
                 </th>
-                <th class='left'>
+                <th>
                 </th>
-                <th class='left'>
+                <th>
                 <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_DEADLINE'); ?>
                 </th>
-                <th class='left'>
+                <th>
                 <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_DATE') ." / ". $this->report['alias'] ; ?>
                 </th> 
-                <th class='left'>
+                <th>
                 <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECT'); ?>
                 </th>
-                <th class='right'>
+                <th class='secretary-text-end'>
                 <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PAIDAMOUNT'); ?>
                 </th>
-                <th class='right'>
+                <th class='secretary-text-end'>
                 <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TOTAL'); ?>
                 </th>
-                <th width="1%" class="nowrap center">
+                <th width="1%" class="secretary-nowrap secretary-text-center">
                 <?php echo \Joomla\CMS\Language\Text::_('JSTATUS'); ?>
                 </th>
                 <th class="secretary-deadline-td"></th>
@@ -51,7 +51,7 @@ defined('_JEXEC') or die;
             <?php $item->category_title = empty($item->category_title) ? \Joomla\CMS\Language\Text::_('COM_SECRETARY_DOCUMENT') : \Joomla\CMS\Language\Text::_($item->category_title); ?>
         <tr class="row<?php echo $i % 2 ; ?>">
             
-            <td class="center">
+            <td class="secretary-text-center">
                 <?php if ( !empty($item->nr))
                 {
                     ?>
@@ -64,63 +64,63 @@ defined('_JEXEC') or die;
                 <?php } ?>
             </td>
             
-            <td class="left">
+            <td>
             
             <?php if (COM_SECRETARY_PDF && $item->template > 0)
             {
                 ?>
                 <?php $href = Secretary\Route::create('document', array('id' => $item->id, 'format' => 'pdf')); ?>
-                <a class="hasTooltip printpdf" data-joomla-dialog='{"popupType": "iframe", "src": "<?php echo $href; ?>"}' data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PDF_PREVIEW') ; ?>"><img src="<?php echo SECRETARY_MEDIA_PATH; ?>/images/pdf-20.png" /></a>
+                <a class="printpdf" data-joomla-dialog='{"popupType": "iframe", "src": "<?php echo $href; ?>"}' title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PDF_PREVIEW') ; ?>"><img src="<?php echo SECRETARY_MEDIA_PATH; ?>/images/pdf-20.png" /></a>
             <?php } ?>
 
             <?php if ($item->template > 0)
             {
                 ?>
                 <?php $href = Secretary\Route::create('document', array('id' => $item->id, 'layout' => 'preview', 'tmpl' => 'component')); ?>
-                <a data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PREVIEW'); ?>" class="hasTooltip printpdf" data-joomla-dialog='{"popupType": "iframe", "src": "<?php echo $href; ?>"}'><img src="<?php echo SECRETARY_MEDIA_PATH; ?>/images/document_print_preview-20.png" /></a>
+                <a title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PREVIEW'); ?>" class="printpdf" data-joomla-dialog='{"popupType": "iframe", "src": "<?php echo $href; ?>"}'><img src="<?php echo SECRETARY_MEDIA_PATH; ?>/images/document_print_preview-20.png" /></a>
             <?php } ?>
 
             </td>
             
-            <td class="left nowrap"><?php echo $item->deadline; ?>
+            <td class="secretary-nowrap"><?php echo $item->deadline; ?>
             </td>
             
-            <td class="left">
+            <td>
             
             <?php $created = '<br/>'.  \Joomla\CMS\Language\Text::_('COM_SECRETARY_CREATED') .' '. date('H:i:s d.m.Y', $item->createdEntry); ?>
             
             <?php if ($item->canEdit)
             {
                 ?>
-                <a class="hasTooltip" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CLICK_TO_EDIT'). $created; ?>"  href="<?php echo Secretary\Route::create(false, array('task'=> 'document.edit', 'id' => (int) $item->id, 'catid' => (int) $item->catid)); ?>">
-                <span class="nowrap"><?php echo $item->created; ?></span> / <?php echo $item->category_title; ?></a>
+                <a title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CLICK_TO_EDIT'). $created; ?>"  href="<?php echo Secretary\Route::create(false, array('task'=> 'document.edit', 'id' => (int) $item->id, 'catid' => (int) $item->catid)); ?>">
+                <span class="secretary-nowrap"><?php echo $item->created; ?></span> / <?php echo $item->category_title; ?></a>
             <?php }
             else
             {
                 ?>
-                <span class="nowrap"><?php echo $item->created; ?></span> / <?php echo $item->category_title; ?>
+                <span class="secretary-nowrap"><?php echo $item->created; ?></span> / <?php echo $item->category_title; ?>
             <?php } ?>
             
             </td>
             
             <td><?php echo $item->contact_name; ?></td>
             
-            <td class="right nowrap">
+            <td class="secretary-text-end secretary-nowrap">
                 <span class="paid-amount"><?php echo Secretary\Utilities\Number::getNumberFormat($item->paid,$item->currencySymbol); ?></span>
             </td>
-            <td class="right nowrap">
+            <td class="secretary-text-end secretary-nowrap">
                 <span class="total-amount"><?php echo Secretary\Utilities\Number::getNumberFormat($item->total,$item->currencySymbol); ?></span>
             </td>
 
-            <td class="center">
+            <td class="secretary-text-center">
                 <?php $state = array('title' => $item->status_title,'class' => $item->class,'description' => $item->tooltip,'icon' => $item->icon ); ?>
                 <?php echo Secretary\HTML::_('status.state', $item, $i, 'documents', $item->canChange, $state ); ?>
             </td>
 
-            <td class="center secretary-deadline-td">
+            <td class="secretary-text-center secretary-deadline-td">
                 <?php if ($item->canChange)
                 {
-                    echo '<a href="index.php?option=com_secretary&task=documents.acquit&cid='.$item->id.'&catid='.$item->catid.'&'.\Joomla\CMS\Session\Session::getFormToken().'=1" class="hasTooltip secretary-deadline-status " data-original-title="'.\Joomla\CMS\Language\Text::_('COM_SECRETARY_PAIDUP_DESC').'">'. \Joomla\CMS\Language\Text::_('COM_SECRETARY_PAIDUP') .'</a>';
+                    echo '<a href="index.php?option=com_secretary&task=documents.acquit&cid='.$item->id.'&catid='.$item->catid.'&'.\Joomla\CMS\Session\Session::getFormToken().'=1" class="secretary-deadline-status" title="'.\Joomla\CMS\Language\Text::_('COM_SECRETARY_PAIDUP_DESC').'">'. \Joomla\CMS\Language\Text::_('COM_SECRETARY_PAIDUP') .'</a>';
                 }
                 ?>	
             </td>

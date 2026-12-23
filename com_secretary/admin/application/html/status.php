@@ -36,8 +36,8 @@ class Status
 		if ($canChange)
 		{
 			$html   = '<div class="secretary-status-button" data-id="' . $item->id . '" data-section="' . $taskPrefix . '">
-                        <span class="hasTooltip secretary-state ' . $style . ' ' . $state['class'] . '"
-							data-original-title="' . \Joomla\CMS\Language\Text::_($state['description']) . '">
+                        <span class="secretary-state ' . $style . ' ' . $state['class'] . '"
+							title="' . \Joomla\CMS\Language\Text::_($state['description']) . '">
 								<span class="secretary-state-icon fa fa-' . $state['icon'] . '"></span>
 								<span class="secretary-state-title">' . \Joomla\CMS\Language\Text::_($state['title']) . '</span>
 							</span></div>';
@@ -65,16 +65,16 @@ class Status
 
 		$states = array(
 			0 => array('setDefault', '', 'JLIB_HTML_SETDEFAULT_ITEM', '', 1, 'star-o', ''),
-			1 => array('unsetDefault', 'JDEFAULT', 'JLIB_HTML_UNSETDEFAULT_ITEM', 'JDEFAULT', 1, 'star', 'btn-isdefault-active'),
+			1 => array('unsetDefault', 'JDEFAULT', 'JLIB_HTML_UNSETDEFAULT_ITEM', 'JDEFAULT', 1, 'star', 'secretary-btn-isdefault-active'),
 		);
 
 		if ($value == 0)
 		{
-			$html = '<a class="btn-isdefault ' . $states[$value][6] . ' hasTooltip" onclick="return listItemTask(\'cb' . $i . '\',\'' . $prefix . $states[$value][0] . '\')" href="javascript:void(0);" data-original-title="' . \Joomla\CMS\Language\Text::_($states[$value][2]) . '"><span class="fa fa-' . $states[$value][5] . '"></span></a>';
+			$html = '<a class="secretary-btn-isdefault ' . $states[$value][6] . '" onclick="return listItemTask(\'cb' . $i . '\',\'' . $prefix . $states[$value][0] . '\')" href="javascript:void(0);" title="' . \Joomla\CMS\Language\Text::_($states[$value][2]) . '"><span class="fa fa-' . $states[$value][5] . '"></span></a>';
 		}
         elseif ($value == 1)
 		{
-			$html = '<span class="btn-isdefault ' . $states[$value][6] . ' hasTooltip"><i class="fa fa-' . $states[$value][5] . '"></i></span>';
+			$html = '<span class="secretary-btn-isdefault ' . $states[$value][6] . '"><i class="fa fa-' . $states[$value][5] . '"></i></span>';
 		}
 
 		return $html;

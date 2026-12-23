@@ -88,7 +88,7 @@ test("Google Maps draws the map with the key of the settings, and without one as
 
     await settings(db, { mapProvider: "google", gMapsAPI: "" });
     await page.secretary("view=subjects");
-    await expect(page.locator(".alert-warning", { hasText: "Google Maps API key" })).toBeVisible();
+    await expect(page.locator(".secretary-message-warning", { hasText: "Google Maps API key" })).toBeVisible();
     await expect(page.locator(".secretary-map")).toHaveCount(0);
 
     await settings(db, { mapProvider: "google", gMapsAPI: 'a&key"' });

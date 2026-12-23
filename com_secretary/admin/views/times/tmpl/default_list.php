@@ -13,7 +13,7 @@ $ordering   = ($listOrder == 'ordering');
 
 if (empty($this->items))
 {
-	echo '<div class="alert alert-no-items">'. \Joomla\CMS\Language\Text::_('COM_SECRETARY_NO_MATCHING_RESULTS') .'</div>';
+	echo '<div class="secretary-message secretary-message-empty">'. \Joomla\CMS\Language\Text::_('COM_SECRETARY_NO_MATCHING_RESULTS') .'</div>';
 	
 }
 else
@@ -81,15 +81,15 @@ else
 	$lineDaysPos = -1;
     ?>
     
-<div class="time-calender fullwidth">
+<div class="time-calender">
     
     <div id="documentsList" style="overflow:hidden;">
     
-        <div class="secretary-row-inner clearfix thead">
+        <div class="secretary-row-inner thead">
 
-            <div class="checkbox hidden-phone"><?php echo Secretary\HTML::_('status.checkall'); ?><span class="lbl"></span></div>
+            <div class="secretary-row-check secretary-hide-phone"><?php echo Secretary\HTML::_('status.checkall'); ?><span class="lbl"></span></div>
             
-            <div class="order nowrap center hidden-phone"><?php if (true === $this->canDo->get('core.edit'))
+            <div class="order secretary-nowrap secretary-text-center secretary-hide-phone"><?php if (true === $this->canDo->get('core.edit'))
             {
                 ?><a onclick="Joomla.submitbutton('times.saveOrder')"><i class="fa fa-save"></i></a><?php } ?>&nbsp;</div>
             
@@ -99,7 +99,7 @@ else
                 <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort',  'COM_SECRETARY_TITLE', 'time.title', $listDirn, $listOrder); ?> / <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort',  'COM_SECRETARY_TIMES_STARTDATE', 'startDate', $listDirn, $listOrder); ?>
             </div>
             <div class="time-list-action">&nbsp;</div>
-            <div class="left time-calender-th">
+            <div class="time-calender-th">
                 <div class="time-calender-container">
                     <?php
 					for ($i = 0; $i < $horzLines; $i++)
@@ -146,7 +146,7 @@ else
 <div class="secretary-list-footer">
     <?php if (!empty($this->items))
     {
-        echo $this->pagination->getListFooter();
+        echo Secretary\HTML::_('pagination.footer', $this->pagination);
     } ?>
     <div class="secretary-list-footer-controls">
         <label for="limit"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_LIMIT'); ?></label>

@@ -229,8 +229,8 @@ class Uploads
 		$words = explode(" ", $item->title);
 
 		$output = array();
-		$output[] = '<div class="btn-group ' . htmlspecialchars((string) $class, ENT_QUOTES, 'UTF-8') . '">';
-		$output[] = '<span class="btn">' . htmlspecialchars(implode(" ", array_splice($words, 0, 10)), ENT_QUOTES, 'UTF-8') . '</span>';
+		$output[] = '<div class="secretary-btn-group ' . htmlspecialchars((string) $class, ENT_QUOTES, 'UTF-8') . '">';
+		$output[] = '<span class="secretary-btn">' . htmlspecialchars(implode(" ", array_splice($words, 0, 10)), ENT_QUOTES, 'UTF-8') . '</span>';
 
 		if (self::whatFileType(end($parts)) == 'pdf')
 		{
@@ -238,12 +238,12 @@ class Uploads
 				->useScript('joomla.dialog-autocreate');
 
 			$previewUrl = 'index.php?option=com_secretary&task=item.openFile&id=' . $item->id;
-			$output[] = '<a class="btn btn-upload" href="' . $previewUrl . '" data-joomla-dialog=\'{"popupType": "iframe", "src": "' . $previewUrl . '"}\'><i class="fa fa-eye"></i></a>';
+			$output[] = '<a class="secretary-btn secretary-btn-upload" href="' . $previewUrl . '" data-joomla-dialog=\'{"popupType": "iframe", "src": "' . $previewUrl . '"}\'><i class="fa fa-eye"></i></a>';
 		}
 
 		if (self::canShow($item))
 		{
-			$output[] = '<a class="btn btn-upload" href="index.php?option=com_secretary&task=item.openFileDownload&id=' . $item->id . '"><i class="fa fa-download"></i></a>';
+			$output[] = '<a class="secretary-btn secretary-btn-upload" href="index.php?option=com_secretary&task=item.openFileDownload&id=' . $item->id . '"><i class="fa fa-download"></i></a>';
 		}
 
 		$output[] = '</div>';

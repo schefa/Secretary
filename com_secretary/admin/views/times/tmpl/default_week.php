@@ -12,11 +12,11 @@ $nextweek = $this->week + 1;
 
 ?>
 <h2 class="times-week">
-    <a class="btn btn-default" href="<?php echo Secretary\Route::create('times', array('week' => $backweek, 'section' => 'week')); ?>"><?php echo \Joomla\CMS\Language\Text::_('JPREV'); ?></a>
+    <a class="secretary-btn" href="<?php echo Secretary\Route::create('times', array('week' => $backweek, 'section' => 'week')); ?>"><?php echo \Joomla\CMS\Language\Text::_('JPREV'); ?></a>
     <span><?php echo $this->week . '.  ' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_CALENDARWEEK'); ?></span>
-    <a class="btn btn-default" href="<?php echo Secretary\Route::create('times', array('week' => $nextweek, 'section' => 'week')); ?>"><?php echo \Joomla\CMS\Language\Text::_('JNEXT'); ?></a>
+    <a class="secretary-btn" href="<?php echo Secretary\Route::create('times', array('week' => $nextweek, 'section' => 'week')); ?>"><?php echo \Joomla\CMS\Language\Text::_('JNEXT'); ?></a>
 </h2>
-<div class="week-view clearfix">
+<div class="week-view">
     <div class="week-start">
         <div class="week-head">
         </div>
@@ -74,7 +74,7 @@ $nextweek = $this->week + 1;
                         }
                         ?>
                         <span class="week-time" style="top:<?php echo $events->startHours * 30; ?>px;<?php echo $events->timeColor; ?>height:<?php echo $events->endHours * 30; ?>px;<?php echo $width . $leftmargin; ?>">
-                            <a class="week-time-title hasTooltip" title="<?php echo $events->startTime . ' - ' . $events->endTime; ?>" href="<?php echo Secretary\Route::create('time', array('id' => $events->id, 'extension' => $events->extension)); ?>">
+                            <a class="week-time-title" title="<?php echo $events->startTime . ' - ' . $events->endTime; ?>" href="<?php echo Secretary\Route::create('time', array('id' => $events->id, 'extension' => $events->extension)); ?>">
                                 <?php echo $events->title; ?>
                             </a>
                         </span>

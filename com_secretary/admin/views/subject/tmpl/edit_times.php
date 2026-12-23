@@ -9,9 +9,9 @@ defined('_JEXEC') or die;
 
 ?>
 
-<div class="container-fluid">
+<div>
 
-<table class="table table-hover">
+<table class="secretary-table secretary-table-hover">
     <thead>
         <tr>
             <td><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TITLE'); ?></td>

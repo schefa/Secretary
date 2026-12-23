@@ -107,7 +107,7 @@ class JFormFieldLocations extends \Joomla\CMS\Form\Field\ListField
 	public function getList($default = 0, $name = 'jform[items][##counter##][location]')
 	{
 		$html = $this->getOptions();
-		$result = '<select name="' . $name . '" id="jform_items_location" class="form-control location-select">' . \Joomla\CMS\HTML\HTMLHelper::_('select.options', $html, 'value', 'text') . '</select>';
+		$result = '<select name="' . $name . '" id="jform_items_location" class="secretary-input location-select">' . \Joomla\CMS\HTML\HTMLHelper::_('select.options', $html, 'value', 'text') . '</select>';
 		
         return $result;
 	}

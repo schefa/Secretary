@@ -72,7 +72,6 @@
                 scroll: false,
                 stop: function (e, ui) {
                     var textArea = element.children(".box-text");
-                    var offsetToolbar = element.children("btn-group");
 
                     var posLeft = e.pageX - canvasOffset.left;
                     var posTop = e.pageY - canvasOffset.top;
@@ -81,14 +80,13 @@
                     if (posLeft + boxWidth > $(canvas).width()) posLeft = $(canvas).width() - boxWidth;
 
                     var boxHeight = textArea.height();
-                    if (posTop + boxHeight > $(canvas).height())
-                        posTop = $(canvas).height() - boxHeight - offsetToolbar;
+                    if (posTop + boxHeight > $(canvas).height()) posTop = $(canvas).height() - boxHeight;
 
                     if (posTop < 0 && posLeft < 0) $(this).css({ left: 0, top: 0 });
                     else if (posTop < 0) $(this).css({ left: posLeft, top: 0 });
                     else if (posLeft < 0) $(this).css({ left: 0, top: posTop });
 
-                    textArea.css({ left: element.position().left, top: element.position().top + offsetToolbar });
+                    textArea.css({ left: element.position().left });
                 },
             });
         }

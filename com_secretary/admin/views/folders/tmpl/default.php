@@ -36,46 +36,40 @@ $sections = array('documents','subjects','products','times','templates');
         
         <div class="secretary-main-area">
             
-        <div class="fullwidth">
-            <div class="pull-left">
-                <h2 class="documents-title">
-                    <span class="documents-title-first">
+        <div class="secretary-bar">
+            <h2 class="documents-title">
+                <span class="documents-title-first">
                     <?php echo $title; ?>
-                    </span>
-                    <span class="documents-title-second">
-                <?php if (isset($this->extension))
-                {
-                    ?>
-                    <a class="hasTooltip" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CATEGORIES_ELEMENTS_DESC'); ?>"
-                    href="<?php echo \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&view='.$this->extension.'&catid=0'); ?>">
-                    <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_ALL') .'&nbsp;'. $title_items;?></a>
-                <?php } ?>
-                    </span>
-                </h2>
+                </span>
+                <span class="documents-title-second">
+                    <?php if (isset($this->extension))
+                    {
+                        ?>
+                    <a title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CATEGORIES_ELEMENTS_DESC'); ?>"
+                        href="<?php echo \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&view='.$this->extension.'&catid=0'); ?>">
+                        <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_ALL') .'&nbsp;'. $title_items;?></a>
+                    <?php } ?>
+                </span>
+            </h2>
+            <div class="secretary-search secretary-btn-group secretary-push-end">
+                <input type="text" name="filter_search" id="filter_search" class="secretary-input" placeholder="<?php echo \Joomla\CMS\Language\Text::_('JSEARCH_FILTER'); ?>" value="<?php echo $this->escape($this->state->get('filter.search')); ?>" title="<?php echo \Joomla\CMS\Language\Text::_('JSEARCH_FILTER'); ?>" />
+                <button class="secretary-btn" type="submit" title="<?php echo \Joomla\CMS\Language\Text::_('JSEARCH_FILTER_SUBMIT'); ?>"><i class="fa fa-search"></i></button>
+                <button class="secretary-btn" type="button" title="<?php echo \Joomla\CMS\Language\Text::_('JSEARCH_FILTER_CLEAR'); ?>" onclick="document.getElementById('filter_search').value='';this.form.submit();"><i class="fa fa-remove"></i></button>
             </div>
-            
-            <div class="pull-right">
-            <div class="secretary-search btn-group">
-                <input type="text" name="filter_search" id="filter_search" class="form-control" placeholder="<?php echo \Joomla\CMS\Language\Text::_('JSEARCH_FILTER'); ?>" value="<?php echo $this->escape($this->state->get('filter.search')); ?>" title="<?php echo \Joomla\CMS\Language\Text::_('JSEARCH_FILTER'); ?>" />
-                <button class="btn btn-default hasTooltip" type="submit" title="<?php echo \Joomla\CMS\Language\Text::_('JSEARCH_FILTER_SUBMIT'); ?>"><i class="fa fa-search"></i></button>
-                <button class="btn btn-default hasTooltip" type="button" title="<?php echo \Joomla\CMS\Language\Text::_('JSEARCH_FILTER_CLEAR'); ?>" onclick="document.getElementById('filter_search').value='';this.form.submit();"><i class="fa fa-remove"></i></button>
-            </div>
-            </div>
-
         </div>
         
         <hr />
         
-        <div class="secretary-toolbar clearfix">
+        <div class="secretary-toolbar">
             <?php $this->addToolbar(); ?>
             
-            <div class="pull-right">
-                <div class="btn-group">
+            <div class="secretary-bar secretary-push-end">
+                <div class="secretary-btn-group">
                 	<div class="select-small select-arrow select-arrow-white">
                     <?php echo $this->pagination->getLimitBox(); ?>
                     </div>
                 </div>
-                <div class="btn-group">
+                <div class="secretary-btn-group">
                     <div class="select-arrow select-arrow-white">
                         <select id="filter_published" onchange="this.form.submit()" name="filter_published">
                             <option value=""><?php echo \Joomla\CMS\Language\Text::_('JOPTION_SELECT_PUBLISHED'); ?></option>
@@ -83,7 +77,7 @@ $sections = array('documents','subjects','products','times','templates');
                         </select>
                     </div>
                 </div>
-                <div class="btn-group">
+                <div class="secretary-btn-group">
                     <div class="select-arrow select-arrow-white">
                         <select name="sortTable" id="sortTable" class="" onchange="Joomla.orderTable()">
                             <option value=""><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SORT_BY');?></option>
@@ -97,20 +91,20 @@ $sections = array('documents','subjects','products','times','templates');
         <?php if (empty($this->items))
         {
             ?>
-            <div class="alert alert-no-items"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NO_MATCHING_RESULTS'); ?></div>
+            <div class="secretary-message secretary-message-empty"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NO_MATCHING_RESULTS'); ?></div>
         <?php }
         else
         {
             ?>
                     
             <div class="secretary-responsive">
-            <table class="table table-hover" id="documentsList">
+            <table class="secretary-table secretary-table-hover" id="documentsList">
                 <thead>
                     <tr>
-                        <th width="1%" class="hidden-phone">
+                        <th width="1%" class="secretary-hide-phone">
                             <?php echo Secretary\HTML::_('status.checkall'); ?><span class="lbl"></span>
                         </th>
-                        <th width="1%" class="nowrap center">
+                        <th width="1%" class="secretary-nowrap secretary-text-center">
                             <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort', 'JSTATUS', 'a.state', $listDirn, $listOrder); ?>
                         </th>
                         <th>
@@ -121,7 +115,7 @@ $sections = array('documents','subjects','products','times','templates');
                         <th width="1%">
                             <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_ORDERING'); ?>
                         </th>
-                        <th width="1%" class="nowrap hidden-phone">
+                        <th width="1%" class="secretary-nowrap secretary-hide-phone">
                             <?php echo \Joomla\CMS\Language\Text::_('JGRID_HEADING_ID'); ?>
                         </th>
                     </tr>
@@ -131,15 +125,15 @@ $sections = array('documents','subjects','products','times','templates');
                     {
                         ?>
                     <tr class="row<?php echo $i % 2; ?>">
-                        <td class="center hidden-phone">
+                        <td class="secretary-text-center secretary-hide-phone">
                             <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.id', $i, $item->id); ?>
                             <span class="lbl"></span>
                         </td>
-                        <td class="center">
+                        <td class="secretary-text-center">
                             <?php echo Secretary\HTML::_('status.state', $item, $i, 'folders', $item->canChange ); ?>
                         </td>
                         <td>
-                            <?php echo str_repeat('<span class="gi">&mdash;</span>', $item->level - 1) ?>
+                            <?php echo str_repeat('<span>&mdash;</span>', $item->level - 1) ?>
                             <?php if ($item->checked_out)
                             {
                                 ?>
@@ -160,14 +154,14 @@ $sections = array('documents','subjects','products','times','templates');
                         </td>
                         
                         <td>
-                            <a class="btn btn-small" href="<?php echo Secretary\Route::create($item->extension, array('catid'=>$item->id));?>">
+                            <a class="secretary-btn secretary-btn-small" href="<?php echo Secretary\Route::create($item->extension, array('catid'=>$item->id));?>">
                                 <?php echo \Joomla\CMS\Language\Text::_("COM_SECRETARY_ALL") ." ". $item->title;?>&nbsp;<span class="fa fa-angle-double-right"></span>
                             </a>
                         </td>
                         
                         <td><?php echo ($item->ordering); ?></td>
                         
-                        <td class="center hidden-phone"><?php echo (int) $item->id; ?></td>
+                        <td class="secretary-text-center secretary-hide-phone"><?php echo (int) $item->id; ?></td>
                     </tr>
                     <?php } ?>
 
@@ -175,7 +169,7 @@ $sections = array('documents','subjects','products','times','templates');
             </table>
             </div>
             <div class="secretary-list-footer">
-                <?php echo $this->pagination->getListFooter(); ?>
+                <?php echo Secretary\HTML::_('pagination.footer', $this->pagination); ?>
             </div>
 
             <input type="hidden" name="filter_order" value="<?php echo $listOrder; ?>" />

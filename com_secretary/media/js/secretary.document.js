@@ -177,7 +177,7 @@
                         if (byRate.hasOwnProperty(rate)) {
                             var amount = byRate[rate];
                             $(
-                                '<div class="fullwidth"><div class="pull-right secretary-input-group document-clean-input clearfix"><div class="secretary-input-group-left"><span class="tax-proz">' +
+                                '<div class="secretary-input-group secretary-justify-end document-clean-input"><div class="secretary-input-group-left"><span class="tax-proz">' +
                                     rate +
                                     '%</span><span class="tax-val">' +
                                     parseFloat(amount).toFixed(2) +
@@ -187,7 +187,7 @@
                                     amount.toFixed(4) +
                                     '" /></div><div class="secretary-input-group-right currency-control">' +
                                     currency +
-                                    "</div></div></div>",
+                                    "</div></div>",
                             ).appendTo(".document-taxrate");
                         }
                     }

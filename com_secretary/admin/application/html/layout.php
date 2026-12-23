@@ -69,7 +69,7 @@ class Layout
     {
         if (version_compare(\Secretary\Application::getLatestVersion(), \Secretary\Application::getVersion(), '>'))
 		{
-            return '<div class="alert alert-info">' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_DOWNLOAD_NEW_VERSION') . '&nbsp;<a href="https://github.com/schefa/Secretary/releases" class="btn btn-primary" target="_blank">Download</a></div>';
+            return '<div class="secretary-message secretary-message-info">' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_DOWNLOAD_NEW_VERSION') . '&nbsp;<a href="https://github.com/schefa/Secretary/releases" class="secretary-btn secretary-btn-primary" target="_blank">Download</a></div>';
         }
     }
 
@@ -82,7 +82,7 @@ class Layout
     public static function footer($isBackend = false)
     {
         $html = array();
-        $html[] = '<div class="secretary-footer software-property-of-schefa text-center">';
+        $html[] = '<div class="secretary-footer software-property-of-schefa secretary-text-center">';
         $html[] = '<ul>';
         $html[] = '<li>Powered by <a href="https://github.com/schefa/Secretary" target="_blank">Secretary</a> ' . SECRETARY_VERSION . '</li>';
         $html[] = '<li><a href="https://www.paypal.com/donate/?hosted_button_id=VKN76VER5RSWL" target="_blank">Donate</a></li>';
@@ -118,8 +118,8 @@ class Layout
         $app = \Secretary\Joomla::getApplication();
         $html = array();
 
-        $html[] = '<div class="secretary-topbar-container fullwidth clearfix">';
-        $html[] = '<div class="secretary-toggle-sidebar btn btn-default"><span class="icon-bar"></span><span class="icon-bar"></span><span class="icon-bar"></span></div>';
+        $html[] = '<div class="secretary-topbar-container">';
+        $html[] = '<div class="secretary-toggle-sidebar secretary-btn"><span class="icon-bar"></span><span class="icon-bar"></span><span class="icon-bar"></span></div>';
 
         $sidebarToggle    = (int) $app->getUserState('filter.toggleSidebar');
 
@@ -162,11 +162,11 @@ class Layout
         $html   = array();
         $html[] = '<template id="secretary-lastversion-dialog">';
         $html[] = '<div class="secretary-modal-top">';
-        $html[] = '<button type="button" class="close" onclick="this.closest(\'joomla-dialog\').close();">x</button>';
+        $html[] = '<button type="button" class="secretary-modal-close" onclick="this.closest(\'joomla-dialog\').close();">x</button>';
         $html[] = '<h3>Version Check</h3>';
         $html[] = '</div>';
 
-        $html[] = '<div class="secretary-modal-content fullwidth">';
+        $html[] = '<div class="secretary-modal-content">';
         $html[] = 'Installed version:&nbsp;';
         $html[] = '<br><strong>' . $version . '</strong>';
 
@@ -175,7 +175,7 @@ class Layout
 
         if (version_compare($lastversion, $version, '>'))
 		{
-            $html[] = '<br><br><a href="https://github.com/schefa/Secretary/releases" class="btn btn-primary" target="_blank">Download</a>';
+            $html[] = '<br><br><a href="https://github.com/schefa/Secretary/releases" class="secretary-btn secretary-btn-primary" target="_blank">Download</a>';
         }
 
         $html[] = '<hr/>';

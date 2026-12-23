@@ -85,7 +85,7 @@ class JFormFieldTemplates extends \Joomla\CMS\Form\Field\ListField
 	public function getList($default, $name = 'jform[fields][template]', $class = "", $only = array())
 	{
 		$html = $this->getOptions($only);
-		$result = '<select name="' . $name . '" class="form-control inputbox ' . $class . '">' . \Joomla\CMS\HTML\HTMLHelper::_('select.options', $html, 'value', 'text', $default) . '</select>';
+		$result = '<select name="' . $name . '" class="secretary-input ' . $class . '">' . \Joomla\CMS\HTML\HTMLHelper::_('select.options', $html, 'value', 'text', $default) . '</select>';
 		
         return $result;
 	}

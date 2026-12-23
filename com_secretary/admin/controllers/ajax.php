@@ -554,7 +554,7 @@ class SecretaryControllerAjax extends \Joomla\CMS\MVC\Controller\FormController
 			
             if (!empty($usedNr))
 			{
-				echo '<div class="alert alert-warning number-in-use"><span class="tiny-text">' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_ERROR_DOUBLE_NO') . '</span><ul>';
+				echo '<div class="secretary-message secretary-message-warning number-in-use"><span class="tiny-text">' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_ERROR_DOUBLE_NO') . '</span><ul>';
 
 				// The numbers around a plain number, taken or free. The values
 				// are HTML-encoded already (see cleaner()).

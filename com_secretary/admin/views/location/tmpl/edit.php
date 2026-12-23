@@ -17,53 +17,53 @@ $this->datafields   = \Secretary\Helpers\Items::makeFieldsReadyForList($this->it
 
 <form action="<?php echo \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&view=location&layout=edit&id=' . (int) $this->item->id); ?>" method="post" enctype="multipart/form-data" name="adminForm" id="adminForm" class="form-validate">
 
-    <div class="secretary-main-area form-horizontal">
+    <div class="secretary-main-area">
     
         <div class="secretary-toolbar secretary-edit-header">
             <div class="secretary-title">
-                <div class="select-arrow-toolbar select-arrow"><?php echo $this->form->getInput('catid');?></div>
+                <div class="select-arrow"><?php echo $this->form->getInput('catid');?></div>
                 <i class="fa fa-angle-right"></i>
                 <span><?php echo $this->title; ?></span>
             </div>
             <div class="secretary-edit-actions"><?php $this->addToolbar(); ?></div>
         </div>
         
-        <ul class="nav nav-tabs margin-bottom fullwidth" id="myTab" role="tablist">
-            <li class="nav-item">
-                <a href="#home" role="tab" data-bs-toggle="tab" class="nav-link active"><?php echo \Joomla\CMS\Language\Text::_('JDETAILS', true); ?></a>
+        <ul class="secretary-tabs secretary-margin-bottom" role="tablist">
+            <li>
+                <a href="#home" role="tab" class="secretary-tab active"><?php echo \Joomla\CMS\Language\Text::_('JDETAILS', true); ?></a>
             </li>
-            <li class="nav-item"><a href="#fields" role="tab" data-bs-toggle="tab" class="nav-link"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FIELDS', true); ?></a></li>
+            <li><a href="#fields" role="tab" class="secretary-tab"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FIELDS', true); ?></a></li>
             <?php 
             if ($user->authorise('core.admin', 'com_secretary'))
             {
                 ?>
-            <li class="nav-item"><a href="#permission" role="tab" data-bs-toggle="tab" class="nav-link"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSIONS', true); ?></a></li>
+            <li><a href="#permission" role="tab" class="secretary-tab"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSIONS', true); ?></a></li>
             <?php } ?> 
         </ul>
         
-        <div class="tab-content">   
-            <div class="tab-pane form-horizontal active" id="home">
+        <div class="secretary-tab-panels">   
+            <div class="secretary-tab-panel active" id="home">
             
-                <div class="fullwidth margin-bottom">
+                <div class="secretary-columns secretary-margin-bottom">
                 
-                    <div class="col-md-5">
+                    <div class="secretary-col-5">
                         
-                        <div class="control-group">
-                            <div class="control-label"><?php echo $this->form->getLabel('title'); ?></div>
-                            <div class="controls"><?php echo $this->form->getInput('title'); ?></div>
+                        <div class="secretary-field">
+                            <div class="secretary-field-label"><?php echo $this->form->getLabel('title'); ?></div>
+                            <div class="secretary-field-control"><?php echo $this->form->getInput('title'); ?></div>
                         </div>
                         
-                        <div class="control-group">
-                            <div class="control-label"><?php echo $this->form->getLabel('currency'); ?></div>
-                            <div class="controls"><?php echo $this->form->getInput('currency'); ?></div>
+                        <div class="secretary-field">
+                            <div class="secretary-field-label"><?php echo $this->form->getLabel('currency'); ?></div>
+                            <div class="secretary-field-control"><?php echo $this->form->getInput('currency'); ?></div>
                         </div>
                         
                         <?php if (!isset( $this->extension ))
                         {
                             ?>
-                            <div class="control-group">
-                                <div class="control-label"><?php echo $this->form->getLabel('extension'); ?></div>
-                                <div class="controls">
+                            <div class="secretary-field">
+                                <div class="secretary-field-label"><?php echo $this->form->getLabel('extension'); ?></div>
+                                <div class="secretary-field-control">
                                     <div class="select-arrow select-large select-arrow-white">
                                         <select name="jform[extension]" id="jform_extension">
                                             <?php echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', \Secretary\Helpers\Locations::$options, 'id', 'title', $this->item->extension, true);?>
@@ -78,46 +78,44 @@ $this->datafields   = \Secretary\Helpers\Items::makeFieldsReadyForList($this->it
                             <input type="hidden" name="jform[extension]" value="<?php echo $this->extension; ?>" />
                         <?php } ?>
                         
-                        <div class="control-group">
-                            <div class="control-label"><?php echo $this->form->getLabel('state'); ?></div>
-                            <div class="controls">
+                        <div class="secretary-field">
+                            <div class="secretary-field-label"><?php echo $this->form->getLabel('state'); ?></div>
+                            <div class="secretary-field-control">
                             	<div class="select-arrow select-large select-arrow-white"><?php echo $this->form->getInput('state'); ?></div>
                             </div>
                         </div>
                         
                     </div>
                     
-                    <div class="col-md-6 pull-right">
-                        <div class="control-group">
-                            <div class="control-label"><?php echo $this->form->getLabel('street'); ?></div>
-                            <div class="controls"><?php echo $this->form->getInput('street'); ?></div>
+                    <div class="secretary-col-6 secretary-push-end">
+                        <div class="secretary-field">
+                            <div class="secretary-field-label"><?php echo $this->form->getLabel('street'); ?></div>
+                            <div class="secretary-field-control"><?php echo $this->form->getInput('street'); ?></div>
                         </div>
-                        <div class="control-group">
-                            <div class="control-label"><?php echo $this->form->getLabel('zip'); ?></div>
-                            <div class="controls"><?php echo $this->form->getInput('zip'); ?></div>
+                        <div class="secretary-field">
+                            <div class="secretary-field-label"><?php echo $this->form->getLabel('zip'); ?></div>
+                            <div class="secretary-field-control"><?php echo $this->form->getInput('zip'); ?></div>
                         </div>
-                        <div class="control-group">
-                            <div class="control-label"><?php echo $this->form->getLabel('location'); ?></div>
-                            <div class="controls"><?php echo $this->form->getInput('location'); ?></div>
+                        <div class="secretary-field">
+                            <div class="secretary-field-label"><?php echo $this->form->getLabel('location'); ?></div>
+                            <div class="secretary-field-control"><?php echo $this->form->getInput('location'); ?></div>
                         </div>
-                        <div class="control-group">
-                            <div class="control-label"><?php echo $this->form->getLabel('country'); ?></div>
-                            <div class="controls"><?php echo $this->form->getInput('country'); ?></div>
+                        <div class="secretary-field">
+                            <div class="secretary-field-label"><?php echo $this->form->getLabel('country'); ?></div>
+                            <div class="secretary-field-control"><?php echo $this->form->getInput('country'); ?></div>
                         </div>
                     </div>
                 </div>
     
-                <div class="col-md-12">
-            
-                    <div class="control-group">
-                        <div class="control-label"><?php echo $this->form->getLabel('upload'); ?></div>
-                        <div class="controls"><?php echo $this->form->getInput('upload'); ?></div>
-                    </div>
-                    
-                    <div class="control-group margin-bottom">
-                        <div class="control-label"><?php echo $this->form->getLabel('description'); ?></div>
-                        <div class="controls"><?php echo $this->form->getInput('description'); ?></div>
-                    </div>
+        
+                <div class="secretary-field">
+                    <div class="secretary-field-label"><?php echo $this->form->getLabel('upload'); ?></div>
+                    <div class="secretary-field-control"><?php echo $this->form->getInput('upload'); ?></div>
+                </div>
+                
+                <div class="secretary-field secretary-margin-bottom">
+                    <div class="secretary-field-label"><?php echo $this->form->getLabel('description'); ?></div>
+                    <div class="secretary-field-control"><?php echo $this->form->getInput('description'); ?></div>
                 </div>
                     
                 <?php 
@@ -134,12 +132,12 @@ $this->datafields   = \Secretary\Helpers\Items::makeFieldsReadyForList($this->it
 				?>
 			</div>
 		 
-            <div class="tab-pane" id="fields">
-                <div class="fullwidth">
+            <div class="secretary-tab-panel" id="fields">
+                <div>
                     <h3><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FIELDS'); ?></h3>
                     
                     <div class="fields-items"></div>
-                    <div class="field-add-container clearfix">
+                    <div class="field-add-container">
             			<?php echo Secretary\HTML::_('datafields.listOptions', 'locations' ); ?>
                         <div id="field-add" counter="<?php echo 0 + ($this->datafields['count'] ?? 0); ?>"><span class="fa fa-plus"></span> <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NEW'); ?></div>
                     </div>
@@ -150,10 +148,10 @@ $this->datafields   = \Secretary\Helpers\Items::makeFieldsReadyForList($this->it
             <?php if ($user->authorise('core.admin', 'com_secretary'))
             {
                 ?>
-            <div class="tab-pane" id="permission">
-                <div class="control-group">
+            <div class="secretary-tab-panel" id="permission">
+                <div class="secretary-field">
                     <?php echo $this->form->getLabel('access'); ?>
-                    <div class="controls"><?php echo $this->form->getInput('access'); ?></div>
+                    <div class="secretary-field-control"><?php echo $this->form->getInput('access'); ?></div>
                 </div>
                 <?php echo $this->form->getInput('rules'); ?>
             </div>

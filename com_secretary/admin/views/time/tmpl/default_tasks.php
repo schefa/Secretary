@@ -17,63 +17,63 @@ $standardProject = Secretary\Database::getQuery('times',$this->item->projectID,'
 
 $status = Secretary\Database::getQuery('status',$this->item->state,'id','title','loadResult');
 ?>
-<ul class="nav nav-tabs fullwidth" id="myTab" role="tablist">
-    <li class="nav-item"><a href="#home" role="tab" data-bs-toggle="tab" class="nav-link active"><?php echo \Joomla\CMS\Language\Text::_('JDETAILS', true); ?></a></li>
-    <li class="nav-item"><a href="#fields" role="tab" data-bs-toggle="tab" class="nav-link"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FIELDS', true); ?></a></li>
+<ul class="secretary-tabs" role="tablist">
+    <li><a href="#home" role="tab" class="secretary-tab active"><?php echo \Joomla\CMS\Language\Text::_('JDETAILS', true); ?></a></li>
+    <li><a href="#fields" role="tab" class="secretary-tab"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FIELDS', true); ?></a></li>
 </ul>
 
-<div class="tab-content">
+<div class="secretary-tab-panels">
 
-    <div class="tab-pane active" id="home">
+    <div class="secretary-tab-panel active" id="home">
     
-        <div class="fullwidth">
-            <div class="col-md-9">
+        <div class="secretary-columns">
+            <div class="secretary-col-9">
             
-                <div class="row">
+                <div class="secretary-columns">
                 
-                    <div class="col-md-6">
-                        <div class="control-label"><?php echo $this->form->getLabel('title'); ?></div>
-                        <div class="controls"><?php echo \Secretary\Utilities\Text::html($this->item->title); ?></div>
+                    <div class="secretary-col-6">
+                        <div class="secretary-field-label"><?php echo $this->form->getLabel('title'); ?></div>
+                        <div class="secretary-field-control"><?php echo \Secretary\Utilities\Text::html($this->item->title); ?></div>
                     </div>
-                    <div class="col-md-3">
-                        <div class="control-label"><label><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PROJECT'); ?></label></div>
-                        <div class="controls"><?php echo $standardProject; ?></div>
+                    <div class="secretary-col-3">
+                        <div class="secretary-field-label"><label><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PROJECT'); ?></label></div>
+                        <div class="secretary-field-control"><?php echo $standardProject; ?></div>
                     </div>
-                    <div class="col-md-3">
-                        <div class="control-label"><?php echo $this->form->getLabel('state'); ?></div>
-                        <div class="controls"><?php echo \Joomla\CMS\Language\Text::_($status); ?></div>
+                    <div class="secretary-col-3">
+                        <div class="secretary-field-label"><?php echo $this->form->getLabel('state'); ?></div>
+                        <div class="secretary-field-control"><?php echo \Joomla\CMS\Language\Text::_($status); ?></div>
                     </div>
                     
-                    <div class="col-md-12"><hr /></div>
+                    <div class="secretary-col-12"><hr /></div>
                     
-                    <div class="col-md-6">
-                        <div class="control-group">
-                            <div class="control-label"><?php echo $this->form->getLabel('startDate'); ?></div>
-                            <div class="controls"><?php echo $this->item->startDate; ?></div>
+                    <div class="secretary-col-6">
+                        <div class="secretary-field">
+                            <div class="secretary-field-label"><?php echo $this->form->getLabel('startDate'); ?></div>
+                            <div class="secretary-field-control"><?php echo $this->item->startDate; ?></div>
                         </div>
                     </div>
-                    <div class="col-md-6">
-                        <div class="control-group">
-                            <div class="control-label"><?php echo $this->form->getLabel('endDate'); ?></div>
-                            <div class="controls"><?php echo $this->item->endDate; ?></div>
+                    <div class="secretary-col-6">
+                        <div class="secretary-field">
+                            <div class="secretary-field-label"><?php echo $this->form->getLabel('endDate'); ?></div>
+                            <div class="secretary-field-control"><?php echo $this->item->endDate; ?></div>
                         </div>
                     </div>
                     
-                    <div class="col-md-12">
+                    <div class="secretary-col-12">
                     <hr />
-                        <div class="control-label"><?php echo $this->form->getLabel('text'); ?></div>
-                        <div class="controls"><?php echo $this->item->text; ?></div>
+                        <div class="secretary-field-label"><?php echo $this->form->getLabel('text'); ?></div>
+                        <div class="secretary-field-control"><?php echo $this->item->text; ?></div>
                     </div>
                     
                 </div>
                 
             </div>
-            <div class="col-md-3">
-                <div class="fullwidth">
+            <div class="secretary-col-3">
+                <div>
                 
-                    <div class="control-group">
-                        <div class="control-label"><?php echo $this->form->getLabel('upload'); ?></div>
-                        <div class="controls">
+                    <div class="secretary-field">
+                        <div class="secretary-field-label"><?php echo $this->form->getLabel('upload'); ?></div>
+                        <div class="secretary-field-control">
                         <?php if (!empty($this->item->upload))
                         {
                             $logoImage = Secretary\Database::getQuery('uploads', $this->item->upload, 'id', 'id,extension,itemID,business,title,folder');?>
@@ -84,9 +84,9 @@ $status = Secretary\Database::getQuery('status',$this->item->state,'id','title',
 						</div>
                     </div>
                     
-                    <div class="control-group">
-                        <div class="control-label"><?php echo $this->form->getLabel('contacts'); ?></div>
-                        <div class="controls">
+                    <div class="secretary-field">
+                        <div class="secretary-field-label"><?php echo $this->form->getLabel('contacts'); ?></div>
+                        <div class="secretary-field-control">
 						<?php if (!empty( $this->contacts))
 						{
                             ?>
@@ -103,16 +103,16 @@ $status = Secretary\Database::getQuery('status',$this->item->state,'id','title',
                         </div>
                     </div>
                     
-                    <div class="control-group">
-                        <div class="control-label"><?php echo $this->form->getLabel('calctime'); ?></div>
-                        <div class="controls">
+                    <div class="secretary-field">
+                        <div class="secretary-field-label"><?php echo $this->form->getLabel('calctime'); ?></div>
+                        <div class="secretary-field-control">
 						<?php echo \Secretary\Helpers\Times::secondsToWorktime($this->item->calctime); ?>
                         </div>
                     </div>
                     
-                    <div class="control-group">
-                        <div class="control-label"><?php echo $this->form->getLabel('totaltime'); ?></div>
-                        <div class="controls secretary-total-hours">
+                    <div class="secretary-field">
+                        <div class="secretary-field-label"><?php echo $this->form->getLabel('totaltime'); ?></div>
+                        <div class="secretary-field-control secretary-total-hours">
 						<?php echo \Secretary\Helpers\Times::secondsToWorktime($this->item->totaltime); ?>
                         </div>
                     </div>
@@ -136,14 +136,14 @@ $status = Secretary\Database::getQuery('status',$this->item->state,'id','title',
                     {
                         ?>
                                    
-                    <div class="control-group"> 
-                        <div class="fullwidth margin-bottom projectTimer" data-item="<?php echo $this->item->id; ?>" data-project="<?php echo $this->item->projectID; ?>">
-                            <a class="btn btn-large" <?php 
+                    <div class="secretary-field"> 
+                        <div class="secretary-margin-bottom projectTimer" data-item="<?php echo $this->item->id; ?>" data-project="<?php echo $this->item->projectID; ?>">
+                            <a class="secretary-btn" <?php 
                             if ($this->projectTimer->action == "start")
                             {
                                 echo 'style="display:none;"';
                             } ?>  data-task="start"><i class="fa fa-play"></i></a>
-                            <a class="btn btn-large" <?php 
+                            <a class="secretary-btn" <?php 
                             if ($this->projectTimer->action != 'start')
                             {
                                                     echo 'style="display:none;"';
@@ -152,25 +152,25 @@ $status = Secretary\Database::getQuery('status',$this->item->state,'id','title',
                     </div>
                                         <?php } ?>
                            
-                    <div class="control-group">
-                        <div class="control-label"><?php echo $this->form->getLabel('progress'); ?></div>
+                    <div class="secretary-field">
+                        <div class="secretary-field-label"><?php echo $this->form->getLabel('progress'); ?></div>
                                         
                         <?php if ($this->canDo->get('core.edit'))
                         {
                             ?>
                             <div class="secretary-control-group input-range">
                                 <input type="range" min="0" max="100" value="<?php echo $this->item->progress; ?>" step="0.1" name="power" list="powers"> 
-                                <div class="secretary-input-prepend clearfix">
+                                <div class="secretary-input-prepend">
                                     <input type="number" min="0" step="0.1" max="100" value="<?php echo $this->item->progress; ?>" class="input-range-value" />
                                     <div class="secretary-add-on">%</div>
                                 </div>
-                                <div class="input-range-save btn btn-small btn-default" data-id="<?php echo $this->item->id; ?>" data-extension="tasks" style="display:none;"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SAVE');?></div>
+                                <div class="input-range-save secretary-btn secretary-btn-small" data-id="<?php echo $this->item->id; ?>" data-extension="tasks" style="display:none;"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SAVE');?></div>
                             </div>
                         <?php }
                         else
                         {
                             ?>
-                        <div class="controls"><?php echo $this->item->progress; ?> %</div>
+                        <div class="secretary-field-control"><?php echo $this->item->progress; ?> %</div>
                         <?php }  ?>
                     </div>
                     
@@ -180,9 +180,9 @@ $status = Secretary\Database::getQuery('status',$this->item->state,'id','title',
     
     </div>
     
-    <div class="tab-pane" id="fields">
+    <div class="secretary-tab-panel" id="fields">
     
-        <div class="fields-items form-horizontal">
+        <div class="fields-items">
             <?php if (!empty($this->item->fields) && ($fields = json_decode($this->item->fields, true)))
             {
                 ?>
@@ -190,9 +190,9 @@ $status = Secretary\Database::getQuery('status',$this->item->state,'id','title',
                 {
                     ?>
                     
-                <div class="control-group">
-                    <div class="control-label"><label><?php echo $field[1]; ?></label></div>
-                    <div class="controls"><?php echo $field[2]; ?></div>
+                <div class="secretary-field">
+                    <div class="secretary-field-label"><label><?php echo $field[1]; ?></label></div>
+                    <div class="secretary-field-control"><?php echo $field[2]; ?></div>
                 </div>
     
                 <?php } ?>
@@ -233,7 +233,7 @@ $status = Secretary\Database::getQuery('status',$this->item->state,'id','title',
 		}
 	});
 	
-	$('.projectTimer a.btn').click(function() {
+	$('.projectTimer a.secretary-btn').click(function() {
 		$(this).parent().children().toggle();
 		var itemID = $(this).parent().data("item");
 		var projectID = $(this).parent().data("project");

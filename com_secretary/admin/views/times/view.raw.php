@@ -174,18 +174,18 @@ class SecretaryViewTimes extends \Joomla\CMS\MVC\View\HtmlView
 	
 	protected function addToolbarList()
 	{
-		echo '<div id="list-intervall" class="clearfix pull-right">
-				<div class="list-intervall-1">
+		echo '<div id="list-intervall" class="secretary-push-end">
+				<div>
 					<input type="number" min="0" step="1" name="filter_past" placeholder="'. \Joomla\CMS\Language\Text::_("COM_SECRETARY_TIMES_VORSPANN") .'" value="'. $this->listOffsetPast .'"/> &#10094;
 				</div>
 				<div class="list-intervall-2">
 					<select type="text" name="filter_scale" >'. \Joomla\CMS\HTML\HTMLHelper::_("select.options", $this->listscaleOpts, 'value', 'text', $this->listscale, true) .'</select>
 				</div>
-				<div class="list-intervall-3">
+				<div>
 					&#10095; <input type="number" min="0" step="1" name="filter_future" placeholder="'. \Joomla\CMS\Language\Text::_('COM_SECRETARY_TIMES_ABSPANN') .'" value="'. $this->listOffsetFuture .'" />
 				</div>
 				<div class="list-intervall-4">
-					<button type="submit" class="btn headline-sidebar-button">'. \Joomla\CMS\Language\Text::_('COM_SECRETARY_APPLY') .'</button>
+					<button type="submit" class="secretary-btn headline-sidebar-button">'. \Joomla\CMS\Language\Text::_('COM_SECRETARY_APPLY') .'</button>
 				</div>
 			</div>';
 	}
@@ -201,19 +201,19 @@ class SecretaryViewTimes extends \Joomla\CMS\MVC\View\HtmlView
 		
 		if (($this->canDo->get('core.edit') || $this->canDo->get('core.edit.own')) && isset($this->items[0]))
 		{
-			$html[] = Secretary\Navigation::ToolbarItem('time.edit', 'COM_SECRETARY_TOOLBAR_EDIT', true, 'default', 'fa-pencil-square-o');
+			$html[] = Secretary\Navigation::ToolbarItem('time.edit', 'COM_SECRETARY_TOOLBAR_EDIT', true, '', 'fa-pencil-square-o');
 		}
 		
         if ($this->canDo->get('core.edit') && isset($this->items[0]) && $this->canDo->get('core.delete'))
 		{
-			$html[] = Secretary\Navigation::ToolbarItem('times.delete', 'COM_SECRETARY_TOOLBAR_DELETE', true, 'default hidden-toolbar-btn', 'fa-trash');
+			$html[] = Secretary\Navigation::ToolbarItem('times.delete', 'COM_SECRETARY_TOOLBAR_DELETE', true, 'hidden-toolbar-btn', 'fa-trash');
 		}
 
 		// Add a batch button
 		if ($this->canDo->get('core.edit') && $this->canDo->get('core.edit.state'))
 		{
-			$html[] = "<button data-joomla-dialog='{\"popupType\": \"inline\", \"src\": \"#secretary-batch-dialog\"}' type=\"button\" class=\"btn btn-small  hidden-toolbar-btn\">
-						<i class=\"icon-checkbox-partial\" title=\"".\Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_BATCH')."\"></i>".\Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_BATCH')."</button>";
+			$html[] = "<button data-joomla-dialog='{\"popupType\": \"inline\", \"src\": \"#secretary-batch-dialog\"}' type=\"button\" class=\"secretary-btn secretary-btn-small hidden-toolbar-btn\">
+						<i class=\"fa fa-check-square-o\" title=\"".\Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_BATCH')."\"></i>".\Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_BATCH')."</button>";
 		}
 		
 		echo implode("\n", $html);

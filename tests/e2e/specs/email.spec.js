@@ -53,7 +53,7 @@ test("the e-mail tab shows the template's text with its line breaks, and the e-m
 
     // The tab is there for a contact with an e-mail address and no phone number
     await page.secretary("view=document&id=1");
-    await page.locator('a.nav-link[href="#email"]').click();
+    await page.locator('a.secretary-tab[href="#email"]').click();
     await expect(page.locator("#jform_message_text")).toHaveValue("Hello Contact,\n\nhere is your invoice.\n\nRegards");
 
     expect(await send(await as("admin"), "email", 1)).toMatchObject({ result: true });

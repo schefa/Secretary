@@ -26,7 +26,7 @@ if ($state === 'open')
 			<input type="text" name="cemail" placeholder="Email" />
 		<?php } ?>
 
-			<button type="submit" class="btn btn-primary"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TIME_JOIN_EVENT');?></button>
+			<button type="submit" class="secretary-btn secretary-btn-primary"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TIME_JOIN_EVENT');?></button>
             <input type="hidden" name="id" value="<?php echo Secretary\Security::encryptor('close',$this->item->id); ?>" />
             <input type="hidden" name="task" value="time.subscription" />
             <input type="hidden" name="extension" value="<?php echo $this->item->extension; ?>" />
@@ -39,7 +39,7 @@ if ($state === 'open')
 elseif ($state === 'full' || $state === 'denied')
 {
 	$reason = \Joomla\CMS\Language\Text::_(($state === 'full') ? 'COM_SECRETARY_TIME_ENOUGH_ATTENDEES' : 'COM_SECRETARY_TIME_JOIN_BUT_NO_PERMISSION');
-	echo '<div class="alert alert-warning">' . \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_TIME_JOIN_EVENT_NOT_POSSIBLE_BECAUSE', $reason) . '</div>';
+	echo '<div class="secretary-message secretary-message-warning">' . \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_TIME_JOIN_EVENT_NOT_POSSIBLE_BECAUSE', $reason) . '</div>';
 }
 ?>
 <br>

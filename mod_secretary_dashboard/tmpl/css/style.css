@@ -4,31 +4,18 @@
  * @license      GNU General Public License version 2 or later.
  */
 
-.fullwidth {
-    width: 100%;
-    display: table;
-}
-
 #secretaryQuickIcons h3 {
 }
 
-.clr {
-    clear: both;
-    height: 0;
-    line-height: 0;
-    display: block;
-    float: none;
-}
 div#secretaryQuickIconsTitle {
     margin: 16px 0 0;
     padding: 0;
+    text-align: center;
     position: relative;
     z-index: 9;
 }
 div#secretaryQuickIconsTitle a {
     display: block;
-    clear: both;
-    float: none;
     background: #f9f9f9 url(../images/secretary_logo_46x18.png) no-repeat 50% 50%;
     width: 46px;
     height: 18px;
@@ -47,7 +34,6 @@ div#secretaryQuickIconsTitle a span {
     max-height: 50px;
 }
 #secretaryQuickIcons {
-    clear: both;
     margin: -1px 0 0;
     padding: 0 0 8px;
     border-top: 1px solid #d5d5d5;
@@ -55,13 +41,12 @@ div#secretaryQuickIconsTitle a span {
     z-index: 8;
 }
 #secretaryQuickIcons .grid {
-    display: block;
+    display: flex;
+    flex-wrap: wrap;
     margin: 0 auto;
 }
 #secretaryQuickIcons .grid-item {
-    float: left;
     width: 150px;
-    display: block !important;
 }
 
 #secretaryQuickIcons .qicon {

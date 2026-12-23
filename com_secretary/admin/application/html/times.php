@@ -98,15 +98,15 @@ class Times
     {
         ?>
 
-        <div class="secretary-row-main secretary-row-inner clearfix">
+        <div class="secretary-row-main secretary-row-inner">
 
-            <div class="checkbox center hidden-phone" data-extension="<?php echo $item->extension; ?>">
+            <div class="secretary-row-check secretary-text-center secretary-hide-phone" data-extension="<?php echo $item->extension; ?>">
                 <?php // echo JHtml::_('grid.id', $i, $item->time_id); 
                 ?>
                 <input id="cb<?php echo $item->time_id ?>" name="cid[]" value="<?php echo $item->time_id ?>" onclick="Joomla.isChecked(this.checked);" type="checkbox"><span class="lbl"></span>
             </div>
 
-            <div class="order nowrap center hidden-phone">
+            <div class="order secretary-nowrap secretary-text-center secretary-hide-phone">
                 <div class="secretary-sort">
                     <span class="move-up"><i class="fa fa-caret-up"></i></span>
                     <span class="move-down"><i class="fa fa-caret-down"></i></span>
@@ -121,16 +121,16 @@ class Times
                     <a href="<?php echo \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&view=time&extension=' . $item->extension . '&id=' . (int) $item->time_id); ?>"><?php echo $item->time_title; ?></a>
                 </div>
 
-                <div class="time-btn-group-white clearfix">
-                    <div class="btn-group-col"><?php echo \Joomla\CMS\HTML\HTMLHelper::date($item->startDate, 'd.m.Y'); ?></div>
-                    <div class="btn-group-col"><?php echo \Joomla\CMS\HTML\HTMLHelper::date($item->startDate, 'H:i'); ?></div>
+                <div class="time-btn-group-white">
+                    <div><?php echo \Joomla\CMS\HTML\HTMLHelper::date($item->startDate, 'd.m.Y'); ?></div>
+                    <div><?php echo \Joomla\CMS\HTML\HTMLHelper::date($item->startDate, 'H:i'); ?></div>
                     <?php 
                     if ($item->endDate > 0)
                     {
                         ?>
                         <div class="time-btn-group-white-sep">&#8212;</div>
-                        <div class="btn-group-col"><?php echo \Joomla\CMS\HTML\HTMLHelper::date($item->endDate, 'd.m.Y'); ?></div>
-                        <div class="btn-group-col"><?php echo \Joomla\CMS\HTML\HTMLHelper::date($item->endDate, 'H:i'); ?></div>
+                        <div><?php echo \Joomla\CMS\HTML\HTMLHelper::date($item->endDate, 'd.m.Y'); ?></div>
+                        <div><?php echo \Joomla\CMS\HTML\HTMLHelper::date($item->endDate, 'H:i'); ?></div>
                     <?php } ?>
                 </div>
 
@@ -160,7 +160,7 @@ class Times
                         // Start bis Ende ist die Breite 
                         $widthPos = ';width:' . (($nextTimeTill - $nextTimeStart) * 100 / $intervall) . "%;";
                         ?>
-                        <div date-title="<?php echo  date('d.m.Y', $nextTimeStart); ?>" class="hasTooltip start-position" style="margin-left:<?php echo $startPos ?>%<?php echo $widthPos;
+                        <div date-title="<?php echo  date('d.m.Y', $nextTimeStart); ?>" class="start-position" style="margin-left:<?php echo $startPos ?>%<?php echo $widthPos;
                                                                                                                                                                     echo $item->timeColor; ?>"></div>
                     <?php } ?>
                 </div>
@@ -187,13 +187,13 @@ class Times
                 }
             }
             ?>
-            <div class="fullwidth secretary-row-inner project-task-item row<?php echo $x % 2; ?> ">
-                <div class="checkbox center hidden-phone" data-extension="tasks">
+            <div class="secretary-row-inner project-task-item row<?php echo $x % 2; ?> ">
+                <div class="secretary-row-check secretary-text-center secretary-hide-phone" data-extension="tasks">
                     <input id="cb<?php echo $task->task_id ?>" name="cid[task][]" value="<?php echo $task->task_id ?>" onclick="Joomla.isChecked(this.checked);" type="checkbox" />
                     <span class="lbl"></span>
                 </div>
 
-                <div class="order nowrap center hidden-phone">
+                <div class="order secretary-nowrap secretary-text-center secretary-hide-phone">
                     <div class="secretary-sort">
                         <span class="move-up"><i class="fa fa-caret-up"></i></span>
                         <span class="move-down"><i class="fa fa-caret-down"></i></span>
@@ -201,7 +201,7 @@ class Times
                     <input type="hidden" name="order[<?php echo $task->time_id; ?>][]" value="<?php echo $task->task_id; ?>" />
                 </div>
 
-                <div class="progress-td nowrap center hidden-phone">
+                <div class="progress-td secretary-nowrap secretary-text-center secretary-hide-phone">
                     <div class="times-list-progress">
                         <span class="text"><?php echo round($task->progress, 1); ?> %</span>
                         <span class="charger" style="width:<?php echo $task->progress; ?>%"></span>
@@ -218,13 +218,13 @@ class Times
                 </div>
 
                 <div class="time-list-action">
-                    <div class="btn-group pull-right projectTimer-container">
+                    <div class="secretary-btn-group secretary-push-end projectTimer-container">
 
                         <?php if ($teamMember != 0)
                         {
                             ?>
                             <?php $taskprojectTimer    = \Secretary\Helpers\Times::getProjectStatus($task->task_id, $task->time_id); ?>
-                            <div class="btn projectTimer" data-item="<?php echo $task->task_id; ?>" data-project="<?php echo $task->time_id; ?>">
+                            <div class="secretary-btn projectTimer" data-item="<?php echo $task->task_id; ?>" data-project="<?php echo $task->time_id; ?>">
                                 <a <?php 
                                 if ($taskprojectTimer->action == "start")
                                 {
@@ -241,7 +241,7 @@ class Times
                             </div>
                         <?php } ?>
 
-                        <div class="btn totalworktime-<?php echo $task->task_id; ?>">
+                        <div class="secretary-btn totalworktime-<?php echo $task->task_id; ?>">
                             <?php echo \Secretary\Helpers\Times::secondsToWorktime($task->totaltime, 'h'); ?>
                             <?php 
                             if ($task->calctime > 0)
@@ -269,7 +269,7 @@ class Times
                             // Start bis Ende ist die Breite 
                             $widthPos = ';width:' . (($nextTimeTill - $nextTimeStart) * 100 / $intervall) . "%;";
                             ?>
-                            <div date-title="<?php echo  date('d.m.Y', $nextTimeStart); ?>" class="hasTooltip start-position" style="margin-left:<?php echo $startPos ?>%<?php echo $widthPos;
+                            <div date-title="<?php echo  date('d.m.Y', $nextTimeStart); ?>" class="start-position" style="margin-left:<?php echo $startPos ?>%<?php echo $widthPos;
                                                                                                                                                                         echo $task->timeColor; ?>"></div>
                         <?php } ?>
                     </div>
@@ -296,13 +296,13 @@ class Times
                 }
             }
             ?>
-            <div class="project-task-item clearfix">
+            <div class="project-task-item">
 
                 <div class="project-task-item-progress">
                     <span class="text"><?php echo round($task->progress, 1); ?> %</span>
                 </div>
 
-                <div class="pull-left project-task-item-title">
+                <div class="project-task-item-title">
                     <?php echo str_repeat("&#8212; ", $task->level); ?>
                     <span class="project-task-title">
                         <a href="<?php echo \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&view=time&extension=tasks&id=' . (int) $task->id); ?>">
@@ -311,13 +311,13 @@ class Times
                     </span>
                 </div>
 
-                <div class="btn-group pull-right projectTimer-container">
+                <div class="secretary-btn-group secretary-push-end projectTimer-container">
 
                     <?php if ($teamMember != 0)
                     {
                         ?>
                         <?php $taskprojectTimer    = \Secretary\Helpers\Times::getProjectStatus($task->id, $task->projectID); ?>
-                        <div class="btn projectTimer" data-item="<?php echo $task->id; ?>" data-project="<?php echo $task->projectID; ?>">
+                        <div class="secretary-btn projectTimer" data-item="<?php echo $task->id; ?>" data-project="<?php echo $task->projectID; ?>">
                             <a <?php 
                             if ($taskprojectTimer->action == "start")
                             {
@@ -334,7 +334,7 @@ class Times
                         </div>
                     <?php } ?>
 
-                    <div class="btn totalworktime-<?php echo $task->id; ?>">
+                    <div class="secretary-btn totalworktime-<?php echo $task->id; ?>">
                         <?php echo \Secretary\Helpers\Times::secondsToWorktime($task->totaltime, 'h'); ?>
                     </div>
                 </div>

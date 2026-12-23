@@ -138,7 +138,7 @@
                     settings.container.removeChild(settings.container.lastChild);
                 }
                 var alertDiv = document.createElement("div");
-                alertDiv.className = "alert alert-warning";
+                alertDiv.className = "secretary-message secretary-message-warning";
                 alertDiv.innerHTML = settings.noDataText;
                 settings.container.appendChild(alertDiv);
                 return;
@@ -569,7 +569,7 @@
                 if (options.legend.series == null) return false;
 
                 var div = document.createElement("div");
-                div.className = "secretary-charts-legend fullwidth";
+                div.className = "secretary-charts-legend";
 
                 var ul = document.createElement("ul");
                 if (typeof options.legend.align !== "undefined") {

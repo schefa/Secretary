@@ -196,7 +196,9 @@ Secretary.printFields = function (fields) {
                     "=1";
                 $.getJSON(url, function (data) {
                     $(container).removeClass("ui-autocomplete-loading");
-                    $(container).replaceWith('<div class="btn btn-email-disable">' + data.msg + "</div>");
+                    $(container).replaceWith(
+                        '<div class="secretary-btn secretary-btn-email-disable">' + data.msg + "</div>",
+                    );
                 });
             },
         };
@@ -268,7 +270,7 @@ Secretary.printFields = function (fields) {
                     },
                     select: function (event, ui) {
                         var parent = $(this).parent();
-                        if (parent.hasClass("controls")) {
+                        if (parent.hasClass("secretary-field-control")) {
                             Secretary.Search.drawBudgetContainer(ui.item, this);
                         } else if (parent.hasClass("table-item-col-2")) {
                             var row = parent.parent();
@@ -375,7 +377,7 @@ Secretary.printFields = function (fields) {
                         counter +
                         "][" +
                         name +
-                        ']" class="fullwidth" placeholder="...">' +
+                        ']" class="secretary-input" placeholder="...">' +
                         Secretary.Helpers.htmlEntities(key) +
                         "</textarea>"
                     );
@@ -386,7 +388,7 @@ Secretary.printFields = function (fields) {
                         if (featuresList.hasOwnProperty(key)) {
                             var subject = featuresList[key];
                             var li =
-                                '<div class="added-post clearfix">' +
+                                '<div class="added-post">' +
                                 '<div class="added-post-left">' +
                                 '<div class="added-post-title">' +
                                 Secretary.Helpers.htmlEntities(subject.firstname + " " + subject.lastname) +
@@ -436,7 +438,7 @@ Secretary.printFields = function (fields) {
                     },
                     select: function (event, ui) {
                         var li =
-                            '<div class="added-post clearfix">' +
+                            '<div class="added-post">' +
                             '<div class="added-post-left">' +
                             '<div class="added-post-title">' +
                             Secretary.Helpers.htmlEntities(ui.item.value) +
@@ -474,7 +476,7 @@ Secretary.printFields = function (fields) {
             }
         });
 
-        $(document).on("click", ".btn-submittask", function () {
+        $(document).on("click", ".secretary-btn-submittask", function () {
             var confirmText = $(this).data("confirm");
             if (confirmText && !window.confirm(confirmText)) {
                 return;
@@ -500,7 +502,7 @@ Secretary.printFields = function (fields) {
                 }
             }
             // One submission per click, however long the task takes
-            $(this).siblings(".btn-submittask").addBack().prop("disabled", true);
+            $(this).siblings(".secretary-btn-submittask").addBack().prop("disabled", true);
             var formTask = form.children("#form-task");
             var value = $(this).data("value");
             formTask.val(value);
@@ -519,7 +521,7 @@ Secretary.printFields = function (fields) {
             $(this).next(".repetition-container").slideToggle().toggleClass("out");
         });
 
-        $(".fa.pull-right").click(function () {
+        $(".secretary-accordion-toggle").click(function () {
             var target = $(this).data("target");
             $(target).slideToggle().toggleClass("out");
             $(this).toggleClass("fa-angle-left fa-angle-down");
@@ -533,7 +535,7 @@ Secretary.printFields = function (fields) {
             if (children.hasClass(".fa-angle-left")) children.toggleClass("fa-angle-left fa-angle-right");
             else children.toggleClass("fa-angle-right fa-angle-left");
 
-            var angle = $(".secretary-sidebar-container").find(".fa.pull-right");
+            var angle = $(".secretary-sidebar-container").find(".secretary-accordion-toggle");
             if (angle.hasClass(".fa-angle-down")) angle.toggleClass("fa-angle-down fa-angle-right");
             else angle.toggleClass("fa-angle-left fa-angle-right");
 
@@ -565,7 +567,7 @@ Secretary.printFields = function (fields) {
 
         //------------- Configuration - Access ----------------------------------
 
-        $("#settings_access .input-small").change(function () {
+        $("#settings_access .acl-setting").change(function () {
             console.clear();
             var selectBox = $(this);
             var input = {};
@@ -577,7 +579,7 @@ Secretary.printFields = function (fields) {
             var loader =
                 "background: url(../media/system/images/modal/spinner.gif);display:inline-block;width:16px;height:16px;";
             selectBox.next().attr("style", loader);
-            selectBox.next().removeClass("icon-save");
+            selectBox.next().removeClass("fa fa-check");
             $.ajax({
                 type: "POST",
                 url: "index.php?option=com_secretary&task=ajax.updatePermission",
@@ -585,7 +587,7 @@ Secretary.printFields = function (fields) {
                 data: input,
             }).done(function () {
                 selectBox.next().removeAttr("style");
-                selectBox.next().addClass("icon-save");
+                selectBox.next().addClass("fa fa-check");
             });
         });
 
@@ -830,6 +832,84 @@ document.addEventListener("joomla:updated", function (event) {
     bindSelectionButtons(modalBottom);
     relocateToDialogHeader(target.querySelector(".secretary-modal-top"), dialogHeader);
     relocateToDialogFooter(modalBottom, dialogFooter);
+});
+
+// Tabs: every link with role="tab" in a .secretary-tabs list shows the panel its
+// address names and hides those of the list's other tabs. A list may hold other
+// links, too, and a panel may hold tabs of its own.
+Secretary.Tabs = {
+    /** The tabs of the list a tab belongs to. */
+    siblings: function (tab) {
+        return Array.from(tab.closest(".secretary-tabs").querySelectorAll('[role="tab"]'));
+    },
+
+    panel: function (tab) {
+        return document.getElementById(tab.getAttribute("href").slice(1));
+    },
+
+    /** Shows a tab's panel, or only tells assistive technology which one is shown. */
+    show: function (tab) {
+        Secretary.Tabs.siblings(tab).forEach(function (sibling) {
+            var panel = Secretary.Tabs.panel(sibling);
+            var isShown = sibling === tab;
+            sibling.classList.toggle("active", isShown);
+            sibling.setAttribute("aria-selected", isShown);
+            // The tab key reaches the shown tab, the arrow keys the others
+            sibling.tabIndex = isShown ? 0 : -1;
+            if (panel) {
+                panel.classList.toggle("active", isShown);
+            }
+        });
+    },
+
+    init: function (list) {
+        var tabs = Array.from(list.querySelectorAll('[role="tab"]'));
+        tabs.forEach(function (tab) {
+            var panel = Secretary.Tabs.panel(tab);
+            tab.parentElement.setAttribute("role", "presentation");
+            if (panel) {
+                tab.id = tab.id || panel.id + "-tab";
+                tab.setAttribute("aria-controls", panel.id);
+                panel.setAttribute("role", "tabpanel");
+                panel.setAttribute("aria-labelledby", tab.id);
+            }
+        });
+        if (tabs.length) {
+            Secretary.Tabs.show(list.querySelector('[role="tab"].active') || tabs[0]);
+        }
+    },
+};
+
+jQuery(document).ready(function () {
+    document.querySelectorAll(".secretary-tabs").forEach(Secretary.Tabs.init);
+});
+
+document.addEventListener("click", function (event) {
+    var tab = event.target.closest('.secretary-tabs [role="tab"]');
+    if (tab) {
+        event.preventDefault();
+        Secretary.Tabs.show(tab);
+    }
+});
+
+document.addEventListener("keydown", function (event) {
+    var tab = event.target.closest('.secretary-tabs [role="tab"]');
+    if (!tab) {
+        return;
+    }
+    var tabs = Secretary.Tabs.siblings(tab);
+    var index = tabs.indexOf(tab);
+    var target = {
+        ArrowLeft: tabs[index - 1] || tabs[tabs.length - 1],
+        ArrowRight: tabs[index + 1] || tabs[0],
+        Home: tabs[0],
+        End: tabs[tabs.length - 1],
+    }[event.key];
+    if (target) {
+        event.preventDefault();
+        Secretary.Tabs.show(target);
+        target.focus();
+    }
 });
 
 // A print button prints its own page. Bound here, in that page's window, it

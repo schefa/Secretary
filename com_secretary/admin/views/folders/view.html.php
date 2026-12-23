@@ -42,7 +42,7 @@ class SecretaryViewFolders extends \Joomla\CMS\MVC\View\HtmlView
 		
         if (!$this->canDo->get('core.show') || !$user->authorise('core.show','com_secretary.'.substr($this->extension,0,-1)))
 		{
-		    echo '<div class="alert alert-danger">'. \Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR').'</div>'; return false;
+		    echo '<div class="secretary-message secretary-message-danger">'. \Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR').'</div>'; return false;
 		}
 		
 		$this->state		= $this->get('State');
@@ -75,25 +75,25 @@ class SecretaryViewFolders extends \Joomla\CMS\MVC\View\HtmlView
 		// Prepare the toolbar
 		if ($this->canDo->get('core.create') && $user->authorise('core.create','com_secretary.'.substr($this->extension,0,-1)))
 		{
-			$html[] = Secretary\Navigation::ToolbarItem('folder.add', $addEntryText, false, 'primary', 'fa-plus');
+			$html[] = Secretary\Navigation::ToolbarItem('folder.add', $addEntryText, false, 'secretary-btn-primary', 'fa-plus');
 		}
 		
         // Stapel
 		if (isset($this->items[0]) && $this->canDo->get('core.edit'))
 		{
-			$html[] = '<button data-joomla-dialog=\'{"popupType": "inline", "src": "#secretary-batch-dialog"}\' type="button" class="btn btn-small hidden-toolbar-btn">
+			$html[] = '<button data-joomla-dialog=\'{"popupType": "inline", "src": "#secretary-batch-dialog"}\' type="button" class="secretary-btn secretary-btn-small hidden-toolbar-btn">
 						<span class="fa fa-database" title=\"'.\Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_BATCH').'\"></span>'.
 			\Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_BATCH').'</button>';
 		}
 		
 		if ($this->canDo->get('core.delete'))
 		{
-			$html[] = Secretary\Navigation::ToolbarItem('folders.delete', 'COM_SECRETARY_TOOLBAR_DELETE', true, 'default hidden-toolbar-btn', 'fa-trash');
+			$html[] = Secretary\Navigation::ToolbarItem('folders.delete', 'COM_SECRETARY_TOOLBAR_DELETE', true, 'hidden-toolbar-btn', 'fa-trash');
 		}
 		
 		if ($this->canDo->get('core.admin'))
 		{
-			$html[] = Secretary\Navigation::ToolbarItem('folders.checkin', 'COM_SECRETARY_TOOLBAR_CHECKIN', true, 'default hidden-toolbar-btn', 'fa-refresh');
+			$html[] = Secretary\Navigation::ToolbarItem('folders.checkin', 'COM_SECRETARY_TOOLBAR_CHECKIN', true, 'hidden-toolbar-btn', 'fa-refresh');
 		}
 		
 		echo implode("\n", $html);

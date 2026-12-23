@@ -20,23 +20,23 @@ $features = array(
 
 
 <div class="secretary-responsive">
-<table class="table table-hover" id="documentsList">
+<table class="secretary-table secretary-table-hover" id="documentsList">
     <thead>
         <tr>
 
-            <th width="1%" class="nowrap center hidden-phone">
+            <th width="1%" class="secretary-nowrap secretary-text-center secretary-hide-phone">
                 <?php echo \Joomla\CMS\Language\Text::_('JGRID_HEADING_ID'); ?>
             </th>
-            <th class='left'>
+            <th>
                 <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NAME'); ?>
             </th>
-            <th class='left'>
+            <th>
                 <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_VERSION'); ?>
             </th>
-            <th class='left'>
+            <th>
                 <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_AUTHOR'); ?>
             </th>
-            <th class='left'>
+            <th>
                 <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_STATUS'); ?>
             </th>
 
@@ -51,30 +51,30 @@ $features = array(
             <?php $id = (!empty($plugin->extension_id)) ? $plugin->extension_id : 0; ?>
             <tr class="row<?php echo $i % 2; ?>">
 
-                <td class="center hidden-phone">
+                <td class="secretary-text-center secretary-hide-phone">
                     <?php echo (int) $id; ?>
                 </td>
 
                 <td>
 
-                    <a class="hasTooltip" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CLICK_TO_EDIT'); ?>"
+                    <a title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CLICK_TO_EDIT'); ?>"
                         href="<?php echo \Joomla\CMS\Router\Route::_('index.php?option=com_plugins&task=plugin.edit&extension_id=' . (int) $id); ?>">
                         <?php echo $item->name; ?>
                     </a>
 
                 </td>
 
-                <td class="left">
+                <td>
                     <?php echo $item->version; ?>
                 </td>
-                <td class="left">
+                <td>
                     <?php echo $item->author; ?>
                 </td>
-                <td class="left">
+                <td>
                     <?php if (empty($id))
                     {
                         ?>
-                        <span class="badge bg-danger">
+                        <span class="secretary-badge secretary-badge-danger">
                             <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NOT_INSTALLED'); ?>
                         </span>
                     <?php }

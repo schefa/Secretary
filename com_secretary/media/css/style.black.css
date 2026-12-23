@@ -29,7 +29,7 @@ ul.secretary-nav ul > li.active > a {
     color: #fff;
 }
 ul.secretary-nav li a,
-ul.secretary-nav li .fa.pull-right {
+ul.secretary-nav li .secretary-accordion-toggle {
     color: #bdbdbd;
 }
 ul.secretary-nav li a.nolink,
@@ -43,15 +43,11 @@ h3.documents-sidebar-title {
 ul.secretary-nav li.active {
     background-color: #515151;
 }
-div.sidebar-nav ul.secretary-nav ul li {
+div.secretary-sidebar-nav ul.secretary-nav ul li {
     list-style: square;
     color: #bec5cc;
 }
 ul.secretary-nav li a {
-    color: #bcbec2;
-}
-/* The open section's links: Atum colours them for its own dark sidebar */
-ul.secretary-nav li.active a {
     color: #bcbec2;
 }
 ul.secretary-nav > li.active > a,
@@ -59,6 +55,6 @@ ul.secretary-nav > li.active > span > a,
 ul.secretary-nav ul > li.active > a {
     color: #fff;
 }
-ul.secretary-nav li .fa.pull-right {
+ul.secretary-nav li .secretary-accordion-toggle {
     color: #fff;
 }

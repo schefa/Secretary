@@ -10,12 +10,12 @@ defined('_JEXEC') or die;
 $model = \Secretary\Model::create('document');
 $histories = json_decode($this->item->history);
 
-echo '<div class="row-fluid">';
+echo '<div>';
 echo '<h3 class="title">'. \Joomla\CMS\Language\Text::_('COM_SECRETARY_HISTORY') .'</h3>';
 
 if (!empty($histories))
 {
-    echo '<div class="secretary-responsive"><table class="table table-hover">';
+    echo '<div class="secretary-responsive"><table class="secretary-table secretary-table-hover">';
     echo '<tr>';
     echo '<td>'.'</td>';
     echo '<td>'.\Joomla\CMS\Language\Text::_('COM_SECRETARY_DOCUMENT').'</td>';

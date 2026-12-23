@@ -70,7 +70,6 @@ class SecretaryViewBusiness extends \Joomla\CMS\MVC\View\HtmlView
 		}
 
 		$this->getJS();
-		\Joomla\CMS\HTML\HTMLHelper::_('bootstrap.tab');
 		parent::display($tpl);
 	}
 
@@ -83,8 +82,8 @@ class SecretaryViewBusiness extends \Joomla\CMS\MVC\View\HtmlView
 
 		if (!$this->checkedOut && ($this->canDo->get('core.edit') || ($this->canDo->get('core.create'))))
 		{
-			$html[] = Secretary\Navigation::ToolbarItem('business.apply', 'COM_SECRETARY_TOOLBAR_APPLY', false, 'primary');
-			$html[] = Secretary\Navigation::ToolbarItem('business.save', 'COM_SECRETARY_TOOLBAR_SAVE', false, 'primary');
+			$html[] = Secretary\Navigation::ToolbarItem('business.apply', 'COM_SECRETARY_TOOLBAR_APPLY', false, 'secretary-btn-primary');
+			$html[] = Secretary\Navigation::ToolbarItem('business.save', 'COM_SECRETARY_TOOLBAR_SAVE', false, 'secretary-btn-primary');
 		}
 
 		if (empty($this->item->id))

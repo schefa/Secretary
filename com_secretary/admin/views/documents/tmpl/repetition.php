@@ -30,7 +30,7 @@ $canDelete = $user->authorise('core.delete', 'com_secretary.time');
     <p class="secretary-repetitions-none"><?php echo Text::_('COM_SECRETARY_REPETITION_NONE_DUE'); ?></p>
 </div>
 <div class="secretary-modal-bottom">
-    <button type="button" class="btn btn-secondary" onclick="this.closest('joomla-dialog').close();">
+    <button type="button" class="secretary-btn" onclick="this.closest('joomla-dialog').close();">
         <?php echo Text::_('JCLOSE'); ?>
     </button>
 </div>
@@ -42,7 +42,7 @@ else
 <form action="<?php echo Route::_('index.php?option=com_secretary&layout=repetition&view=documents&tmpl=component' . $category); ?>" method="post" name="adminForm" id="adminForm">
 
     <div class="secretary-modal-content">
-    <table class="table table-hover secretary-repetitions">
+    <table class="secretary-table secretary-table-hover secretary-repetitions">
         <thead>
             <tr>
                 <th class="secretary-repetitions-check"><?php echo Secretary\HTML::_('status.checkall'); ?><span class="lbl"></span></th>
@@ -51,7 +51,7 @@ else
                 <th><?php echo Text::_('COM_SECRETARY_FOLDER'); ?></th>
                 <th><?php echo Text::_('COM_SECRETARY_TITLE'); ?></th>
                 <th><?php echo Text::_('COM_SECRETARY_SUBJECT'); ?></th>
-                <th class="text-end"><?php echo Text::_('COM_SECRETARY_TOTAL'); ?></th>
+                <th class="secretary-text-end"><?php echo Text::_('COM_SECRETARY_TOTAL'); ?></th>
                 <th><?php echo Text::_('COM_SECRETARY_REPETITION_DUE'); ?></th>
             </tr>
         </thead>
@@ -80,10 +80,10 @@ else
                 <td><?php echo Html::html($folder, false); ?></td>
                 <td><?php echo Html::html($item->title, false); ?></td>
                 <td><?php echo Html::html($item->contact, false); ?></td>
-                <td class="text-end"><?php echo Secretary\Utilities\Number::getNumberFormat($item->total, $item->currencySymbol); ?></td>
+                <td class="secretary-text-end"><?php echo Secretary\Utilities\Number::getNumberFormat($item->total, $item->currencySymbol); ?></td>
                 <td>
                     <?php echo Text::sprintf('COM_SECRETARY_REPETITION_WILL_BE_CREATED', count($due), $planned); ?>
-                    <div class="small text-muted"><?php echo $dates; ?></div>
+                    <div class="secretary-text-small secretary-text-muted"><?php echo $dates; ?></div>
                 </td>
             </tr>
             <?php
@@ -97,7 +97,7 @@ else
         <?php if ($canCreate)
         {
             ?>
-        <button type="button" class="btn btn-primary btn-submittask" data-value="documents.updateRepetitions" data-needs-selection>
+        <button type="button" class="secretary-btn secretary-btn-primary secretary-btn-submittask" data-value="documents.updateRepetitions" data-needs-selection>
             <span class="fa fa-copy" aria-hidden="true"></span>
             <?php echo Text::_('COM_SECRETARY_REPETITION_CREATE'); ?>
         </button>
@@ -107,7 +107,7 @@ else
         if ($canDelete)
         {
             ?>
-        <button type="button" class="btn btn-outline-danger btn-submittask" data-value="documents.deleteRepetitions" data-needs-selection
+        <button type="button" class="secretary-btn secretary-btn-danger secretary-btn-submittask" data-value="documents.deleteRepetitions" data-needs-selection
             data-confirm="<?php echo $this->escape(Text::_('COM_SECRETARY_REPETITION_STOP_CONFIRM')); ?>">
             <span class="fa fa-stop-circle-o" aria-hidden="true"></span>
             <?php echo Text::_('COM_SECRETARY_REPETITION_STOP'); ?>
@@ -124,7 +124,7 @@ else
         else
         {
             ?>
-        <button type="button" class="btn btn-secondary" onclick="this.closest('joomla-dialog').close();">
+        <button type="button" class="secretary-btn" onclick="this.closest('joomla-dialog').close();">
             <?php echo Text::_('JCLOSE'); ?>
         </button>
             <?php

@@ -42,7 +42,7 @@ class JFormFieldProductUsage extends \Joomla\CMS\Form\Field\ListField
 	public function getList($default, $name = 'jform[fields][pUsage]')
 	{
 		$html = $this->getOptions();
-		$result = '<select name="' . $name . '" class="form-control inputbox pUsage">' . \Joomla\CMS\HTML\HTMLHelper::_('select.options', $html, 'value', 'text', $default) . '</select>';
+		$result = '<select name="' . $name . '" class="secretary-input pUsage">' . \Joomla\CMS\HTML\HTMLHelper::_('select.options', $html, 'value', 'text', $default) . '</select>';
 		
         return $result;
 	}

@@ -21,13 +21,13 @@ $listDirn	= $this->state->get('list.direction');
 <div class="secretary-main-container dashboard">
 <div class="secretary-main-area">
     
-    <div class="dashboard-icons fullwidth">
+    <div class="dashboard-icons">
     
-        <div class="fullwidth">
+        <div class="secretary-columns">
             <?php if ($user->authorise('core.show', 'com_secretary.folder'))
             {
                 ?>
-            <div class="col-md-3">
+            <div class="secretary-col-3">
                 <a class="icon" href="index.php?option=com_secretary&view=folders&extension=documents">
                     <span class="fa fa-columns"></span>
                     <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CATEGORIES'); ?>
@@ -38,7 +38,7 @@ $listDirn	= $this->state->get('list.direction');
             <?php if ($user->authorise('core.show', 'com_secretary.document'))
             {
                 ?>
-            <div class="col-md-3">
+            <div class="secretary-col-3">
                 <a class="icon" href="index.php?option=com_secretary&view=documents&catid=0">
                     <span class="fa fa-file"></span>
                     <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_DOCUMENTS'); ?>
@@ -49,7 +49,7 @@ $listDirn	= $this->state->get('list.direction');
             <?php if ($user->authorise('core.show', 'com_secretary.subject'))
             {
                 ?>
-            <div class="col-md-3">
+            <div class="secretary-col-3">
                 <a class="icon" href="index.php?option=com_secretary&view=subjects">
                     <span class="fa fa-users"></span>
                     <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECTS'); ?>
@@ -60,7 +60,7 @@ $listDirn	= $this->state->get('list.direction');
             <?php if ($user->authorise('core.show', 'com_secretary.product'))
             {
                 ?>
-            <div class="col-md-3">
+            <div class="secretary-col-3">
                 <a class="icon" href="index.php?option=com_secretary&view=products">
                     <span class="fa fa-shopping-cart"></span>
                 <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRODUCTS'); ?>
@@ -71,7 +71,7 @@ $listDirn	= $this->state->get('list.direction');
             <?php if ($user->authorise('core.show', 'com_secretary.time'))
             {
                 ?>
-            <div class="col-md-3">
+            <div class="secretary-col-3">
                 <a class="icon" href="index.php?option=com_secretary&view=times&layout=list">
                     <span class="fa fa-calendar"></span>
                 	<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TIMES'); ?>
@@ -83,12 +83,12 @@ $listDirn	= $this->state->get('list.direction');
         
         <hr>
             
-        <div class="fullwidth">
+        <div class="secretary-columns">
             
             <?php if ($user->authorise('core.show', 'com_secretary.business'))
             {
                 ?>
-            <div class="col-md-3">
+            <div class="secretary-col-3">
             	<a class="icon" href="index.php?option=com_secretary&view=businesses">
                 <span class="fa fa-home"></span><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_BUSINESS'); ?>
                 </a>
@@ -98,7 +98,7 @@ $listDirn	= $this->state->get('list.direction');
             <?php if ($user->authorise('core.show', 'com_secretary.location'))
             {
                 ?>
-            <div class="col-md-3">
+            <div class="secretary-col-3">
                     <a class="icon" href="<?php echo \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&view=locations'); ?>">
                         <span class="fa fa-cube"></span>
                         <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_LOCATIONS'); ?>
@@ -109,7 +109,7 @@ $listDirn	= $this->state->get('list.direction');
             <?php if ($user->authorise('core.show', 'com_secretary.reports'))
             {
                 ?>
-            <div class="col-md-3">
+            <div class="secretary-col-3">
                     <a class="icon" href="index.php?option=com_secretary&view=reports">
                         <span class="fa fa-bar-chart"></span>
                     <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_REPORTS'); ?>
@@ -120,7 +120,7 @@ $listDirn	= $this->state->get('list.direction');
             <?php if ($user->authorise('core.show', 'com_secretary.template'))
             {
                 ?>
-            <div class="col-md-3">
+            <div class="secretary-col-3">
                     <a class="icon" href="index.php?option=com_secretary&view=templates">
                         <span class="fa fa-print"></span>
                     <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TEMPLATES'); ?>
@@ -131,7 +131,7 @@ $listDirn	= $this->state->get('list.direction');
             <?php if ($user->authorise('core.admin', 'com_secretary'))
             {
                 ?>
-            <div class="col-md-3">
+            <div class="secretary-col-3">
                     <a class="icon" href="index.php?option=com_secretary&view=items&extension=status">
                         <span class="fa fa-paperclip"></span>
                     <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_STATUS'); ?>
@@ -142,7 +142,7 @@ $listDirn	= $this->state->get('list.direction');
             <?php if ($user->authorise('core.admin', 'com_secretary'))
             {
                 ?>
-            <div class="col-md-3">
+            <div class="secretary-col-3">
                     <a class="icon" href="index.php?option=com_secretary&view=items&extension=entities">
                         <span class="fa fa-text-height"></span>
                     <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_ENTITIES'); ?>
@@ -154,13 +154,13 @@ $listDirn	= $this->state->get('list.direction');
             <?php if ($user->authorise('core.admin', 'com_secretary'))
             {
                 ?>
-            <div class="col-md-3">
+            <div class="secretary-col-3">
             	<a class="icon" href="index.php?option=com_secretary&view=items&extension=uploads">
                 <span class="fa fa-upload"></span><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FILES'); ?>
                 </a>
             </div>
             
-            <div class="col-md-3">
+            <div class="secretary-col-3">
                     <a class="icon" href="index.php?option=com_secretary&view=item&id=1&layout=edit&extension=settings">
                         <span class="fa fa-cog"></span>
                         <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SETTINGS'); ?>
@@ -187,7 +187,7 @@ $listDirn	= $this->state->get('list.direction');
             
             if ($this->canDo->get('core.delete'))
             {
-                echo Secretary\Navigation::ToolbarItem('dashboard.delete', 'COM_SECRETARY_TOOLBAR_DELETE', true, 'default hidden-toolbar-btn', 'fa-trash');
+                echo Secretary\Navigation::ToolbarItem('dashboard.delete', 'COM_SECRETARY_TOOLBAR_DELETE', true, 'hidden-toolbar-btn', 'fa-trash');
             }
             ?>
             </h2>
@@ -198,13 +198,13 @@ $listDirn	= $this->state->get('list.direction');
                 ?>
             
                 <div class="secretary-responsive">
-                <table class="table table-hover" id="documentsList">
+                <table class="secretary-table secretary-table-hover" id="documentsList">
                     <thead>
                         <tr>
                         	<?php if ($this->canDo->get('core.delete'))
                         	{
                                 ?>
-                            <th width="1%" class="hidden-phone"><?php echo Secretary\HTML::_('status.checkall'); ?><span class="lbl"></span></th>
+                            <th width="1%" class="secretary-hide-phone"><?php echo Secretary\HTML::_('status.checkall'); ?><span class="lbl"></span></th>
                             <?php } ?>
                             <th><?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort',  'COM_SECRETARY_DATE', 'a.created', $listDirn, $listOrder); ?></th> 
                             <th><?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort',  'COM_SECRETARY_ACTIVITY', 'a.id', $listDirn, $listOrder); ?></th>
@@ -220,15 +220,15 @@ $listDirn	= $this->state->get('list.direction');
                         	<?php if ($this->canDo->get('core.delete'))
                         	{
                                 ?>
-                            <td class="center hidden-phone">
+                            <td class="secretary-text-center secretary-hide-phone">
                                 <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.id', $i, $activity->id); ?>
                                 <span class="lbl"></span>
                             </td>
                             <?php } ?>
                             
-                            <td class="left"> <?php echo \Joomla\CMS\HTML\HTMLHelper::_('date', $activity->created, \Joomla\CMS\Language\Text::_('DATE_FORMAT_LC2'));?> </td>
+                            <td> <?php echo \Joomla\CMS\HTML\HTMLHelper::_('date', $activity->created, \Joomla\CMS\Language\Text::_('DATE_FORMAT_LC2'));?> </td>
                             
-                            <td class="left"> <?php echo \Secretary\Helpers\Activity::get($activity->id); ?> </td>
+                            <td> <?php echo \Secretary\Helpers\Activity::get($activity->id); ?> </td>
                             
                             <td><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_'.strtoupper($activity->extension)); ?></td>
                             
@@ -241,7 +241,7 @@ $listDirn	= $this->state->get('list.direction');
                 {
                     ?>
                 <div class="secretary-list-footer">
-                    <?php echo $this->pagination->getListFooter(); ?>
+                    <?php echo Secretary\HTML::_('pagination.footer', $this->pagination); ?>
                 </div>
                 <?php } ?>
         

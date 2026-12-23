@@ -63,12 +63,12 @@ class Navigation
 	 * @param string $taskName name of the task to execute
 	 * @param string $taskTitle Title of the task to display
 	 * @param bool $check execute only when items in the list are selected
-	 * @param string $cssClass additional CSS class
+	 * @param string $cssClass additional CSS classes
 	 * @param string $icon Font-Awesome Icon
 	 * 
 	 * @return string Button
 	 */
-	public static function ToolbarItem($taskName, $taskTitle, $check = false, $cssClass = "default", $icon = NULL)
+	public static function ToolbarItem($taskName, $taskTitle, $check = false, $cssClass = '', $icon = NULL)
 	{
 		if ($check == true)
 		{
@@ -82,7 +82,7 @@ class Navigation
 		}
 
 		$result = array();
-		$result[] = '<button type="button" class="btn btn-' . $cssClass . '" onclick="' . $onclick . '">';
+		$result[] = '<button type="button" class="' . trim('secretary-btn ' . $cssClass) . '" onclick="' . $onclick . '">';
 		
         if (!empty($icon))
 		{
@@ -144,21 +144,21 @@ class Navigation
 		$active = self::activeLetter();
 		$filters = array_map('rawurlencode', array_filter(array_map('strval', $filters), 'strlen'));
 
-		$result[] = '<div class="btn-group secretary-choices secretary-letters">';
+		$result[] = '<div class="secretary-btn-group secretary-choices secretary-letters">';
 
         foreach (range('a', 'z') as $letter)
 		{
 			if ($letter === $active)
 			{
 				$link = Route::create($view, $filters);
-				$result[] = '<a class="btn btn-default letter active" aria-current="true" title="'
+				$result[] = '<a class="secretary-btn letter active" aria-current="true" title="'
 					. htmlspecialchars(\Joomla\CMS\Language\Text::_('COM_SECRETARY_RESET_FILTER'), ENT_QUOTES, 'UTF-8')
 					. '" href="' . htmlspecialchars($link, ENT_QUOTES, 'UTF-8') . '">' . strtoupper($letter) . '</a>';
 				continue;
 			}
 
 			$link = Route::create($view, $filters + array('letter' => $letter));
-			$result[] = '<a class="btn btn-default letter" href="' . htmlspecialchars($link, ENT_QUOTES, 'UTF-8') . '">' . strtoupper($letter) . '</a>';
+			$result[] = '<a class="secretary-btn letter" href="' . htmlspecialchars($link, ENT_QUOTES, 'UTF-8') . '">' . strtoupper($letter) . '</a>';
 		}
 		$result[] = "</div>";
 
@@ -340,7 +340,7 @@ class Navigation
 				}
 			}
 
-			$html[] = '<div class="sidebar-nav">';
+			$html[] = '<div class="secretary-sidebar-nav">';
 			$html[] = '	<ul class="secretary-nav">';
 
 			// Printing Menu
@@ -370,7 +370,7 @@ class Navigation
                 }
                 elseif (!empty($link->accordionHeadline))
 				{
-                    $class = 'accordion-headline';
+                    $class = 'secretary-accordion-headline';
                 }
 
                 if ($link instanceof NavigationModel\Headline || $link->horzline)
@@ -386,7 +386,7 @@ class Navigation
 				{
                             $html[] = '<span>';
                             (($link->separator == 3) || ($active == $link->section)) ? ($angle = 'down') : ($angle = 'left');
-                            $html[] = '	<span class="fa pull-right fa-angle-' . $angle . '" data-target="#accordion-' . $link->separator . '"></span>';
+                            $html[] = '	<span class="fa secretary-accordion-toggle fa-angle-' . $angle . '" data-target="#accordion-' . $link->separator . '"></span>';
                 }
 
 				// Link <a> START
@@ -403,7 +403,7 @@ class Navigation
 
                     if (isset($link->separator) && $disabled == false)
 					{
-                        $html[] = '<a' . $url . ' class="accordion">';
+                        $html[] = '<a' . $url . ' class="secretary-accordion">';
                     }
                     else
 					{
@@ -454,7 +454,7 @@ class Navigation
                         $accIn = 'none';
                     }
 
-					$html[] = '<ul class="accordion ' . $accClass . '" id="accordion-' . $link->separator . '" style="display:' . $accIn . ';">';
+					$html[] = '<ul class="secretary-accordion ' . $accClass . '" id="accordion-' . $link->separator . '" style="display:' . $accIn . ';">';
 
                     foreach ($menuItems['sublinks'] as $section => $sublinks)
 					{

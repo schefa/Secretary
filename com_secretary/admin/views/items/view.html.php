@@ -110,18 +110,18 @@ class SecretaryViewItems extends \Joomla\CMS\MVC\View\HtmlView
 			
             if ($this->canDo->get('core.create'))
 			{
-				echo '<a href="index.php?option=com_secretary&task=item.add&extension=' . $this->extension . $module . '" class="btn btn-primary">' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_NEW') . '</a>';
+				echo '<a href="index.php?option=com_secretary&task=item.add&extension=' . $this->extension . $module . '" class="secretary-btn secretary-btn-primary">' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_NEW') . '</a>';
             }
 
             if ($this->canDo->get('core.edit') && isset($this->items[0]) && $this->canDo->get('core.delete'))
 			{
-                echo Secretary\Navigation::ToolbarItem('items.delete', 'COM_SECRETARY_TOOLBAR_DELETE', true, 'default hidden-toolbar-btn', 'fa-trash');
+                echo Secretary\Navigation::ToolbarItem('items.delete', 'COM_SECRETARY_TOOLBAR_DELETE', true, 'hidden-toolbar-btn', 'fa-trash');
             }
 		}
 
 		if ($this->extension == 'plugins')
 		{
-			echo '<a class="btn " href="' . \Joomla\CMS\Router\Route::_("index.php?option=com_plugins&filter_folder=secretary") . '">' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_PLUGINS') . '</a>';
+			echo '<a class="secretary-btn" href="' . \Joomla\CMS\Router\Route::_("index.php?option=com_plugins&filter_folder=secretary") . '">' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_PLUGINS') . '</a>';
 		}
 	}
 

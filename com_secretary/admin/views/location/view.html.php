@@ -77,7 +77,6 @@ class SecretaryViewLocation extends \Joomla\CMS\MVC\View\HtmlView
         
         $this->document->addScriptDeclaration(\Secretary\HTML::_('javascript.submitformbutton','location'));
 
-		\Joomla\CMS\HTML\HTMLHelper::_('bootstrap.tab');
 		parent::display($tpl);
 	}
 	
@@ -92,8 +91,8 @@ class SecretaryViewLocation extends \Joomla\CMS\MVC\View\HtmlView
 		// If not checked out, can save the item.
 		if (!$this->checkedOut && ($this->canDo->get('core.edit')||($this->canDo->get('core.create'))))
 		{
-			echo Secretary\Navigation::ToolbarItem('location.apply', 'COM_SECRETARY_TOOLBAR_APPLY', false, 'primary');
-			echo Secretary\Navigation::ToolbarItem('location.save', 'COM_SECRETARY_TOOLBAR_SAVE', false, 'primary');
+			echo Secretary\Navigation::ToolbarItem('location.apply', 'COM_SECRETARY_TOOLBAR_APPLY', false, 'secretary-btn-primary');
+			echo Secretary\Navigation::ToolbarItem('location.save', 'COM_SECRETARY_TOOLBAR_SAVE', false, 'secretary-btn-primary');
 		}
 		
         if (!$this->checkedOut && ($this->canDo->get('core.create')))

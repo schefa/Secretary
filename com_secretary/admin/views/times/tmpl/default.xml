@@ -9,7 +9,7 @@
 	<fields name="request">
 		<fieldset name="request" addfieldpath="/administrator/components/com_secretary/models/fields" >
 		
-			<field name="layout" type="list" default="list" class="btn-group btn-group-yesno" label="Layout" >
+			<field name="layout" type="list" default="list" label="Layout" >
 				<option value="list">list</option>
 				<option value="week">week</option>
 				<option value="month">month</option>

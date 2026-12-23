@@ -59,13 +59,13 @@ class SecretaryViewBusinesses extends \Joomla\CMS\MVC\View\HtmlView
 		if ($this->canDo->get('core.create'))
 		{
 			$addEventText = \Joomla\CMS\Language\Text::_('COM_SECRETARY_BUSINESS');
-			$html[] = Secretary\Navigation::ToolbarItem('business.add', \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_NEW_ENTRY_TOOLBAR', $addEventText), false, 'primary');
+			$html[] = Secretary\Navigation::ToolbarItem('business.add', \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_NEW_ENTRY_TOOLBAR', $addEventText), false, 'secretary-btn-primary');
 		}
 
 		if (!empty($this->items[0]) && \Secretary\Joomla::getUser()->authorise('core.admin', 'com_secretary'))
 		{
-			$html[] = Secretary\Navigation::ToolbarItem('businesses.delete', 'COM_SECRETARY_TOOLBAR_DELETE', true, 'default', 'fa-trash');
-			$html[] = Secretary\Navigation::ToolbarItem('businesses.setDefault', 'COM_SECRETARY_TOOLBAR_SET_HOME', true, 'default', 'fa-star');
+			$html[] = Secretary\Navigation::ToolbarItem('businesses.delete', 'COM_SECRETARY_TOOLBAR_DELETE', true, '', 'fa-trash');
+			$html[] = Secretary\Navigation::ToolbarItem('businesses.setDefault', 'COM_SECRETARY_TOOLBAR_SET_HOME', true, '', 'fa-star');
 		}
 
 		echo implode("\n", $html);

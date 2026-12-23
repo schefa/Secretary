@@ -7,35 +7,34 @@
 
 defined('_JEXEC') or die;
 
-//JHtml::_('bootstrap.tooltip');
 
 $user = \Secretary\Joomla::getUser();
 ?>
 
-<ul class="nav nav-tabs fullwidth margin-bottom" id="myTab" role="tablist">
-    <li class="nav-item">
-        <a class="nav-link active" href="#settings_general" role="tab" data-bs-toggle="tab"><?php echo \Joomla\CMS\Language\Text::_('JDETAILS', true); ?></a>
+<ul class="secretary-tabs secretary-margin-bottom" role="tablist">
+    <li>
+        <a class="secretary-tab active" href="#settings_general" role="tab"><?php echo \Joomla\CMS\Language\Text::_('JDETAILS', true); ?></a>
     </li>
-    <li class="nav-item">
-        <a class="nav-link" href="#settings_areas" role="tab" data-bs-toggle="tab"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SECTIONS', true); ?></a>
+    <li>
+        <a class="secretary-tab" href="#settings_areas" role="tab"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SECTIONS', true); ?></a>
     </li>
     <?php if ($user->authorise('core.admin', 'com_secretary'))
     :
         ?>
-    <li class="nav-item">
-        <a class="nav-link" href="#settings_access" role="tab" data-bs-toggle="tab"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSIONS', true); ?></a>
+    <li>
+        <a class="secretary-tab" href="#settings_access" role="tab"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSIONS', true); ?></a>
     </li>
     <?php endif; ?>
 </ul>
 
-<div class="tab-content">
+<div class="secretary-tab-panels">
 
-    <div class="tab-pane active" id="settings_general">
+    <div class="secretary-tab-panel active" id="settings_general">
 
     	<div class="secretary-responsive">
-    	<table class="table">
+    	<table class="secretary-table">
         	<tbody>
-            	<tr class="noborder">
+            	<tr class="secretary-row-plain">
                 	<td colspan="3">&nbsp;</td>
                 </tr>
             	<tr>
@@ -54,7 +53,7 @@ $user = \Secretary\Joomla::getUser();
 
                 	$standardPDF = (isset($this->item->params['pdf'])) ? $this->item->params['pdf'] : 0;
 
-                	$item = '<select name="jform[pdf]" id="pdf_select" class="form-control fullwidth">';
+                	$item = '<select name="jform[pdf]" id="pdf_select" class="secretary-input">';
                 	$item .= \Joomla\CMS\HTML\HTMLHelper::_('select.options', $options, 'value', 'text', $standardPDF);
                 	$item .= '</select>';
                 	echo $item;
@@ -126,7 +125,7 @@ $user = \Secretary\Joomla::getUser();
                 ?>
             	<tr<?php echo $showOn('mapProvider:osm'); ?>>
                 	<td></td>
-                	<td colspan="2"><div class="alert alert-info mb-0"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SETTINGS_MAPS_OPENSTREETMAP_NOTE'); ?></div></td>
+                	<td colspan="2"><div class="secretary-message secretary-message-info"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SETTINGS_MAPS_OPENSTREETMAP_NOTE'); ?></div></td>
                 </tr>
             	<tr<?php echo $showOn($this->form->getField('gMapsAPI')->showon); ?>>
                 	<td><?php echo $this->form->getLabel('gMapsAPI'); ?></td>
@@ -183,18 +182,18 @@ $user = \Secretary\Joomla::getUser();
         
     </div>
     
-    <div class="tab-pane" id="settings_areas">
+    <div class="secretary-tab-panel" id="settings_areas">
     	<div class="secretary-responsive">
-    	<table class="table table-noborder">
+    	<table class="secretary-table">
 			<tbody>
-            	<tr class="noborder">
+            	<tr class="secretary-row-plain">
                 	<td colspan="3"><h3><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_COLUMNS_ADAPT');?></h3></td>
                 </tr>
             	<tr>
                 	<td><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRODUCTS'); ?></td>
                 	<td colspan="2">  	
             		<div class="chk_items_container">
-                        <div class="fullwidth">
+                        <div class="chk_items">
                         <?php 
                         $acceptedProductsCols = (array) json_decode($this->item->params['products_columns']);
                         
@@ -217,7 +216,7 @@ $user = \Secretary\Joomla::getUser();
                 	<td><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECTS'); ?></td>
                 	<td colspan="2">  	
             		<div class="chk_items_container">
-                        <div class="fullwidth">
+                        <div class="chk_items">
                         <?php 
                         $acceptedContactsCols = (array) json_decode($this->item->params['contacts_columns']);
                         

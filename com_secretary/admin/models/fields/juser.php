@@ -18,19 +18,10 @@ class JFormFieldJuser extends \Joomla\CMS\Form\Field\ListField
 	protected function getInput()
 	{
 
-		// Load the javascript
-		\Joomla\CMS\HTML\HTMLHelper::_('bootstrap.tooltip');
+		\Joomla\CMS\Factory::getApplication()->getDocument()->getWebAssetManager()
+			->useScript('joomla.dialog-autocreate');
 
 		\Joomla\CMS\Factory::getLanguage()->load('com_secretary', JPATH_ADMINISTRATOR);
-		$html = array();
-
-		// Note: class='required' for client side validation.
-		$class = '';
-		
-        if ($this->required)
-		{
-			$class = ' class="required modal-value"';
-		}
 
 		// The active contact id field.
 		if (0 == (int) $this->value)
@@ -69,19 +60,14 @@ class JFormFieldJuser extends \Joomla\CMS\Form\Field\ListField
 
 		$title = htmlspecialchars($title, ENT_QUOTES, 'UTF-8');
 
-		// Build the script.
-		$script = array();
-
-		// Select button script
-		$script[] = '	function jSelectJUser( name, username, id ) {';
-		$script[] = '		document.getElementById("subject_name").value = name;';
-		$script[] = '		document.getElementById("subject_id").value = id;';
-		$script[] = '		SqueezeBox.close();return false;';
-		$script[] = '	}';
-
-		// Add the script to the document head.
-		\Joomla\CMS\Factory::getDocument()->addScriptDeclaration(implode("\n", $script));
-
+		// The dialog's list and the clear button call this with the user, or without one
+		\Joomla\CMS\Factory::getDocument()->addScriptDeclaration('
+	function jSelectJUser(name, username, id) {
+		document.getElementById("subject_name").value = name;
+		document.getElementById("subject_id").value = id;
+		document.getElementById("' . $this->id . '_clear").hidden = !id;
+		if (Joomla.Modal.getCurrent()) { Joomla.Modal.getCurrent().close(); }
+	}');
 
 		$link = 'index.php?option=com_secretary&amp;view=subjects&amp;layout=modaljusers&amp;tmpl=component&amp;' . \Joomla\CMS\Session\Session::getFormToken() . '=1';
 
@@ -95,40 +81,19 @@ class JFormFieldJuser extends \Joomla\CMS\Form\Field\ListField
 			$link .= '&amp;email=1';
 		}
 
-		// The current contact display field.
-		$html[] = '<span class="input-append">';
-		$html[] = '<input type="text" class="input-medium" id="subject_name" value="' . $title . '" disabled="disabled" size="35" />';
-		$html[] = '<input type="hidden" id="subject_id"' . $class . ' name="' . $this->name . '" value="' . $value . '" />';
+		$dialog = \Joomla\CMS\Language\Text::_('COM_SECRETARY_CHANGE_USER');
 
-		$html[] = '<a class="modal btn btn-default hasTooltip" title="' . \Joomla\CMS\HTML\HTMLHelper::tooltipText('COM_SECRETARY_CONTACTS_MODAL_DIALOG') . '"  href="' . $link . '" rel="{handler: \'iframe\', size: {x: 800, y: 450}}">' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_SELECT') . '</a>';
-
-		/*
-		// Edit contact
-		$html[] = '<a class="btn hasTooltip' . ($value ? '' : ' hidden') . '" target="_blank"'
-		. ' href="index.php?option=com_secretary&layout=modaljusers&tmpl=component&task=subject.edit&id=' . $value . '"'
-		. ' title="' . JHtml::tooltipText('COM_SECRETARY_EDIT') . '" >'
-		. '<span class="icon-edit"></span>' . JText::_('JACTION_EDIT') . '</a>';
-		*/
-
-		// Clear contact
-		$html[] = '<button id="' . $this->id . '_clear" class="btn' . ($value ? '' : ' hidden') . '"'
-			. " onclick=\"return jSelectJUser('','','')\">"
-			. '<span class="icon-remove"></span>' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_CLEAR')
-			. '</button>';
-
-		// The current contact display field.
-		$html[] = \Joomla\CMS\HTML\HTMLHelper::_(
-			'bootstrap.renderModal',
-			$this->id,
-			array(
-				'url' => $link . '&amp;' . \Joomla\CMS\Session\Session::getFormToken() . '=1"',
-				'title' => \Joomla\CMS\Language\Text::_('COM_SECRETARY_CHANGE_USER'),
-				'width' => '800px',
-				'height' => '300px',
-				'footer' => '<button class="btn" data-bs-dismiss="modal" aria-hidden="true">' . \Joomla\CMS\Language\Text::_("JLIB_HTML_BEHAVIOR_CLOSE") . '</button>'
-			)
-		);
-		$html[] = '</span>';
+		$html = array();
+		$html[] = '<div class="secretary-user-picker">';
+		$html[] = '<input type="text" id="subject_name" class="secretary-input" value="' . $title . '" disabled="disabled" />';
+		$html[] = '<input type="hidden" id="subject_id"' . ($this->required ? ' class="required"' : '') . ' name="' . $this->name . '" value="' . $value . '" />';
+		$html[] = '<a class="secretary-btn" href="' . $link . '" data-joomla-dialog="'
+			. htmlspecialchars(json_encode(array('popupType' => 'iframe', 'textHeader' => $dialog, 'src' => html_entity_decode($link))), ENT_QUOTES, 'UTF-8') . '">'
+			. \Joomla\CMS\Language\Text::_('COM_SECRETARY_SELECT') . '</a>';
+		$html[] = '<button type="button" id="' . $this->id . '_clear" class="secretary-btn"' . ($value ? '' : ' hidden')
+			. ' onclick="jSelectJUser(\'\', \'\', \'\')"><span class="fa fa-remove" aria-hidden="true"></span> '
+			. \Joomla\CMS\Language\Text::_('COM_SECRETARY_CLEAR') . '</button>';
+		$html[] = '</div>';
 
 		return implode("\n", $html);
 	}

@@ -56,7 +56,6 @@ class SecretaryViewReports extends \Joomla\CMS\MVC\View\HtmlView
 		$this->document->addScript(Secretary\Application::asset('js/secretary.charts.js'));
 		$this->getJS();
 
-		\Joomla\CMS\HTML\HTMLHelper::_('bootstrap.tab');
 
 		parent::display($tpl);
 	}
@@ -64,8 +63,8 @@ class SecretaryViewReports extends \Joomla\CMS\MVC\View\HtmlView
 	public function getJS() {
 	    $content = array();
 	    $content[] = "jQuery(document).ready(function($) {";
-	    $content[] = "$(document).on('change', '.btn-toolbar-charts select', function() {";
-	    $content[] = "var parent = $(this).closest('.tab-pane');";
+	    $content[] = "$(document).on('change', '.secretary-charts-toolbar select', function() {";
+	    $content[] = "var parent = $(this).closest('.secretary-tab-panel');";
 	    $content[] = "var url = 'index.php?option=com_secretary&view=reports&layout=default_'+parent.attr('id')+'&format=raw';";
 	    $content[] = "var params = $('form').serialize();parent.empty();";
 	    $content[] = "$.post(url,params).done(function(data){parent.html(data);";

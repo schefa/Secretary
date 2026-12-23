@@ -13,7 +13,7 @@ require_once SECRETARY_ADMIN_PATH . '/application/HTML.php';
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Session\Session;
-use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
 
 class Search
 {
@@ -72,7 +72,7 @@ class Search
 
 		$link	= 'index.php?option=com_secretary&amp;view=subjects&amp;layout=modal&amp;tmpl=component&amp;' . Session::getFormToken() . '=1';
 
-		return '<a class="btn-select-contacts ' . $class . ' pull-right hasTooltip" title="' . HTMLHelper::tooltipText('COM_SECRETARY_CONTACTS_MODAL_DIALOG') . '" href="' . $link . '" data-joomla-dialog=\'{"popupType": "iframe", "src": "' . $link . '"}\'><i class="fa fa-search"></i></a>';
+		return '<a class="secretary-btn-select-contacts ' . $class . '" title="' . htmlspecialchars(Text::_('COM_SECRETARY_CONTACTS_MODAL_DIALOG'), ENT_QUOTES, 'UTF-8') . '" href="' . $link . '" data-joomla-dialog=\'{"popupType": "iframe", "src": "' . $link . '"}\'><i class="fa fa-search"></i></a>';
 	}
 
 	public static function documents($class = NULL)

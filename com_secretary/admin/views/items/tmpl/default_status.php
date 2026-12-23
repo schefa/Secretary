@@ -16,32 +16,32 @@ $canCheckin	= $user->authorise('core.manage',		'com_secretary');
 ?>
 
 <div class="secretary-responsive">
-<table class="table table-hover" id="entriesList">
+<table class="secretary-table secretary-table-hover" id="entriesList">
     <thead>
         <tr>
         
-            <th width="1%" class="hidden-phone">
+            <th width="1%" class="secretary-hide-phone">
             <?php echo Secretary\HTML::_('status.checkall'); ?><span class="lbl"></span>
             </th>
             
             <th width="1%">
             
-            <div class="order nowrap center hidden-phone"><?php if ($this->canDo->get('core.edit'))
+            <div class="order secretary-nowrap secretary-text-center secretary-hide-phone"><?php if ($this->canDo->get('core.edit'))
             {
                 ?><a onclick="Joomla.submitbutton('items.saveOrder')"><i class="fa fa-save"></i></a><?php } ?>&nbsp;</div>
             
             </th>
 
-            <th class='left'>
+            <th>
             <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort',  'COM_SECRETARY_STATUS', 'a.title', $this->state->get('list.direction'), $this->state->get('list.ordering')); ?> (<?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort',  'COM_SECRETARY_CLOSETASK', 'a.closeTask', $this->state->get('list.direction'), $this->state->get('list.ordering')); ?>)
             </th>
-            <th width="1%" class='left'>
+            <th width="1%">
             <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PREVIEW'); ?>
             </th>
-            <th class='left'>
+            <th>
             <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort', 'COM_SECRETARY_DESCRIPTION', 'a.description', $this->state->get('list.direction'), $this->state->get('list.ordering')); ?>
             </th>
-            <th class='left'>
+            <th>
             <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort', 'COM_SECRETARY_SECTION', 'a.extension', $this->state->get('list.direction'), $this->state->get('list.ordering')); ?>
             </th>
         
@@ -53,13 +53,13 @@ $canCheckin	= $user->authorise('core.manage',		'com_secretary');
         ?>
         <tr class="row<?php echo $i % 2; ?> secretary-sort-row">
             
-            <td class="center hidden-phone">
+            <td class="secretary-text-center secretary-hide-phone">
                 <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.id', $i, $item->id); ?>
                 <span class="lbl"></span>
             </td>
             
             <td>
-                <div class="order nowrap center hidden-phone">
+                <div class="order secretary-nowrap secretary-text-center secretary-hide-phone">
                 	<div class="secretary-sort">
                     	<span class="move-up"><i class="fa fa-caret-up"></i></span>
                     	<span class="move-down"><i class="fa fa-caret-down"></i></span>
@@ -72,7 +72,7 @@ $canCheckin	= $user->authorise('core.manage',		'com_secretary');
                 <?php if ($canCheckin)
                 {
                     ?>
-                    <a class="hasTooltip" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CLICK_TO_EDIT'); ?>"  href="<?php echo \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&view=item&layout=edit&id='.(int) $item->id .'&extension='.$this->extension.'&module='.$item->extension); ?>">
+                    <a title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CLICK_TO_EDIT'); ?>"  href="<?php echo \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&view=item&layout=edit&id='.(int) $item->id .'&extension='.$this->extension.'&module='.$item->extension); ?>">
                     <?php echo \Joomla\CMS\Language\Text::_($item->title); ?></a>
                 <?php }
                 else
@@ -101,7 +101,7 @@ $canCheckin	= $user->authorise('core.manage',		'com_secretary');
 </table>
 </div>
 <div class="secretary-list-footer">
-    <?php echo $this->pagination->getListFooter(); ?>
+    <?php echo Secretary\HTML::_('pagination.footer', $this->pagination); ?>
     <div class="secretary-list-footer-controls">
         <label for="limit"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_LIMIT'); ?></label>
         <?php echo $this->pagination->getLimitBox(); ?>

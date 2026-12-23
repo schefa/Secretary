@@ -82,13 +82,13 @@ class SecretaryViewTemplates extends \Joomla\CMS\MVC\View\HtmlView
 			{
 				$addEventText .= ' '.\Joomla\CMS\Language\Text::_('COM_SECRETARY_'.$this->extension);
 			}
-			$html[] = Secretary\Navigation::ToolbarItem('template.add', \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_NEW_ENTRY_TOOLBAR',$addEventText), false, 'primary');
+			$html[] = Secretary\Navigation::ToolbarItem('template.add', \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_NEW_ENTRY_TOOLBAR',$addEventText), false, 'secretary-btn-primary');
 		}
 
 		// Stapel
 		if ($this->canDo->get('core.edit'))
 		{
-		    $html[] = '<button data-joomla-dialog=\'{"popupType": "inline", "src": "#secretary-batch-dialog"}\' type="button" class="btn btn-small hidden-toolbar-btn">
+		    $html[] = '<button data-joomla-dialog=\'{"popupType": "inline", "src": "#secretary-batch-dialog"}\' type="button" class="secretary-btn secretary-btn-small hidden-toolbar-btn">
 						<span class="fa fa-database" title=\"'.\Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_BATCH').'\"></span>'.
 		    \Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_BATCH').'</button>';
 		}
@@ -96,7 +96,7 @@ class SecretaryViewTemplates extends \Joomla\CMS\MVC\View\HtmlView
 		
 		if ($this->canDo->get('core.delete') && isset($this->items[0]))
 		{
-			$html[] = Secretary\Navigation::ToolbarItem('templates.delete', 'COM_SECRETARY_TOOLBAR_DELETE', true, 'default hidden-toolbar-btn', 'fa-trash');
+			$html[] = Secretary\Navigation::ToolbarItem('templates.delete', 'COM_SECRETARY_TOOLBAR_DELETE', true, 'hidden-toolbar-btn', 'fa-trash');
 		}
 		
 		if (!empty($html))

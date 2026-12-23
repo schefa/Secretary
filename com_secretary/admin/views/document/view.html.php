@@ -89,7 +89,7 @@ class SecretaryViewDocument extends \Joomla\CMS\MVC\View\HtmlView
 
 		if (!$show)
 		{
-			echo '<div class="alert alert-danger">' . \Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR') . '</div>';
+			echo '<div class="secretary-message secretary-message-danger">' . \Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR') . '</div>';
 			
             return false;
 		}
@@ -128,7 +128,6 @@ class SecretaryViewDocument extends \Joomla\CMS\MVC\View\HtmlView
 			$this->getEditviewFiles();
 		}
 
-		\Joomla\CMS\HTML\HTMLHelper::_('bootstrap.tab');
 		parent::display($tpl);
 	}
 
@@ -155,8 +154,8 @@ class SecretaryViewDocument extends \Joomla\CMS\MVC\View\HtmlView
 
 		$display = (!empty($html)) ? "block" : "none";
 		$standard = isset($this->item->subject[7]) ? $this->item->subject[7] : 0;
-		$result = '<div class="secretary-control-group-name connection-dropdown ui-widget" style="display:' . $display . ';">';
-		$result .= '<select id="jform_subject_connection" name="jform[subject][7]" class="form-control fullwidth">';
+		$result = '<div class="secretary-control-group connection-dropdown ui-widget" style="display:' . $display . ';">';
+		$result .= '<select id="jform_subject_connection" name="jform[subject][7]" class="secretary-input">';
 		$result .= \Joomla\CMS\HTML\HTMLHelper::_('select.options', $html, 'value', 'text', $standard);
 		$result .= '</select></div>';
 		
@@ -185,8 +184,8 @@ class SecretaryViewDocument extends \Joomla\CMS\MVC\View\HtmlView
 		// If not checked out, can save the document.
 		if (!$this->checkedOut && ($this->canDo->get('core.edit') || ($this->canDo->get('core.create'))))
 		{
-			echo Secretary\Navigation::ToolbarItem('document.apply', 'COM_SECRETARY_TOOLBAR_APPLY', false, 'primary');
-			echo Secretary\Navigation::ToolbarItem('document.save', 'COM_SECRETARY_TOOLBAR_SAVE', false, 'primary');
+			echo Secretary\Navigation::ToolbarItem('document.apply', 'COM_SECRETARY_TOOLBAR_APPLY', false, 'secretary-btn-primary');
+			echo Secretary\Navigation::ToolbarItem('document.save', 'COM_SECRETARY_TOOLBAR_SAVE', false, 'secretary-btn-primary');
 		}
 
 		if (!$this->checkedOut && ($this->canDo->get('core.create')))

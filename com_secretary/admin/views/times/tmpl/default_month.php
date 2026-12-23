@@ -9,6 +9,6 @@ defined('_JEXEC') or die;
 
 ?>
         
-<div class="fullwidth">
+<div>
 	<?php echo $this->monthTable; ?>
 </div>

@@ -12,76 +12,76 @@ $extension = 'times';
 $user = \Secretary\Joomla::getUser(); 
 ?>
            
-<ul class="nav nav-tabs fullwidth" id="myTab" role="tablist">
-    <li class="nav-item"><a href="#home" role="tab" data-bs-toggle="tab" class="nav-link active"><?php echo \Joomla\CMS\Language\Text::_('JDETAILS', true); ?></a></li>
-    <li class="nav-item"><a href="#details" role="tab" data-bs-toggle="tab" class="nav-link"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TAB_ERWEITERT', true); ?></a></li>
+<ul class="secretary-tabs" role="tablist">
+    <li><a href="#home" role="tab" class="secretary-tab active"><?php echo \Joomla\CMS\Language\Text::_('JDETAILS', true); ?></a></li>
+    <li><a href="#details" role="tab" class="secretary-tab"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TAB_ERWEITERT', true); ?></a></li>
     <?php 
     if ($user->authorise('core.admin', 'com_secretary'))
     {
         ?>
-    <li class="nav-item"><a href="#permission" role="tab" data-bs-toggle="tab" class="nav-link"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSIONS', true); ?></a></li>
+    <li><a href="#permission" role="tab" class="secretary-tab"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSIONS', true); ?></a></li>
     <?php } ?>
 </ul>
 
-<div class="tab-content">
+<div class="secretary-tab-panels">
 
-    <div class="tab-pane active" id="home">
+    <div class="secretary-tab-panel active" id="home">
     
-        <div class="row">
-            <div class="col-md-9">
+        <div class="secretary-columns">
+            <div class="secretary-col-9">
             
-            <fieldset class="adminform">
+            <fieldset class="secretary-fieldset">
             
-                <div class="row-fluid">
+                <div class="secretary-columns">
                 
-                    <div class="col-md-3">
-                        <div class="control-label"><?php echo $this->form->getLabel('projectID'); ?></div>
-                        <div class="controls select-large select-arrow select-arrow-white">
+                    <div class="secretary-col-3">
+                        <div class="secretary-field-label"><?php echo $this->form->getLabel('projectID'); ?></div>
+                        <div class="secretary-field-control select-large select-arrow select-arrow-white">
                         <select type="text" name="jform[projectID]" >
                             <?php echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', $this->projects['items'], 'value', 'text', $this->projects['default'] , true); ?>
                         </select>
                         </div>
                     </div>
-                    <div class="col-md-6">
-                        <div class="control-label"><?php echo $this->form->getLabel('title'); ?></div>
-                        <div class="controls"><?php echo $this->form->getInput('title'); ?></div>
+                    <div class="secretary-col-6">
+                        <div class="secretary-field-label"><?php echo $this->form->getLabel('title'); ?></div>
+                        <div class="secretary-field-control"><?php echo $this->form->getInput('title'); ?></div>
                     </div>
-                    <div class="col-md-3">
-                        <div class="control-label"><?php echo $this->form->getLabel('parentID'); ?></div>
-                        <div class="controls select-large select-arrow select-arrow-white"><?php echo $this->form->getInput('parentID'); ?></div>
+                    <div class="secretary-col-3">
+                        <div class="secretary-field-label"><?php echo $this->form->getLabel('parentID'); ?></div>
+                        <div class="secretary-field-control select-large select-arrow select-arrow-white"><?php echo $this->form->getInput('parentID'); ?></div>
                     </div>
                     
-                    <div class="col-md-12">
-                    	<hr class="fullwidth" />
-                        <div class="control-group">
-                            <div class="control-label"><?php echo $this->form->getLabel('access'); ?></div>
-                            <div class="controls"><?php echo $this->form->getInput('access'); ?></div>
+                    <div class="secretary-col-12">
+                    	<hr />
+                        <div class="secretary-field">
+                            <div class="secretary-field-label"><?php echo $this->form->getLabel('access'); ?></div>
+                            <div class="secretary-field-control"><?php echo $this->form->getInput('access'); ?></div>
                         </div>
-                        <div class="control-group">
-                            <div class="control-label"><label><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TEAM'); ?></label></div>
-                            <div class="posts multiple-input-selection clearfix" data-counter="<?php echo $this->contactsCounts; ?>">
+                        <div class="secretary-field">
+                            <div class="secretary-field-label"><label><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TEAM'); ?></label></div>
+                            <div class="posts multiple-input-selection" data-counter="<?php echo $this->contactsCounts; ?>">
                                 <div>
                                 <input class="search-features" type="text" placeholder="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SEARCH'); ?>" >
                                 </div>
                             </div>
                         </div>
-                        <hr class="fullwidth" />
+                        <hr />
                     </div>
                     
-                    <div class="col-md-6">
-                        <div class="control-group">
-                            <div class="control-label"><?php echo $this->form->getLabel('startDate'); ?></div>
-                            <div class="controls"><?php echo $this->form->getInput('startDate'); ?></div>
+                    <div class="secretary-col-6">
+                        <div class="secretary-field">
+                            <div class="secretary-field-label"><?php echo $this->form->getLabel('startDate'); ?></div>
+                            <div class="secretary-field-control"><?php echo $this->form->getInput('startDate'); ?></div>
                         </div>
                     </div>
-                    <div class="col-md-6">
-                        <div class="control-group">
-                            <div class="control-label"><?php echo $this->form->getLabel('endDate'); ?></div>
-                            <div class="controls"><?php echo $this->form->getInput('endDate'); ?></div>
+                    <div class="secretary-col-6">
+                        <div class="secretary-field">
+                            <div class="secretary-field-label"><?php echo $this->form->getLabel('endDate'); ?></div>
+                            <div class="secretary-field-control"><?php echo $this->form->getInput('endDate'); ?></div>
                         </div>
                     </div>
                     
-                    <div id="entry-repetition" class="col-md-12">
+                    <div id="entry-repetition" class="secretary-col-12">
             <label><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_REPETITION');?></label>
             <?php
 			if (empty($this->item->id))
@@ -91,7 +91,7 @@ $user = \Secretary\Joomla::getUser();
             else
             {
                 ?>
-            <select id="document-repetition-check" type="text" class="form-control" name="jform[repetition][check]" >
+            <select id="document-repetition-check" type="text" class="secretary-input" name="jform[repetition][check]" >
                 <option value="0" <?php if (isset($this->item->repetition) && $this->item->repetition['check'] == 0)
                 {
                     echo ' selected="selected"' ?>><?php echo \Joomla\CMS\Language\Text::_('JNO');
@@ -103,7 +103,7 @@ $user = \Secretary\Joomla::getUser();
                 } ?></option>
             </select>
             
-            <div class="repetition-container clearfix <?php if (($this->item->repetition['check'] ?? 0) == 1)
+            <div class="repetition-container <?php if (($this->item->repetition['check'] ?? 0) == 1)
             {
                 echo 'out';}?>">
                         
@@ -111,7 +111,7 @@ $user = \Secretary\Joomla::getUser();
                 
                 	<tr>
                     	<td><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_REPETITION_PLAN');?></td>
-                    	<td><input name="jform[repetition][endTime]" type="number" step="1" min="1" class="form-control" value="<?php 
+                    	<td><input name="jform[repetition][endTime]" type="number" step="1" min="1" class="secretary-input" value="<?php 
                         if (isset($this->item->repetition['endTime']))
                         {
                             echo $this->item->repetition['endTime']; }
@@ -128,14 +128,14 @@ $user = \Secretary\Joomla::getUser();
                 	<tr>
                     	<td><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_REPETITION_PERIOD');?></td>
                     	<td>
-                        <input name="jform[repetition][zyklus]" class="form-control" type="number" step="1" min="1" value="<?php if (isset($this->item->repetition['zyklus']))
+                        <input name="jform[repetition][zyklus]" class="secretary-input" type="number" step="1" min="1" value="<?php if (isset($this->item->repetition['zyklus']))
                         {
                             echo $this->item->repetition['zyklus']; }
-                                                                                                                           else
-                                                                                                                           {
+                                                                                                                              else
+                                                                                                                              {
                                                                                                                                                                                                                                echo 1; } ?>" placeholder="Interval" />
                         
-                        <select type="text" name="jform[repetition][type]" class="form-control">
+                        <select type="text" name="jform[repetition][type]" class="secretary-input">
                             <?php
                             $rows = array( 'days' =>"COM_SECRETARY_DAYS", 'weeks' =>"COM_SECRETARY_WEEKS", 'months' =>"COM_SECRETARY_MONTHS" ); $type = array();
                             
@@ -163,10 +163,10 @@ $user = \Secretary\Joomla::getUser();
                         <?php } ?>
                     </div>
                     
-                    <div class="col-md-12">
+                    <div class="secretary-col-12">
                     <hr />
-                        <div class="control-label"><?php echo $this->form->getLabel('text'); ?></div>
-                        <div class="controls"><?php echo $this->form->getInput('text'); ?></div>
+                        <div class="secretary-field-label"><?php echo $this->form->getLabel('text'); ?></div>
+                        <div class="secretary-field-control"><?php echo $this->form->getInput('text'); ?></div>
                     </div>
                     
                 </div>
@@ -175,23 +175,23 @@ $user = \Secretary\Joomla::getUser();
                 
             </div>
             
-            <div class="col-md-3">
-                <div class="row-fluid">
+            <div class="secretary-col-3">
+                <div>
                 
-                    <div class="control-group">
-                        <div class="control-label"><?php echo $this->form->getLabel('upload'); ?></div>
-                        <div class="controls"><?php echo $this->form->getInput('upload'); ?></div>
+                    <div class="secretary-field">
+                        <div class="secretary-field-label"><?php echo $this->form->getLabel('upload'); ?></div>
+                        <div class="secretary-field-control"><?php echo $this->form->getInput('upload'); ?></div>
                     </div>
                     
-                    <div class="control-group">
-                        <div class="control-label"><?php echo $this->form->getLabel('state'); ?></div>
-                        <div class="controls select-arrow"><?php echo $this->form->getInput('state'); ?></div>
+                    <div class="secretary-field">
+                        <div class="secretary-field-label"><?php echo $this->form->getLabel('state'); ?></div>
+                        <div class="secretary-field-control select-arrow"><?php echo $this->form->getInput('state'); ?></div>
                     </div>
                     
-                    <div class="control-group">
-                        <div class="control-label"><?php echo $this->form->getLabel('calctime'); ?></div>
-                        <div class="controls">
-                            <div class="secretary-input-group clearfix">
+                    <div class="secretary-field">
+                        <div class="secretary-field-label"><?php echo $this->form->getLabel('calctime'); ?></div>
+                        <div class="secretary-field-control">
+                            <div class="secretary-input-group">
                                 <div class="secretary-input-group-left">
 								<?php echo $this->form->getInput('calctime'); ?>
                                 </div>
@@ -200,10 +200,10 @@ $user = \Secretary\Joomla::getUser();
                         </div>
                     </div>
                     
-                    <div class="control-group">
-                        <div class="control-label"><?php echo $this->form->getLabel('progress'); ?></div>
-                        <div class="controls">
-                            <div class="secretary-input-group clearfix">
+                    <div class="secretary-field">
+                        <div class="secretary-field-label"><?php echo $this->form->getLabel('progress'); ?></div>
+                        <div class="secretary-field-control">
+                            <div class="secretary-input-group">
                                 <div class="secretary-input-group-left">
 								<?php echo $this->form->getInput('progress'); ?>
                                 </div>
@@ -219,11 +219,11 @@ $user = \Secretary\Joomla::getUser();
     
     </div>
     
-    <div class="tab-pane" id="details">
+    <div class="secretary-tab-panel" id="details">
         <h3><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FIELDS'); ?></h3>
         
         <div class="fields-items"></div>
-        <div class="field-add-container clearfix">
+        <div class="field-add-container">
             <?php echo Secretary\HTML::_('datafields.listOptions', $extension ); ?>
             <div id="field-add" counter="<?php echo 0 + $this->datafields['count']; ?>"><span class="fa fa-plus"></span> <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NEW'); ?></div>
         </div>
@@ -232,7 +232,7 @@ $user = \Secretary\Joomla::getUser();
     <?php if ($user->authorise('core.admin', 'com_secretary'))
     {
         ?>
-        <div class="tab-pane" id="permission">
+        <div class="secretary-tab-panel" id="permission">
             <fieldset>
                 <?php echo $this->form->getInput('rules'); ?>
             </fieldset>

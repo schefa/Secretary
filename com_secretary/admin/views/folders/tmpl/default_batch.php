@@ -12,7 +12,6 @@ defined('_JEXEC') or die;
 Joomla\CMS\Factory::getApplication()->getDocument()->getWebAssetManager()
     ->useScript('joomla.dialog-autocreate');
 
-//JHtml::_('formbehavior.chosen', 'select');
 
 $options = array(
 	\Joomla\CMS\HTML\HTMLHelper::_('select.option', 'c', \Joomla\CMS\Language\Text::_('JLIB_HTML_BATCH_COPY')),
@@ -23,48 +22,50 @@ $extension	= $this->escape($this->state->get('filter.extension'));
 ?>
 <template id="secretary-batch-dialog">
 	<div class="secretary-modal-top">
-		<button type="button" class="close" onclick="this.closest('joomla-dialog').close();">x</button>
+		<button type="button" class="secretary-modal-close" onclick="this.closest('joomla-dialog').close();">x</button>
 		<h3><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CATEGORIES_BATCH_OPTIONS');?></h3>
 	</div>
 
-    <div class="secretary-modal-content fullwidth">
+    <div class="secretary-modal-content">
+        <div class="secretary-columns">
         
-        <div class="col-md-6">
-            <div class="control-group">
-                <label id="batch-choose-action-lbl" for="batch-states" class="control-label">
-                    <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_STATUS'); ?>
-                </label>
+            <div class="secretary-col-6">
+                <div class="secretary-field">
+                    <label id="batch-choose-action-lbl" for="batch-states" class="secretary-field-label">
+                        <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_STATUS'); ?>
+                    </label>
                 
-                <select name="batch[states]" class="inputbox" id="batch-states">
-                    <option value=""><?php echo \Joomla\CMS\Language\Text::_('JSELECT') ?></option>
-                    <?php echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', $this->states );?>
-                </select>
+                    <select name="batch[states]" id="batch-states">
+                        <option value=""><?php echo \Joomla\CMS\Language\Text::_('JSELECT') ?></option>
+                        <?php echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', $this->states );?>
+                    </select>
+                </div>
             </div>
-        </div>
         
-		<?php echo Secretary\HTML::_('datafields.item'); ?>
-		<div class="col-md-6">
-			<h4><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_BATCH_REMOVE_FIELD'); ?></h4>
-			<div class=" select-arrow-control">
-    			<span class="select-label"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TITLE'); ?></span>
-    			<input type="text" name="batch[removefield]" value="" />
-			</div>
-			<h4><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_BATCH_ADD_FIELD'); ?></h4>
-            <div class="fields-items"></div>
-            <div class="field-add-container clearfix">
-                <?php echo Secretary\HTML::_('datafields.listOptions', 'folders' ); ?>
-                <div id="field-add" counter="0"><span class="fa fa-plus"></span> <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NEW'); ?></div>
-            </div>
-		</div>
+    		<?php echo Secretary\HTML::_('datafields.item'); ?>
+    		<div class="secretary-col-6">
+    			<h4><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_BATCH_REMOVE_FIELD'); ?></h4>
+    			<div class=" select-arrow-control">
+        			<span class="select-label"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TITLE'); ?></span>
+        			<input type="text" name="batch[removefield]" value="" />
+    			</div>
+    			<h4><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_BATCH_ADD_FIELD'); ?></h4>
+                <div class="fields-items"></div>
+                <div class="field-add-container">
+                    <?php echo Secretary\HTML::_('datafields.listOptions', 'folders' ); ?>
+                    <div id="field-add" counter="0"><span class="fa fa-plus"></span> <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NEW'); ?></div>
+                </div>
+    		</div>
         
-        <script type="text/javascript">Secretary.printFields( [] );</script>
+            <script type="text/javascript">Secretary.printFields( [] );</script>
 
+        </div>
     </div>
     <div class="secretary-modal-bottom">
-            <button class="btn" type="button" onclick="document.getElementById('batch-folder-id').value='';document.getElementById('batch-access').value='';document.getElementById('batch-language-id').value='';this.closest('joomla-dialog').close();">
+            <button class="secretary-btn" type="button" onclick="document.getElementById('batch-folder-id').value='';document.getElementById('batch-access').value='';document.getElementById('batch-language-id').value='';this.closest('joomla-dialog').close();">
                 <?php echo \Joomla\CMS\Language\Text::_('JCANCEL'); ?>
             </button>
-            <button class="btn btn-primary" type="submit" onclick="Joomla.submitbutton('folder.batch');">
+            <button class="secretary-btn secretary-btn-primary" type="submit" onclick="Joomla.submitbutton('folder.batch');">
                 <?php echo \Joomla\CMS\Language\Text::_('JGLOBAL_BATCH_PROCESS'); ?>
             </button>
         </div>

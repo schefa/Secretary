@@ -23,7 +23,7 @@ $this->document->addScript(SECRETARY_MEDIA_PATH.'/js/secretary.charts.js?'.time(
 <div id="section-to-print">
     
     <div class="print-toolbar">
-        <div id="pop-print" class="btn hidden-print">
+        <div id="pop-print" class="secretary-btn secretary-hide-print">
         	<a onclick="window.print();return false;" href="#"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRINT'); ?></a>
         </div>
     </div>

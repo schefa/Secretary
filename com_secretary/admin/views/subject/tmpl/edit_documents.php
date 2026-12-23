@@ -7,7 +7,7 @@
 
 defined('_JEXEC') or die; 
 ?>
-<div class="container-fluid">
+<div>
 
 <div style="width:200px"> 
 <?php echo Secretary\HTML::_('documents.summary', $this->item->documents_summary['data'], $this->item->documents_summary['totat_amount']); ?>
@@ -15,7 +15,7 @@ defined('_JEXEC') or die;
 <hr />
 
 <div class="secretary-responsive">
-<table class="table table-hover">
+<table class="secretary-table secretary-table-hover">
     <thead>
         <tr>
             <td></td>
@@ -46,13 +46,13 @@ defined('_JEXEC') or die;
             <?php if ($item->template > 0)
             {
                 ?>
-                <a class="hasTooltip" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SHOW'); ?>" title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SHOW'); ?>" href="<?php echo Secretary\Route::create('document', array('id' => $item->id)); ?>"><i class="fa fa-newspaper-o"></i></a>
+                <a title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SHOW'); ?>" href="<?php echo Secretary\Route::create('document', array('id' => $item->id)); ?>"><i class="fa fa-newspaper-o"></i></a>
                  
 				<?php if (COM_SECRETARY_PDF)
 				{
                     ?>
                     <?php $href = Secretary\Route::create('document', array('id' => $item->id, 'format' => 'pdf')); ?>
-				<a class="hasTooltip printpdf" data-joomla-dialog='{"popupType": "iframe", "src": "<?php echo $href; ?>"}' data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PDF_PREVIEW') ; ?>"><img src="<?php echo SECRETARY_MEDIA_PATH; ?>/images/pdf-20.png" /></a>
+				<a class="printpdf" data-joomla-dialog='{"popupType": "iframe", "src": "<?php echo $href; ?>"}' title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PDF_PREVIEW') ; ?>"><img src="<?php echo SECRETARY_MEDIA_PATH; ?>/images/pdf-20.png" /></a>
 				<?php } ?>
 				            
 			<?php } ?>

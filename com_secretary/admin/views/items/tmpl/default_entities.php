@@ -13,17 +13,17 @@ $canCheckin	= $user->authorise('core.manage', 'com_secretary');
 ?>
 
 <div class="secretary-responsive">
-<table class="table table-hover" id="entriesList">
+<table class="secretary-table secretary-table-hover" id="entriesList">
     <thead>
         <tr>
         
-            <th width="1%" class="hidden-phone">
+            <th width="1%" class="secretary-hide-phone">
             <?php echo Secretary\HTML::_('status.checkall'); ?><span class="lbl"></span>
             </th>
-            <th class='left'>
+            <th>
             <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort',  'COM_SECRETARY_ENTITY_SHORT', 'a.title', $this->state->get('list.direction'), $this->state->get('list.ordering')); ?>
             </th>
-            <th class='left'>
+            <th>
             <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort',  'COM_SECRETARY_ENTITY_LONG', 'a.description', $this->state->get('list.direction'), $this->state->get('list.ordering')); ?>
             </th>
         
@@ -35,7 +35,7 @@ $canCheckin	= $user->authorise('core.manage', 'com_secretary');
         ?>
         <tr class="row<?php echo $i % 2; ?>">
             
-            <td class="center hidden-phone">
+            <td class="secretary-text-center secretary-hide-phone">
                 <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.id', $i, $item->id); ?>
                 <span class="lbl"></span>
             </td>
@@ -43,7 +43,7 @@ $canCheckin	= $user->authorise('core.manage', 'com_secretary');
                 <?php if ($canCheckin)
                 {
                     ?>
-                    <a class="hasTooltip" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CLICK_TO_EDIT'); ?>"  href="<?php echo \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&view=item&layout=edit&id='.(int) $item->id .'&extension='.$this->extension ); ?>">
+                    <a title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CLICK_TO_EDIT'); ?>"  href="<?php echo \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&view=item&layout=edit&id='.(int) $item->id .'&extension='.$this->extension ); ?>">
                     <?php echo \Joomla\CMS\Language\Text::_($item->title); ?></a>
                 <?php }
                 else
@@ -61,7 +61,7 @@ $canCheckin	= $user->authorise('core.manage', 'com_secretary');
 </table>
 </div>
 <div class="secretary-list-footer">
-    <?php echo $this->pagination->getListFooter(); ?>
+    <?php echo Secretary\HTML::_('pagination.footer', $this->pagination); ?>
     <div class="secretary-list-footer-controls">
         <label for="limit"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_LIMIT'); ?></label>
         <?php echo $this->pagination->getLimitBox(); ?>

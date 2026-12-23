@@ -62,7 +62,7 @@ class SecretaryViewTemplate extends \Joomla\CMS\MVC\View\HtmlView
 
 		if ( !$show)
 		{
-		    echo '<div class="alert alert-danger">'. \Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR').'</div>'; return false;
+		    echo '<div class="secretary-message secretary-message-danger">'. \Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR').'</div>'; return false;
 		}
         elseif (count(($errors = $this->get('Errors')) ?? []))
 		{
@@ -84,7 +84,6 @@ class SecretaryViewTemplate extends \Joomla\CMS\MVC\View\HtmlView
         
 		$this->getJS();
 
-		\Joomla\CMS\HTML\HTMLHelper::_('bootstrap.tab');
 
 		parent::display($tpl);
 	}
@@ -97,8 +96,8 @@ class SecretaryViewTemplate extends \Joomla\CMS\MVC\View\HtmlView
 		// If not checked out, can save the item.
 		if (!$this->checkedOut && ($this->canDo->get('core.edit')||($this->canDo->get('core.create'))))
 		{
-			echo Secretary\Navigation::ToolbarItem('template.apply', 'COM_SECRETARY_TOOLBAR_APPLY', false, 'primary');
-			echo Secretary\Navigation::ToolbarItem('template.save', 'COM_SECRETARY_TOOLBAR_SAVE', false, 'primary');
+			echo Secretary\Navigation::ToolbarItem('template.apply', 'COM_SECRETARY_TOOLBAR_APPLY', false, 'secretary-btn-primary');
+			echo Secretary\Navigation::ToolbarItem('template.save', 'COM_SECRETARY_TOOLBAR_SAVE', false, 'secretary-btn-primary');
 		}
 		
         if (!$this->checkedOut && ($this->canDo->get('core.create')))

@@ -24,10 +24,10 @@ test("the postcode summary shows its counts and lists the contacts without a pos
 
     // The counts were white on nothing
     const entry = summary.locator("li", { hasText: "No postcode" });
-    await expect(entry.locator(".badge")).toHaveText("2");
-    expect(await entry.locator(".badge").evaluate((badge) => getComputedStyle(badge).backgroundColor)).not.toBe(
-        "rgba(0, 0, 0, 0)",
-    );
+    await expect(entry.locator(".secretary-badge")).toHaveText("2");
+    expect(
+        await entry.locator(".secretary-badge").evaluate((badge) => getComputedStyle(badge).backgroundColor),
+    ).not.toBe("rgba(0, 0, 0, 0)");
 
     await Promise.all([page.waitForNavigation(), entry.locator("a").click()]);
     expect(await listed()).toEqual(without);

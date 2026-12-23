@@ -309,7 +309,7 @@ class SecretaryModelTimes extends \Joomla\CMS\MVC\Model\ListModel
 				
                 if ($item->extension == 'locations_products' || $item->extension == 'locations_subjects')
 				{
-                    $item->additionalTitle = '<a href="index.php?option=com_secretary&task=time.add&extension=' . $item->extension . '&pid=' . $item->id . '" class="secretary-time-title-add hasTooltip btn btn-small" title="' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_PROJECT_NEW_TASK') . '"><i class="fa fa-plus"></i></a>';
+                    $item->additionalTitle = '<a href="index.php?option=com_secretary&task=time.add&extension=' . $item->extension . '&pid=' . $item->id . '" class="secretary-time-title-add secretary-btn secretary-btn-small" title="' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_PROJECT_NEW_TASK') . '"><i class="fa fa-plus"></i></a>';
                     $item->timeColor = '';
                 }
                 elseif ($item->extension == 'projects')
@@ -319,12 +319,12 @@ class SecretaryModelTimes extends \Joomla\CMS\MVC\Model\ListModel
 
                     if ($user->authorise('core.create', 'com_secretary.time'))
                             {
-                        $item->additionalTitle .= '<a href="index.php?option=com_secretary&task=time.add&extension=tasks&pid=' . $item->time_id . '" class="secretary-time-title-add hasTooltip btn btn-small" title="' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_PROJECT_NEW_TASK') . '"><i class="fa fa-plus"></i></a>';
+                        $item->additionalTitle .= '<a href="index.php?option=com_secretary&task=time.add&extension=tasks&pid=' . $item->time_id . '" class="secretary-time-title-add secretary-btn secretary-btn-small" title="' . \Joomla\CMS\Language\Text::_('COM_SECRETARY_PROJECT_NEW_TASK') . '"><i class="fa fa-plus"></i></a>';
                     }
-                    $item->additionalTitle .= '<div class="btn-group pull-right">
-                        <div class="btn"><i class="fa fa-clock-o"></i>
+                    $item->additionalTitle .= '<div class="secretary-btn-group secretary-push-end">
+                        <div class="secretary-btn"><i class="fa fa-clock-o"></i>
                         </div>
-                        <div class="btn">' . \Secretary\Helpers\Times::secondsToWorktime($item->worktime, 'h') . '</div>
+                        <div class="secretary-btn">' . \Secretary\Helpers\Times::secondsToWorktime($item->worktime, 'h') . '</div>
                     </div>';
 
                     $countSubTasks[$item->time_id] = $item->tasks_count;

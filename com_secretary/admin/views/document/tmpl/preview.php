@@ -53,7 +53,7 @@ html body {
     {
         // In a dialog this button moves into its header, left of the close button
         ?>
-    <button type="button" class="btn btn-primary btn-sm" data-secretary-print data-dialog-header-button><span class="fa fa-print" aria-hidden="true"></span> <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRINT'); ?></button>
+    <button type="button" class="secretary-btn secretary-btn-primary secretary-btn-small" data-secretary-print data-dialog-header-button><span class="fa fa-print" aria-hidden="true"></span> <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRINT'); ?></button>
     <?php } ?>
 </div>
 
@@ -73,7 +73,7 @@ html body {
     <?php }
     else
     {
-        echo '<div class="alert alert-warning">'. \Joomla\CMS\Language\Text::_('COM_SECRETARY_EMAIL_NOTEMPLATE'). '</div>'; } ?>
+        echo '<div class="secretary-message secretary-message-warning">'. \Joomla\CMS\Language\Text::_('COM_SECRETARY_EMAIL_NOTEMPLATE'). '</div>'; } ?>
 
     </div>
 </div>

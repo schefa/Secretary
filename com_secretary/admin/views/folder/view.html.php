@@ -87,15 +87,14 @@ class SecretaryViewFolder extends \Joomla\CMS\MVC\View\HtmlView
 		if ($this->item->extension == 'documents')
 		{
 			$this->productUsageOption	=	\Joomla\CMS\Form\FormHelper::loadFieldType('productUsage', false)->getList($this->item->productUsage);
-			$this->emailtemplates	   =	\Joomla\CMS\Form\FormHelper::loadFieldType('templates', false)->getList($this->item->emailtemplate, 'jform[fields][emailtemplate]', 'fullwidth');
+			$this->emailtemplates	   =	\Joomla\CMS\Form\FormHelper::loadFieldType('templates', false)->getList($this->item->emailtemplate, 'jform[fields][emailtemplate]', 'secretary-input');
 		}
 
 		if (in_array($this->item->extension, array('documents', 'subjects', 'products')))
 		{
-			$this->itemtemplates		=	\Joomla\CMS\Form\FormHelper::loadFieldType('templates', false)->getList($this->item->template, 'jform[fields][template]', 'fullwidth', array($this->item->extension));
+			$this->itemtemplates		=	\Joomla\CMS\Form\FormHelper::loadFieldType('templates', false)->getList($this->item->template, 'jform[fields][template]', 'secretary-input', array($this->item->extension));
 		}
 
-		\Joomla\CMS\HTML\HTMLHelper::_('bootstrap.tab');
 		parent::display($tpl);
 	}
 
@@ -114,16 +113,16 @@ class SecretaryViewFolder extends \Joomla\CMS\MVC\View\HtmlView
 		// For new records, check the create permission.
 		if (!$this->checkedOut && ($this->canDo->get('core.edit') || ($this->canDo->get('core.create'))))
 		{
-			echo Secretary\Navigation::ToolbarItem('folder.apply', 'COM_SECRETARY_TOOLBAR_APPLY', false, 'primary');
-			echo Secretary\Navigation::ToolbarItem('folder.save', 'COM_SECRETARY_TOOLBAR_SAVE', false, 'primary');
+			echo Secretary\Navigation::ToolbarItem('folder.apply', 'COM_SECRETARY_TOOLBAR_APPLY', false, 'secretary-btn-primary');
+			echo Secretary\Navigation::ToolbarItem('folder.save', 'COM_SECRETARY_TOOLBAR_SAVE', false, 'secretary-btn-primary');
 			echo Secretary\Navigation::ToolbarItem('folder.save2new', 'COM_SECRETARY_TOOLBAR_SAVE_AND_NEW', false);
 		}
 
 		// If not checked out, can save the item.
 		elseif (!$this->checkedOut && ($this->canDo->get('core.edit') || ($this->canDo->get('core.edit.own') && $this->item->created_by == $user->id)))
 		{
-			echo Secretary\Navigation::ToolbarItem('folder.apply', 'COM_SECRETARY_TOOLBAR_APPLY', false, 'primary');
-			echo Secretary\Navigation::ToolbarItem('folder.save', 'COM_SECRETARY_TOOLBAR_SAVE', false, 'primary');
+			echo Secretary\Navigation::ToolbarItem('folder.apply', 'COM_SECRETARY_TOOLBAR_APPLY', false, 'secretary-btn-primary');
+			echo Secretary\Navigation::ToolbarItem('folder.save', 'COM_SECRETARY_TOOLBAR_SAVE', false, 'secretary-btn-primary');
 			
             if ($this->canDo->get('core.create'))
 			{

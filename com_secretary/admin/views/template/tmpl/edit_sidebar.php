@@ -9,7 +9,7 @@ defined('_JEXEC') or die;
 
 ?>
 
-<div class="form-group">
+<div class="secretary-margin-bottom">
     <div class="secretary-template-format">
     	<select name="jform[format]" id="secretary_format" />
         <?php
@@ -57,25 +57,25 @@ defined('_JEXEC') or die;
     <h4><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_RESOLUTION'); ?></h4>
     
     <label>dpi</label>
-    <div class="btn-group secretary-choices secretary-template-dpi">
+    <div class="secretary-btn-group secretary-choices secretary-template-dpi">
         <?php
         foreach ($this->item->dim->dpis as $dpi)
         {
             $class = ($dpi == $this->item->dpi) ? ' active' : '';
-            echo '<div class="btn'.$class.'">'.$dpi.'</div>'; 
+            echo '<div class="secretary-btn'.$class.'">'.$dpi.'</div>'; 
         }
         ?>
     </div>
 	<div class="secretary-designer-hr"></div>
-    <div class="add-box btn btn-primary" data-type="textarea"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TEMPLATE_DESIGNER_ADD_BOX'); ?></div>
+    <div class="add-box secretary-btn secretary-btn-primary" data-type="textarea"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TEMPLATE_DESIGNER_ADD_BOX'); ?></div>
 	<div class="secretary-designer-hr"></div>
 	
 <div class="secretary-designer-fields-desc"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TEMPLATE_DESIGNER_MOVE_FIELDS'); ?></div>
 </div>
     
-<div class="form-group">
+<div class="secretary-margin-bottom">
     <h4><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FIELDS'); ?></h4>
-    <div class="nav">
+    <div class="secretary-drag-fields">
         <div class="secretary-drag-field"><div class="box-text">{logo}</div></div>
         <div class="secretary-drag-field"><div class="box-text">{business-title}</div></div>
         <div class="secretary-drag-field"><div class="box-text">{address}</div></div>
@@ -83,7 +83,7 @@ defined('_JEXEC') or die;
         <div class="secretary-drag-field"><div class="box-text">{taxvalue}</div></div> 
     </div>
     <h4><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_USER_CONTACT'); ?></h4>
-    <div class="nav">
+    <div class="secretary-drag-fields">
         <div><div class="secretary-desc"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_USER_CONTACT_DESC') ?></div></div>
         <div class="secretary-drag-field"><div class="box-text">{user-name}</div></div>
         <div class="secretary-drag-field"><div class="box-text">{createdby-gender}</div></div>
@@ -99,7 +99,7 @@ defined('_JEXEC') or die;
         <div class="secretary-drag-field"><div class="box-text">{createdby-upload}</div></div>
 		<div class="secretary-drag-field"><div class="box-text">{createdby-category-title}</div></div>
     </div>
-    <div class="nav">
+    <div class="secretary-drag-fields">
     <?php
     if (!empty($this->item->fields))
     {
@@ -131,9 +131,9 @@ defined('_JEXEC') or die;
 <?php if ($this->item->extension === 'documents' || $this->item->extension === 'subjects')
 {
     ?>
-<div class="form-group">
+<div class="secretary-margin-bottom">
     <h4><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECT'); ?></h4>
-    <div class="nav">
+    <div class="secretary-drag-fields">
         <div class="secretary-drag-field"><div class="box-text">{contact-gender}</div></div>
         <div class="secretary-drag-field"><div class="box-text">{contact-firstname}</div></div>
         <div class="secretary-drag-field"><div class="box-text">{contact-lastname}</div></div>
@@ -153,9 +153,9 @@ defined('_JEXEC') or die;
 elseif ($this->item->extension === 'products')
 {
     ?>
-<div class="form-group">
+<div class="secretary-margin-bottom">
     <h4><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PRODUCT'); ?></h4>
-    <div class="nav">
+    <div class="secretary-drag-fields">
         <div class="secretary-drag-field"><div class="box-text">{product-nr}</div></div>
         <div class="secretary-drag-field"><div class="box-text">{product-title}</div></div>
         <div class="secretary-drag-field"><div class="box-text">{product-description}</div></div>
@@ -174,9 +174,9 @@ elseif ($this->item->extension === 'products')
 <?php if ($this->item->extension === 'documents')
 {
     ?>
-    <div class="form-group">
+    <div class="secretary-margin-bottom">
         <h4><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_DOCUMENT'); ?></h4>
-        <div class="nav">
+        <div class="secretary-drag-fields">
             <div class="secretary-drag-field"><div class="box-text">{document-title}</div></div>
             <div class="secretary-drag-field"><div class="box-text">{title}</div></div>
             <div class="secretary-drag-field"><div class="box-text">{created}</div></div>
@@ -195,9 +195,9 @@ elseif ($this->item->extension === 'products')
             <div class="secretary-drag-field"><div class="box-text">{taxtotal_end}</div></div>
         </div>
     </div>
-    <div class="form-group">
+    <div class="secretary-margin-bottom">
         <h4 class="secretary-drag-fields-items"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_DOCUMENT') .' - '. \Joomla\CMS\Language\Text::_('COM_SECRETARY_LIST'); ?></h4>
-        <div class="nav">
+        <div class="secretary-drag-fields">
             <div class="secretary-drag-field"><div class="box-text">{item_start}</div></div>
             <div class="secretary-drag-field"><div class="box-text">{item_nr}</div></div>
             <div class="secretary-drag-field"><div class="box-text">{item_quantity}</div></div>
@@ -222,8 +222,8 @@ elseif ($this->item->extension === 'products')
     </div>
 <?php } ?>
 
-<div class="form-group">
-    <div class="nav">
+<div class="secretary-margin-bottom">
+    <div class="secretary-drag-fields">
         <div class="secretary-drag-field"><div class="box-text">{PAGENO}</div></div>
     </div>
 </div>

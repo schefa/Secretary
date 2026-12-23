@@ -9,7 +9,7 @@
             window.location.href = url;
         });
 
-        $('.center input[type=\"checkbox\"]').click(function () {
+        $('[data-extension] > input[type="checkbox"]').click(function () {
             if ($(this).prop("checked")) {
                 var extension = $(this).parent().data("extension");
                 $("#extension").val(extension);

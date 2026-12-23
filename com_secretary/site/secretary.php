@@ -66,7 +66,7 @@ if (true === boolval($canSee))
 }
 else
 {
-    echo '<div class="alert alert-danger">' . \Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR') . '</div>';
+    echo '<div class="secretary-message secretary-message-danger">' . \Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR') . '</div>';
     
     return false;
 }

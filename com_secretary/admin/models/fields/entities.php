@@ -21,7 +21,7 @@ class JFormFieldEntities extends \Joomla\CMS\Form\Field\ListField
 		
         if ($params->get('entitySelect') != 1)
 		{
-			$html = '<input id="' . $this->id . '_entity" type="text" class="fullwidth" name="' . $this->name . '" value="' . $this->value . '" />';
+			$html = '<input id="' . $this->id . '_entity" type="text" class="secretary-input" name="' . $this->name . '" value="' . $this->value . '" />';
 		}
         else
 		{
@@ -35,7 +35,7 @@ class JFormFieldEntities extends \Joomla\CMS\Form\Field\ListField
             }
 
 			$html = '<div class="select-arrow select-arrow-white">'
-				. '<select name="' . $this->name . '" id="' . $this->id . '" class="form-control entity-select">'
+				. '<select name="' . $this->name . '" id="' . $this->id . '" class="secretary-input entity-select">'
 				. \Joomla\CMS\HTML\HTMLHelper::_('select.options', $options, 'value', 'text', $this->value)
 				. '</select></div>';
 		}
@@ -75,7 +75,7 @@ class JFormFieldEntities extends \Joomla\CMS\Form\Field\ListField
 	public function getList($default = 0, $name = 'jform[items][##counter##][entity]')
 	{
 		$html = $this->getOptions();
-		$result = '<select name="' . $name . '" id="jform_items_entity" class="form-control entity-select">' . \Joomla\CMS\HTML\HTMLHelper::_('select.options', $html, 'value', 'text') . '</select>';
+		$result = '<select name="' . $name . '" id="jform_items_entity" class="secretary-input entity-select">' . \Joomla\CMS\HTML\HTMLHelper::_('select.options', $html, 'value', 'text') . '</select>';
 		
         return $result;
 	}

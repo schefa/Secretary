@@ -88,6 +88,8 @@ class SecretaryController extends BaseController
                 else
 				{
 					// Display everything
+					echo '<div class="secretary-layout">';
+
 					if ($app->isClient('administrator') && !($view == 'template' && $layout == 'edit'))
 					{
 						echo Secretary\Navigation::getSidebar();
@@ -103,7 +105,7 @@ class SecretaryController extends BaseController
 					parent::display($cachable, $urlparams);
 
 					echo \Secretary\HTML::_('layout.footer', $app->isClient('administrator'));
-					echo '</div>';
+					echo '</div></div>';
 				}
 			}
             else
@@ -113,7 +115,7 @@ class SecretaryController extends BaseController
 		}
         else
 		{
-			echo '<div class="alert alert-danger">' . Text::_('JERROR_ALERTNOAUTHOR') . '</div>';
+			echo '<div class="secretary-message secretary-message-danger">' . Text::_('JERROR_ALERTNOAUTHOR') . '</div>';
 			
             return false;
 		}

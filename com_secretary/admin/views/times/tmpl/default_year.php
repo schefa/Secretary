@@ -8,7 +8,7 @@
 defined('_JEXEC') or die;
 ?>
 
-<div class="fullwidth">
+<div>
 	
 <?php for ( $x = 1; $x <= 12; $x++)
 {
@@ -17,10 +17,10 @@ defined('_JEXEC') or die;
 	<?php if ( $x == 1 || $x == 4 || $x == 7 || $x == 10 )
 	{
         ?>
-		<div class="row-fluid">
+		<div class="secretary-columns">
 	<?php } ?>
 	
-		<div class="col-md-4">
+		<div class="secretary-col-4">
 			<?php echo $this->months[$x]; ?>
 		</div>
 	

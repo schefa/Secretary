@@ -11,37 +11,37 @@ defined('_JEXEC') or die;
 <div class="secretary-main-container">
 <div class="secretary-main-area entry-default">
 
-    <div class="form-horizontal">
+    <div>
 
-        <div class="secretary-toolbar fullwidth">
+        <div class="secretary-toolbar">
             <div class="secretary-title">
     			<span><a href="<?php echo Secretary\Route::create('subjects'); ?>"> <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECTS'); ?></a>&nbsp;<i class="fa fa-angle-right"></i>&nbsp;</span>
            		<span><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECT'); ?></span>
-                        
-				<?php if ($this->checkedOut == false && (\Secretary\Helpers\Access::edit('subject',$this->item->id,$this->item->created_by)))
-				{
-                    ?>
-                <a class="btn btn-primary" href="index.php?option=com_secretary&task=subject.edit&id=<?php echo $this->item->id;?>&catid=<?php echo $this->item->catid;?>"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_EDIT'); ?></a>
-                <?php } ?>
-           	</div>
+            </div>
+                    
+			<?php if ($this->checkedOut == false && (\Secretary\Helpers\Access::edit('subject',$this->item->id,$this->item->created_by)))
+			{
+                ?>
+            <a class="secretary-btn secretary-btn-primary" href="index.php?option=com_secretary&task=subject.edit&id=<?php echo $this->item->id;?>&catid=<?php echo $this->item->catid;?>"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TOOLBAR_EDIT'); ?></a>
+            <?php } ?>
         </div>
                 
-        <ul class="nav nav-tabs fullwidth" id="myTab" role="tablist">
-            <li class="nav-item"><a href="#home" role="tab" data-bs-toggle="tab" class="nav-link active"><?php echo \Joomla\CMS\Language\Text::_('JDETAILS', true); ?></a></li>
-            <li class="nav-item"><a href="#documents" role="tab" data-bs-toggle="tab" class="nav-link"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_DOCUMENTS', true); ?></a></li>
-            <li class="nav-item"><a href="#projects" role="tab" data-bs-toggle="tab" class="nav-link"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PROJECTS', true); ?></a></li>
+        <ul class="secretary-tabs" role="tablist">
+            <li><a href="#home" role="tab" class="secretary-tab active"><?php echo \Joomla\CMS\Language\Text::_('JDETAILS', true); ?></a></li>
+            <li><a href="#documents" role="tab" class="secretary-tab"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_DOCUMENTS', true); ?></a></li>
+            <li><a href="#projects" role="tab" class="secretary-tab"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PROJECTS', true); ?></a></li>
         </ul>
                 
-        <div class="tab-content">
+        <div class="secretary-tab-panels">
         
-            <div class="tab-pane active" id="home">
+            <div class="secretary-tab-panel active" id="home">
              
-                <div class="row-fluid form-horizontal">
+                <div class="secretary-columns">
     
-                    <div class="col-md-6 form-horizontal">
-                        <div class="control-group">
-                            <div class="control-label"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CATEGORY'); ?></div>
-                            <div class="controls">
+                    <div class="secretary-col-6">
+                        <div class="secretary-field">
+                            <div class="secretary-field-label"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CATEGORY'); ?></div>
+                            <div class="secretary-field-control">
                             <?php if (isset($this->item->catid))
                             {
                                 $catTitle = Secretary\Database::getQuery('folders', $this->item->catid,'id','title','loadResult'); 
@@ -51,47 +51,47 @@ defined('_JEXEC') or die;
                             </div>
                         </div>
                         <hr />
-                        <div class="control-group">
-                            <div class="control-label"><?php echo $this->form->getLabel('gender'); ?></div>
-                            <div class="controls"><?php echo Secretary\Utilities::getGender($this->item->gender); ?></div>
+                        <div class="secretary-field">
+                            <div class="secretary-field-label"><?php echo $this->form->getLabel('gender'); ?></div>
+                            <div class="secretary-field-control"><?php echo Secretary\Utilities::getGender($this->item->gender); ?></div>
                         </div>
-                        <div class="control-group">
-                            <div class="control-label"><?php echo $this->form->getLabel('firstname'); ?></div>
-                            <div class="controls"><?php echo \Secretary\Utilities\Text::html($this->item->firstname); ?></div>
+                        <div class="secretary-field">
+                            <div class="secretary-field-label"><?php echo $this->form->getLabel('firstname'); ?></div>
+                            <div class="secretary-field-control"><?php echo \Secretary\Utilities\Text::html($this->item->firstname); ?></div>
                         </div>
-                        <div class="control-group">
-                            <div class="control-label"><?php echo $this->form->getLabel('lastname'); ?></div>
-                            <div class="controls"><?php echo \Secretary\Utilities\Text::html($this->item->lastname); ?></div>
+                        <div class="secretary-field">
+                            <div class="secretary-field-label"><?php echo $this->form->getLabel('lastname'); ?></div>
+                            <div class="secretary-field-control"><?php echo \Secretary\Utilities\Text::html($this->item->lastname); ?></div>
                         </div>
-                        <div class="control-group">
-                            <div class="control-label"><?php echo $this->form->getLabel('street'); ?></div>
-                            <div class="controls"><?php echo \Secretary\Utilities\Text::html($this->item->street); ?></div>
+                        <div class="secretary-field">
+                            <div class="secretary-field-label"><?php echo $this->form->getLabel('street'); ?></div>
+                            <div class="secretary-field-control"><?php echo \Secretary\Utilities\Text::html($this->item->street); ?></div>
                         </div>
-                        <div class="control-group">
-                            <div class="control-label"><?php echo $this->form->getLabel('zip'); ?></div>
-                            <div class="controls"><?php echo \Secretary\Utilities\Text::html($this->item->zip); ?></div>
+                        <div class="secretary-field">
+                            <div class="secretary-field-label"><?php echo $this->form->getLabel('zip'); ?></div>
+                            <div class="secretary-field-control"><?php echo \Secretary\Utilities\Text::html($this->item->zip); ?></div>
                         </div>
-                        <div class="control-group">
-                            <div class="control-label"><?php echo $this->form->getLabel('location'); ?></div>
-                            <div class="controls"><?php echo \Secretary\Utilities\Text::html($this->item->location); ?></div>
+                        <div class="secretary-field">
+                            <div class="secretary-field-label"><?php echo $this->form->getLabel('location'); ?></div>
+                            <div class="secretary-field-control"><?php echo \Secretary\Utilities\Text::html($this->item->location); ?></div>
                         </div>
-                        <div class="control-group">
-                            <div class="control-label"><?php echo $this->form->getLabel('email'); ?></div>
-                            <div class="controls"><?php echo \Secretary\Utilities\Text::html($this->item->email); ?></div>
+                        <div class="secretary-field">
+                            <div class="secretary-field-label"><?php echo $this->form->getLabel('email'); ?></div>
+                            <div class="secretary-field-control"><?php echo \Secretary\Utilities\Text::html($this->item->email); ?></div>
                         </div>
-                        <div class="control-group">
-                            <div class="control-label"><?php echo $this->form->getLabel('phone'); ?></div>
-                            <div class="controls"><?php echo \Secretary\Utilities\Text::html($this->item->phone); ?></div>
+                        <div class="secretary-field">
+                            <div class="secretary-field-label"><?php echo $this->form->getLabel('phone'); ?></div>
+                            <div class="secretary-field-control"><?php echo \Secretary\Utilities\Text::html($this->item->phone); ?></div>
                         </div>
                         
                     </div>
                     
-                    <div class="col-md-6">
+                    <div class="secretary-col-6">
                     
                         <?php if (!empty($this->item->id) && !empty($this->documents))
                         {
                             ?>
-                        <div class="control-group">
+                        <div class="secretary-field">
                         
                             <?php $document = \Joomla\CMS\Language\Text::_('COM_SECRETARY_DOCUMENT'); ?>
                             <h3 class="title"><?php echo \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_CREATE_THIS', $document); ?></h3>
@@ -103,10 +103,10 @@ defined('_JEXEC') or die;
                             {
                                 $documents[] = \Joomla\CMS\HTML\HTMLHelper::_('select.option', $document->id, \Joomla\CMS\Language\Text::_($document->title)); }
                             ?>
-                            <select id="add_new_document" data-subject="<?php echo $this->item->id;?>" class="form-control inputbox">
+                            <select id="add_new_document" data-subject="<?php echo $this->item->id;?>" class="secretary-input">
                                 <?php echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', $documents, 'value', 'text');?>
                             </select>
-                            <div id="add_document" class="btn btn-primary"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NEW'); ?></div>
+                            <div id="add_document" class="secretary-btn secretary-btn-primary"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NEW'); ?></div>
                             <script>
                             (function($){
                                 $('#add_document').click(function(){
@@ -127,7 +127,7 @@ defined('_JEXEC') or die;
 							echo '<hr />';
 						}
 						?>
-                        <div class="control-group">
+                        <div class="secretary-field">
                             <h3 class="title title-edit"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CONNECTIONS'); ?></h3>
                             <ul>
                                 <?php
@@ -151,17 +151,17 @@ defined('_JEXEC') or die;
                             </ul>
                         </div>
                         <hr />
-                        <div class="control-group">
-                            <div class="control-label"><?php echo $this->form->getLabel('state'); ?></div>
-                            <div class="controls"><?php echo $this->item->state; ?></div>
+                        <div class="secretary-field">
+                            <div class="secretary-field-label"><?php echo $this->form->getLabel('state'); ?></div>
+                            <div class="secretary-field-control"><?php echo $this->item->state; ?></div>
                         </div>
-                        <div class="control-group">
-                            <div class="control-label"><?php echo $this->form->getLabel('created'); ?></div>
-                            <div class="controls"><?php echo \Joomla\CMS\HTML\HTMLHelper::_('date', ($this->item->created ?? '') ?: 'now', \Joomla\CMS\Language\Text::_('DATE_FORMAT_LC2')); ?></div>
+                        <div class="secretary-field">
+                            <div class="secretary-field-label"><?php echo $this->form->getLabel('created'); ?></div>
+                            <div class="secretary-field-control"><?php echo \Joomla\CMS\HTML\HTMLHelper::_('date', ($this->item->created ?? '') ?: 'now', \Joomla\CMS\Language\Text::_('DATE_FORMAT_LC2')); ?></div>
                         </div>
-                        <div class="control-group">
-                            <div class="control-label"><?php echo $this->form->getLabel('created_by'); ?></div>
-                            <div class="controls"><?php echo \Joomla\CMS\Factory::getUser($this->item->created_by)->username; ?></div>
+                        <div class="secretary-field">
+                            <div class="secretary-field-label"><?php echo $this->form->getLabel('created_by'); ?></div>
+                            <div class="secretary-field-control"><?php echo \Joomla\CMS\Factory::getUser($this->item->created_by)->username; ?></div>
                         </div>
                     </div>
                 
@@ -169,33 +169,31 @@ defined('_JEXEC') or die;
                 
                 <hr />
                 
-                <div class="col-md-12">
-                    <h3><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FIELDS'); ?></h3>
-                    
-                    <div class="fields-items form-horizontal">
-                    <?php if (!empty($this->item->fields) && ($fields = json_decode($this->item->fields, true)))
+                <h3><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FIELDS'); ?></h3>
+                
+                <div class="fields-items">
+                <?php if (!empty($this->item->fields) && ($fields = json_decode($this->item->fields, true)))
+                {
+                    ?>
+                    <?php foreach (array_filter($fields, function ($field) { return isset($field[1], $field[2]); }) as $field)
                     {
                         ?>
-                        <?php foreach (array_filter($fields, function ($field) { return isset($field[1], $field[2]); }) as $field)
-                        {
-                            ?>
 
-                            <div class="control-group">
-                                <div class="control-label"><label><?php echo \Secretary\Utilities\Text::html($field[1]); ?></label></div>
-                                <div class="controls"><?php echo (($field[3] ?? '') === 'html') ? \Secretary\Utilities\Text::formatted($field[2], false) : \Secretary\Utilities\Text::html($field[2]); ?></div>
-                            </div>
+                        <div class="secretary-field">
+                            <div class="secretary-field-label"><label><?php echo \Secretary\Utilities\Text::html($field[1]); ?></label></div>
+                            <div class="secretary-field-control"><?php echo (($field[3] ?? '') === 'html') ? \Secretary\Utilities\Text::formatted($field[2], false) : \Secretary\Utilities\Text::html($field[2]); ?></div>
+                        </div>
 
-                        <?php } ?>
                     <?php } ?>
-                    </div>
-                    
+                <?php } ?>
                 </div>
+                
             
                 <hr />
                 
             </div>
         
-            <div class="tab-pane" id="documents">
+            <div class="secretary-tab-panel" id="documents">
             <?php
             if (!empty($this->item->documents))
             {
@@ -203,12 +201,12 @@ defined('_JEXEC') or die;
             }
             else
             {
-					echo '<div class="alert alert-warning">'.\Joomla\CMS\Language\Text::_('COM_SECRETARY_NONE').'</div>';	
+					echo '<div class="secretary-message secretary-message-warning">'.\Joomla\CMS\Language\Text::_('COM_SECRETARY_NONE').'</div>';	
             }
 			?>
             </div>
 
-            <div class="tab-pane" id="projects">
+            <div class="secretary-tab-panel" id="projects">
             	<?php 
             	if (!empty($this->item->projects))
             	{
@@ -216,7 +214,7 @@ defined('_JEXEC') or die;
             	}
                 else
                 {
-            	    echo '<div class="alert alert-warning">'.\Joomla\CMS\Language\Text::_('COM_SECRETARY_NONE').'</div>';
+            	    echo '<div class="secretary-message secretary-message-warning">'.\Joomla\CMS\Language\Text::_('COM_SECRETARY_NONE').'</div>';
                 }
             	?>
             </div>

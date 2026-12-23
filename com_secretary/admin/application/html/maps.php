@@ -129,7 +129,7 @@ class Maps
 
         $json = json_encode($points, JSON_INVALID_UTF8_SUBSTITUTE);
 
-        return '<div class="secretary-map fullwidth" style="width:100%;height:400px;" data-points="' . htmlspecialchars($json, ENT_QUOTES, 'UTF-8') . '"></div>';
+        return '<div class="secretary-map" style="width:100%;height:400px;" data-points="' . htmlspecialchars($json, ENT_QUOTES, 'UTF-8') . '"></div>';
     }
 
     /**
@@ -148,11 +148,11 @@ class Maps
         // nothing usable to render - show a configuration hint instead of a broken map.
         if (strlen($key) === 0)
         {
-            return '<div class="alert alert-warning">' . Text::_('COM_SECRETARY_GMAPS_MISSING_KEY') . '</div>';
+            return '<div class="secretary-message secretary-message-warning">' . Text::_('COM_SECRETARY_GMAPS_MISSING_KEY') . '</div>';
         }
 
         $html     = array();
-        $html[]   = '<div id="map" class="fullwidth" style="width:100%;height:400px;"></div>';
+        $html[]   = '<div id="map" style="width:100%;height:400px;"></div>';
 
         $html[] =  '<script type="text/javascript">';
 

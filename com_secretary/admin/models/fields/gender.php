@@ -72,7 +72,7 @@ class JFormFieldGender extends \Joomla\CMS\Form\Field\ListField
 		
         if ($options)
 		{
-			return '<select name="' . $name . '" id="' . $id . '" class="form-control inputbox">' . \Joomla\CMS\HTML\HTMLHelper::_('select.options', $options, 'value', 'text', $default) . '</select>';
+			return '<select name="' . $name . '" id="' . $id . '" class="secretary-input">' . \Joomla\CMS\HTML\HTMLHelper::_('select.options', $options, 'value', 'text', $default) . '</select>';
 		}
 		
         return false;

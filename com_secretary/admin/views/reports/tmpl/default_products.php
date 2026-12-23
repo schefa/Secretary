@@ -7,28 +7,20 @@
 
 defined('_JEXEC') or die; 
 ?>    
-    <div class="btn-toolbar-charts fullwidth">
+    <div class="secretary-bar secretary-charts-toolbar">
         <div class="item-stats">
             <div class="subitem">
-                <label class="control-label"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TOTAL');?></label>
-                <div class="controls">
+                <label class="secretary-field-label"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TOTAL');?></label>
+                <div class="secretary-field-control">
                     <strong><?php echo $this->products['total']; ?></strong>
                 </div>
             </div>
         </div>
         
-        <div class="item-stats pull-right">
-            <div class="select-arrow select-arrow-white">
-            <select class="form-control" name="filter_prodStates">
-                <option value=""><?php echo \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_FILTER_SELECT_LABEL_ALL',  \Joomla\CMS\Language\Text::_('COM_SECRETARY_STATUS')); ?></option>
-                <?php echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', $this->prodStates, 'value', 'text', $this->state->get('filter.prodStates'), true);?>
-            </select> 
-            </div> 
-        </div>
 
-        <div class="item-stats pull-right">
+        <div class="item-stats secretary-push-end">
             <div class="select-arrow select-arrow-white">
-            <select class="form-control" name="filter_prodBestseller">
+            <select class="secretary-input" name="filter_prodBestseller">
             <?php  
 			    $prodBestsellerOptions[] = \Joomla\CMS\HTML\HTMLHelper::_('select.option', 5,'- '.\Joomla\CMS\Language\Text::_('COM_SECRETARY_LIMIT').' -'); 
 			    $prodBestsellerOptions[] = \Joomla\CMS\HTML\HTMLHelper::_('select.option', 5, 5 ); 
@@ -43,6 +35,14 @@ defined('_JEXEC') or die;
             </select> 
             </div> 
         </div>
+        <div class="item-stats">
+            <div class="select-arrow select-arrow-white">
+            <select class="secretary-input" name="filter_prodStates">
+                <option value=""><?php echo \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_FILTER_SELECT_LABEL_ALL',  \Joomla\CMS\Language\Text::_('COM_SECRETARY_STATUS')); ?></option>
+                <?php echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', $this->prodStates, 'value', 'text', $this->state->get('filter.prodStates'), true);?>
+            </select> 
+            </div> 
+        </div>
 
     </div>
     
@@ -51,9 +51,11 @@ defined('_JEXEC') or die;
 if ($this->products['total'] > 0)
 {
     ?>
-    <div class="col-md-6">
-        <h3><?php echo \Joomla\CMS\Language\Text::sprintf("%s Bestseller", $this->state->get('filter.prodBestseller'));?></h3>
-        <div id="secretary-chart-products" class="secretary-charts" style="width:100%;"></div>
+    <div class="secretary-columns">
+        <div class="secretary-col-6">
+            <h3><?php echo \Joomla\CMS\Language\Text::sprintf("%s Bestseller", $this->state->get('filter.prodBestseller'));?></h3>
+            <div id="secretary-chart-products" class="secretary-charts" style="width:100%;"></div>
+        </div>
     </div>
     <script>
         new Secretary.Charts( 'pie', {

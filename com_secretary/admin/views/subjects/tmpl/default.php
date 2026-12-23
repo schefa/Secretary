@@ -20,7 +20,7 @@ $listFilters = array_filter(array('catid' => (string) $this->catid, 'letter' => 
 // Each column aligned by what it holds, not by the first contact's value:
 // the id is a number, a postcode is text like the street
 $alignColumn = function ($column) {
-    return ($column === 'id') ? 'right' : 'left';
+    return ($column === 'id') ? 'secretary-text-end' : '';
 };
 
 $foldersLink = $user->authorise('core.show','com_secretary.folder');
@@ -30,44 +30,40 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
 <div class="secretary-main-container">
 <form action="<?php echo \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&view=subjects'. $category); ?>" method="post" name="adminForm" id="adminForm">
     
-<div class="fullwidth">
+<div class="secretary-columns secretary-columns-flush">
 
 	<?php echo \Secretary\Helpers\Access::getAccessMissingMsg($this->view); ?>
     
-    <div class="secretary-main-container-left">
+    <div class="secretary-col-fill secretary-main-container-left">
         <div class="secretary-main-area">
     
-        <div class="fullwidth">
-            <div class="pull-left">
-                <h2 class="documents-title">
-                    <span class="documents-title-first">
+        <div class="secretary-bar">
+            <h2 class="documents-title">
+                <span class="documents-title-first">
                     <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECTS'); ?></span>
-                    <span class="documents-title-second">
+                <span class="documents-title-second">
                     <?php if ($foldersLink)
                     {
                         ?>
                     <a href="<?php echo Secretary\Route::create('folders', array('extension'=>'subjects')); ?>"><?php } ?>
-                    <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CATEGORIES'); ?>
-                    <?php 
-                    if ($foldersLink)
-                    {
-                        ?></a><?php } ?>
-                    </span>
-                </h2>
-            </div>
-            <div class="pull-right">
-                <div class="secretary-search btn-group">
-                    <input type="text" class="form-control filter_search_subject" name="filter_search" id="filter_search" placeholder="<?php echo \Joomla\CMS\Language\Text::_('JSEARCH_FILTER'); ?>" value="<?php echo $this->escape($this->state->get('filter.search')); ?>" title="<?php echo \Joomla\CMS\Language\Text::_('JSEARCH_FILTER'); ?>" />
-                    <button class="btn btn-default hasTooltip" type="submit" title="<?php echo \Joomla\CMS\Language\Text::_('JSEARCH_FILTER_SUBMIT'); ?>"><i class="fa fa-search"></i></button>
-                    <button class="btn btn-default hasTooltip" type="button" title="<?php echo \Joomla\CMS\Language\Text::_('JSEARCH_FILTER_CLEAR'); ?>" onclick="document.getElementById('filter_search').value='';this.form.submit();"><i class="fa fa-remove"></i></button>
-                </div>
+                        <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CATEGORIES'); ?>
+                        <?php
+                        if ($foldersLink)
+                        {
+                            ?></a><?php } ?>
+                </span>
+            </h2>
+            <div class="secretary-search secretary-btn-group secretary-push-end">
+                <input type="text" class="secretary-input filter_search_subject" name="filter_search" id="filter_search" placeholder="<?php echo \Joomla\CMS\Language\Text::_('JSEARCH_FILTER'); ?>" value="<?php echo $this->escape($this->state->get('filter.search')); ?>" title="<?php echo \Joomla\CMS\Language\Text::_('JSEARCH_FILTER'); ?>" />
+                <button class="secretary-btn" type="submit" title="<?php echo \Joomla\CMS\Language\Text::_('JSEARCH_FILTER_SUBMIT'); ?>"><i class="fa fa-search"></i></button>
+                <button class="secretary-btn" type="button" title="<?php echo \Joomla\CMS\Language\Text::_('JSEARCH_FILTER_CLEAR'); ?>" onclick="document.getElementById('filter_search').value='';this.form.submit();"><i class="fa fa-remove"></i></button>
             </div>
         </div>
         
-        <hr class="fullwidth" />
+        <hr />
         
-        <div class="fullwidth secretary-toolbar">
-            <div class="select-arrow select-arrow-toolbar">
+        <div class="secretary-toolbar">
+            <div class="select-arrow">
                 <select id="subjects_category">
                     <?php echo \Joomla\CMS\HTML\HTMLHelper::_('select.options', $this->folders, 'id', 'title', $this->catid, true);?>
                 </select>
@@ -84,21 +80,21 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
         }
         ?>
         
-        <div class="fullwidth btn-toolbar">
+        <div class="secretary-bar secretary-filters">
         <?php echo Secretary\Navigation::displayAlphabeticalToolbar($this->view, array('catid' => $this->catid, 'zip' => $this->zip, 'nozip' => $this->withoutZip ? 1 : '')); ?>   
         </div>
           
         <?php if (empty($this->items))
         {
             ?>
-            <div class="alert alert-no-items"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NO_MATCHING_RESULTS'); ?></div>
+            <div class="secretary-message secretary-message-empty"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_NO_MATCHING_RESULTS'); ?></div>
         <?php }
         else
         {
             ?>
 
 		<div class="chk_items_container" id="subjects-columns" style="display:none;">
-            <div class="fullwidth">
+            <div class="chk_items">
             <?php 
             foreach ($this->selectedColumns as $key => $value)
             {
@@ -112,27 +108,27 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
                 echo $str;
             }
             ?></div>
-            <button type="button" class="btn btn-primary" onclick="Joomla.submitbutton('subjects.applyColumns')"><?php echo \Joomla\CMS\Language\Text::_("COM_SECRETARY_SAVE")?></button>
+            <button type="button" class="secretary-btn secretary-btn-primary" onclick="Joomla.submitbutton('subjects.applyColumns')"><?php echo \Joomla\CMS\Language\Text::_("COM_SECRETARY_SAVE")?></button>
         </div>
         
         <div class="secretary-responsive">
-        <table class="table table-hover" id="documentsList">
+        <table class="secretary-table secretary-table-hover" id="documentsList">
             <thead>
                 <tr>
                 	<th colspan="<?php echo 4; ?>">
-                	<button type="button" class="custom-columns-btn btn btn-link" aria-expanded="false" aria-controls="subjects-columns"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_COLUMNS_ADAPT')?></button>
+                	<button type="button" class="custom-columns-btn secretary-btn secretary-btn-link" aria-expanded="false" aria-controls="subjects-columns"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_COLUMNS_ADAPT')?></button>
                 	</th>
                 	<th colspan="<?php echo count($this->acceptedColumns ?? []); ?>"></th>
                 </tr>
                 <tr>
-                    <th width="1%" class="hidden-phone">
+                    <th width="1%" class="secretary-hide-phone">
                     <?php echo Secretary\HTML::_('status.checkall'); ?><span class="lbl"></span>
                     </th>
-                    <th width="1%" class="nowrap center">
+                    <th width="1%" class="secretary-nowrap secretary-text-center">
                         <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort','JSTATUS','a.state',$listDirn,$listOrder); ?>
                     </th>
                     <th></th>
-                    <th class='left'>
+                    <th>
                         <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort','COM_SECRETARY_SUBJECT_NAME','a.lastname',$listDirn,$listOrder); ?>
                     </th>
                     <?php 
@@ -140,7 +136,7 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
                     {
                         $css = $alignColumn($key);
                         ?>
-                    	<th class='nowrap <?php echo  $css ?>' >
+                    	<th class='secretary-nowrap <?php echo  $css ?>' >
                     		<?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.sort',  'COM_SECRETARY_'.$key, 'a.'.$key, $listDirn, $listOrder); ?>
                     	</th>
                         <?php   
@@ -155,24 +151,24 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
             
                 <tr class="row<?php echo $i % 2; ?>">
                 
-                    <td class="center hidden-phone">
+                    <td class="secretary-text-center secretary-hide-phone">
                         <?php echo \Joomla\CMS\HTML\HTMLHelper::_('grid.id', $i, $item->id); ?>
                         <span class="lbl"></span>
                     </td>
                     
-                    <td class="center">
+                    <td class="secretary-text-center">
                         <?php $state = array('title' => $item->status_title,'class' => $item->class,'description' => $item->tooltip,'icon' => $item->icon ); ?>
                         <?php echo Secretary\HTML::_('status.state', $item, $i, 'subjects', $item->canChange, $state ); ?>
                     </td>
                     
                     <td>
-                    <a class="hasTooltip" data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SHOW'); ?>" title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SHOW'); ?>"  href="<?php echo \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&view=subject&id='.(int) $item->id); ?>"><i class="fa fa-newspaper-o"></i></a>
+                    <a title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SHOW'); ?>"  href="<?php echo \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&view=subject&id='.(int) $item->id); ?>"><i class="fa fa-newspaper-o"></i></a>
             
                         <?php if (COM_SECRETARY_PDF && $item->template > 0)
                         {
                             ?>
                             <?php $href = Secretary\Route::create('subject', array('id' => $item->id, 'format' => 'pdf')); ?>
-                        <a class="hasTooltip printpdf" data-joomla-dialog='{"popupType": "iframe", "src": "<?php echo $href; ?>"}' data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PDF_PREVIEW') ; ?>"><img src="<?php echo SECRETARY_MEDIA_PATH; ?>/images/pdf-20.png" /></a>
+                        <a class="printpdf" data-joomla-dialog='{"popupType": "iframe", "src": "<?php echo $href; ?>"}' title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PDF_PREVIEW') ; ?>"><img src="<?php echo SECRETARY_MEDIA_PATH; ?>/images/pdf-20.png" /></a>
                     <?php } ?>
                     </td>
                     
@@ -189,7 +185,7 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
                         if ($item->canEdit && !$item->checked_out)
                         {
                             $editTitle = \Joomla\CMS\Language\Text::_('COM_SECRETARY_CLICK_TO_EDIT');
-                            $name = '<a class="hasTooltip" data-original-title="' . $editTitle . '" title="' . $editTitle . '" href="'
+                            $name = '<a title="' . $editTitle . '" href="'
                                 . \Joomla\CMS\Router\Route::_('index.php?option=com_secretary&task=subject.edit&id=' . (int) $item->id) . '">' . $name . '</a>';
                         }
 
@@ -205,7 +201,7 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
                         <?php if (!empty($item->upload))
                         {
                             ?>
-                        <a class="hasTooltip" data-joomla-dialog='{"popupType": "iframe", "src": "<?php echo "index.php?option=com_secretary&task=item.openFile&id=".$item->upload; ?>"}' data-original-title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_DOCUMENT_DESC'); ?>"><i class="fa fa-paperclip"></i></a>
+                        <a data-joomla-dialog='{"popupType": "iframe", "src": "<?php echo "index.php?option=com_secretary&task=item.openFile&id=".$item->upload; ?>"}' title="<?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_DOCUMENT_DESC'); ?>"><i class="fa fa-paperclip"></i></a>
                     <?php } ?>
 					</td>
 
@@ -237,7 +233,7 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
         </table>
         </div>
         <div class="secretary-list-footer">
-            <?php echo $this->pagination->getListFooter(); ?>
+            <?php echo Secretary\HTML::_('pagination.footer', $this->pagination); ?>
         </div>
         <?php }?>
         </div>
@@ -245,7 +241,7 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
     
     <div class="secretary-main-container-right">
     
-        <div class="row-fluid">
+        <div>
         	<div class="select-arrow">
                 <select id="filter_published" class="filter_category" onchange="this.form.submit()" name="filter_published">
                     <option value=""><?php echo \Joomla\CMS\Language\Text::_('JOPTION_SELECT_PUBLISHED'); ?></option>
@@ -304,7 +300,7 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
             <?php if ($zip !== '' && !$listed)
             {
                 ?>
-                <li class="fullwidth active">
+                <li class="active">
                     <?php echo $filterLink(true, array(), \Secretary\Utilities\Text::html($zip)); ?>
                 </li>
             <?php } ?>
@@ -313,28 +309,28 @@ $foldersLink = $user->authorise('core.show','com_secretary.folder');
             {
                 $chosen = ($zip !== '' && (string) $postcode->zip === $zip);
                 ?>
-                <li class="fullwidth<?php echo $chosen ? ' active' : ''; ?>">
+                <li<?php echo $chosen ? ' class="active"' : ''; ?>>
                     <?php echo $filterLink($chosen, array('zip' => rawurlencode($postcode->zip)), \Secretary\Utilities\Text::html($postcode->zip)); ?>
                 	<span class="text"><?php echo \Secretary\Utilities\Text::html($postcode->location); ?></span>
-                    <span class="badge"><?php echo (int) $postcode->total ?></span>
+                    <span class="secretary-badge"><?php echo (int) $postcode->total ?></span>
                 </li>
             <?php } ?>
             <?php 
             if ($stats['other'] > 0)
             {
                 ?>
-                <li class="fullwidth">
+                <li>
                     <span><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECTS_OTHER_ZIPS'); ?></span>
-                    <span class="badge"><?php echo (int) $stats['other'] ?></span>
+                    <span class="secretary-badge"><?php echo (int) $stats['other'] ?></span>
                 </li>
                         <?php } ?>
             <?php 
             if ($stats['without'] > 0)
             {
                 ?>
-                <li class="fullwidth<?php echo $this->withoutZip ? ' active' : ''; ?>">
+                <li<?php echo $this->withoutZip ? ' class="active"' : ''; ?>>
                     <?php echo $filterLink($this->withoutZip, array('nozip' => 1), \Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECTS_WITHOUT_ZIP')); ?>
-                    <span class="badge"><?php echo (int) $stats['without'] ?></span>
+                    <span class="secretary-badge"><?php echo (int) $stats['without'] ?></span>
                 </li>
                         <?php } ?>
             </ul>
