@@ -38,7 +38,7 @@ class Search
 		$script[] = '		document.getElementById("jform_subject_gender").value = gender;';
 		$script[] = '		document.getElementById("jform_subjectid").value = id;
                 		    
-                            document.getElementById("display_contact_name").style.display = "block";
+                            document.getElementById("display_contact_name").style.display = "";
                             document.getElementById("jform_subject_name").style.display = "none";
                             document.getElementById("contact_name").textContent = name;
 		

@@ -29,15 +29,18 @@ Secretary.Helpers = {
     },
 
     /**
-     * Shows one result of an autocomplete: its title and the lines below it.
+     * Shows one result of an autocomplete: its title and the lines below it,
+     * without the empty ones (a contact may have no address).
      * As text: these are names and titles somebody typed.
      */
     suggestion: function (ul, title, lines) {
-        var link = jQuery("<a>").append(jQuery('<span class="ui-menuitem-value">').text(title));
+        var result = jQuery("<div>").append(jQuery('<div class="ui-menuitem-value">').text(title));
         jQuery.each(lines || [], function (i, line) {
-            link.append("<br>", jQuery('<span class="ui-menuitem-sub">').text(line));
+            if (String(line).trim() !== "") {
+                result.append(jQuery('<div class="ui-menuitem-sub">').text(line));
+            }
         });
-        return jQuery("<li>").append(link).appendTo(ul);
+        return jQuery("<li>").append(result).appendTo(ul);
     },
 
     /**

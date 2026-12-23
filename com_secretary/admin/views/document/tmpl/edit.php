@@ -112,12 +112,12 @@ $hasSubject = (!empty($this->item->subject)) ? true : false;
                                         <div class="secretary-control-group-gender">
                                             <?php echo $this->genderoptions; ?>
                                         </div>
-                                        <div class="secretary-control-group-name ui-widget">
+                                        <div class="secretary-control-group-name">
                                             <div id="display_contact_name" <?php 
                                             if (!$hasSubject && empty($this->item->subject[1]))
                                             {
                                                                                 echo 'style="display:none"';
-                                            } ?>><span id="contact_name"><?php echo $hasSubject ? \Secretary\Utilities\Text::html($this->item->subject[1], false) : ""; ?></span><span class="clean-contact">x</span></div>
+                                            } ?>><span id="contact_name"><?php echo $hasSubject ? \Secretary\Utilities\Text::html($this->item->subject[1], false) : ""; ?></span><button type="button" class="btn btn-secondary clean-contact"><span class="fa fa-remove" aria-hidden="true"></span> <?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_REMOVE'); ?></button></div>
                                             <input id="jform_subject_name" <?php 
                                             if ($hasSubject && !empty($this->item->subject[1]))
                                             {
