@@ -142,6 +142,10 @@ class SecretaryModelBusiness extends \Joomla\CMS\MVC\Model\AdminModel
 			}
 		}
 
+		// The first business becomes the active one, since nothing can be done
+		// without one. Switching to another is setDefault(), for Super Users.
+		$firstBusiness = empty(\Secretary\Application::company());
+
 		// Allow an exception to be thrown.
 		try
 		{
@@ -178,7 +182,11 @@ class SecretaryModelBusiness extends \Joomla\CMS\MVC\Model\AdminModel
 		}
 
 		$newID = (int) $table->id;
-		$this->setHome($newID);
+
+		if ($firstBusiness)
+		{
+			$this->makeHome($newID);
+		}
 
 		// Update Upload Document 
 		if ($user->authorise('core.upload', 'com_secretary'))
@@ -219,7 +227,6 @@ class SecretaryModelBusiness extends \Joomla\CMS\MVC\Model\AdminModel
 	public function setHome($id = 0)
 	{
 		$user = \Secretary\Joomla::getUser();
-		$db   = $this->getDbo();
 
 		// Access check 
 		if (!$user->authorise('core.edit', 'com_secretary.business'))
@@ -234,6 +241,22 @@ class SecretaryModelBusiness extends \Joomla\CMS\MVC\Model\AdminModel
 			throw new Exception(\Joomla\CMS\Language\Text::_('COM_SECRETARY_NOT_FOUND'), 404);
 		}
 
+		$this->makeHome((int) $id);
+
+		return true;
+	}
+
+	/**
+	 * Makes a business the active one, for everyone
+	 *
+	 * @param   integer  $id  The business
+	 *
+	 * @return  void
+	 */
+	private function makeHome($id)
+	{
+		$db = $this->getDbo();
+
 		// Reset the home fields for all
 		$db->setQuery('UPDATE #__secretary_businesses SET home = \'0\'');
 		$db->execute();
@@ -244,7 +267,5 @@ class SecretaryModelBusiness extends \Joomla\CMS\MVC\Model\AdminModel
 
 		// Clean the cache.
 		$this->cleanCache();
-
-		return true;
 	}
 }

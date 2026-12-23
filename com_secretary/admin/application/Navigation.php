@@ -326,7 +326,7 @@ class Navigation
 			// Get Business Data
 			$business = Application::company();
 
-			if ($selectedFolders = json_decode($business['selectedFolders'], true))
+			if ($selectedFolders = json_decode($business['selectedFolders'] ?? '', true))
 			{
 				foreach ($selectedFolders as $section => $categories)
 				{

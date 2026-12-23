@@ -133,7 +133,7 @@ class Layout
         }
 
         $html[] = '<div class="secretary-topbar-business">';
-        $html[] = '<div class="topbar-title">' . \Secretary\Application::company()['title'] . '</div>';
+        $html[] = '<div class="topbar-title">' . (\Secretary\Application::company()['title'] ?? '') . '</div>';
         $html[] = '</div>';
 
         $html[] = '<div class="secretary-topbar-right"><ul>';

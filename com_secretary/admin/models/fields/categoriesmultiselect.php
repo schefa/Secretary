@@ -27,7 +27,7 @@ class JFormFieldCategoriesMultiselect extends \Joomla\CMS\Form\FormField
 		$db = \Secretary\Database::getDBO();
 		$query = $db->getQuery(true)->select("id AS value, title")
 			->from($db->quoteName("#__secretary_folders"))
-			->where($db->quoteName("business") . ' = ' . intval($business['id']))
+			->where($db->quoteName("business") . ' = ' . intval($business['id'] ?? 0))
 			->where($db->quoteName("level") . " > 0");
 		
         if (!empty($extension))

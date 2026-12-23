@@ -345,3 +345,32 @@ test("the Super User who makes Beta the active business sees and changes only it
         (await admin.get("view=documents&layout=repetition&tmpl=component")).shown("Beta invoice", "Staff invoice"),
     ).toEqual(["Beta invoice"]);
 });
+
+test.describe("the active business", () => {
+    test("stays when a business is saved or added", async ({ as, db }) => {
+        const editor = await as("editor");
+
+        const saved = await editor.save("task=business.edit&id=2", "business.apply", { title: "Beta saved" });
+        expect(saved.messages).toContain("Successfully saved");
+        expect(await title(db, "businesses", 2)).toBe("Beta saved");
+
+        const added = await editor.save("task=business.add", "business.apply", { title: "Gamma Ltd" });
+        expect(added.messages).toContain("Successfully saved");
+        expect(await db.count("businesses", "title = 'Gamma Ltd'")).toBe(1);
+
+        expect(await db.column("SELECT id FROM #__secretary_businesses WHERE home = 1")).toEqual([1]);
+    });
+
+    test("is the first business saved while none is", async ({ as, db }) => {
+        await db.run("UPDATE #__secretary_businesses SET home = 0");
+        const reply = await (
+            await as("admin")
+        ).save("view=business&layout=edit", "business.apply", {
+            title: "First Ltd",
+        });
+        expect(reply.messages).toContain("Successfully saved");
+
+        const first = await db.value("SELECT id FROM #__secretary_businesses WHERE title = 'First Ltd'");
+        expect(await db.column("SELECT id FROM #__secretary_businesses WHERE home = 1")).toEqual([first]);
+    });
+});
