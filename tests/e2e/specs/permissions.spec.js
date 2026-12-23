@@ -254,6 +254,32 @@ test.describe("records of other users", () => {
         expect(await db.field("times", 3, "document_id")).toBe(1);
     });
 
+    test("a new document takes as its lines only products the user may see", async ({ as, db, seed }) => {
+        const secret = await db.insert("products", {
+            business: 1,
+            year: 2026,
+            nr: "P-S",
+            title: "Secret product",
+            description: "",
+            entity: "",
+            items: "[]",
+            taxRate: 0,
+            priceCost: 4711.11,
+            priceSale: 4712.22,
+            created_by: seed.user.admin,
+        });
+        const staff = await as("staff");
+
+        // To buy (2) and to sell: the Super User's, one of the other business and staff's
+        for (const usage of [2, 1]) {
+            const query = `view=document&layout=edit&catid=2&pusage=${usage}&pid=${secret},100,1`;
+            const reply = await staff.get(query);
+            expect(reply.shown("Alpha product", "Secret product", "4711.1", "4712.2", "Beta product"), query).toEqual([
+                "Alpha product",
+            ]);
+        }
+    });
+
     test("the status button changes only what the user may change", async ({ as, db }) => {
         const editor = await as("editor");
         const staff = await as("staff");

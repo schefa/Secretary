@@ -368,10 +368,12 @@ class SecretaryModelDocument extends \Joomla\CMS\MVC\Model\AdminModel
 				
                 foreach ($this->productIds as $productId)
 				{
-					$productData = Secretary\Database::getQuery('products', (int) $productId, 'id', '0 as quantity,0 as total,title,description,entity,taxRate,priceCost,priceSale', 'loadAssoc');
-					
-                    if (!empty($productData))
+					$productData = Secretary\Database::getQuery('products', (int) $productId, 'id', '0 as quantity,0 as total,title,description,entity,taxRate,priceCost,priceSale,id,business,created_by', 'loadAssoc');
+
+					// The numbers come from the address: only products the user may see, with their prices
+					if (!empty($productData) && \Secretary\Helpers\Access::canSee('product', $productData))
 					{
+						unset($productData['id'], $productData['business'], $productData['created_by']);
 						$productData['price'] = ($item->productUsage == 2) ? $productData['priceCost'] : $productData['priceSale'];
 						$products[] = $productData;
                     }
