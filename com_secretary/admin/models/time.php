@@ -202,7 +202,7 @@ class SecretaryModelTime extends \Joomla\CMS\MVC\Model\AdminModel
 			{
 				if (isset($fields->repetition))
 				{
-					$item->repetition = (array) $fields->repetition;
+					$item->repetition = \Secretary\Helpers\Times::repetitionSettings($fields->repetition);
 				}
 			}
 
@@ -346,6 +346,7 @@ class SecretaryModelTime extends \Joomla\CMS\MVC\Model\AdminModel
 			// Repetition
 			if (isset($data['repetition']))
 			{
+				$data['repetition'] = \Secretary\Helpers\Times::repetitionSettings($data['repetition']);
 				$this->cleanRepetitions($data['id'], $data['startDate']);
 				
                 if (!empty($data['id']) && $data['repetition']['check'] == 1 && $data['repetition']['zyklus'] > 0)

@@ -339,6 +339,30 @@ class Times
 		));
 	}
 
+	/**
+	 * A record's repetition as the forms post it and as its fields store it:
+	 * whether it repeats, how many entries, every how many units and which
+	 * unit. The numbers come back as numbers and the unit as one the forms
+	 * offer, whatever was posted or stored, since they are put into the
+	 * forms and into the date of the next entry as they are.
+	 *
+	 * @param   mixed  $repetition  check, endTime, zyklus and type
+	 *
+	 * @return  array
+	 */
+	public static function repetitionSettings($repetition)
+	{
+		$repetition = (array) $repetition;
+		$type       = $repetition['type'] ?? '';
+
+		return array(
+			'check'   => ((int) ($repetition['check'] ?? 0) === 1) ? 1 : 0,
+			'endTime' => max(0, (int) ($repetition['endTime'] ?? 0)),
+			'zyklus'  => max(0, (int) ($repetition['zyklus'] ?? 0)),
+			'type'    => in_array($type, array('days', 'weeks', 'months'), true) ? $type : 'days',
+		);
+	}
+
 	public static function saveRepetition($extension, $id, $created, $repetition, $zyklus = false)
 	{
 

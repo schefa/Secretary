@@ -272,6 +272,7 @@ class SecretaryTableDocument extends \Joomla\CMS\Table\Table
 			// Wiederkehrende Einträge
 			if (isset($data['repetition']))
 			{
+				$data['repetition'] = \Secretary\Helpers\Times::repetitionSettings($data['repetition']);
 				\Secretary\Helpers\Times::cleanRepetitions($data['id'], $data['created']);
 				
                 if ($data['repetition']['check'] == 1 && $data['repetition']['zyklus'] > 0)

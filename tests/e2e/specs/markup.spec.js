@@ -318,3 +318,48 @@ test.describe("values typed into the data fields of a form", () => {
         expect(await page.locator('.fields-items input[type="color"]').inputValue()).toBe("#a1b2c3");
     });
 });
+
+test("a repetition's numbers are stored as numbers, and stay numbers in the forms", async ({
+    as,
+    db,
+    adminPage: page,
+}) => {
+    const posted = { check: 1, endTime: '2" onmouseover="1', zyklus: '3" onmouseover="1', type: "weeks" };
+    const staff = await as("staff");
+
+    for (const [query, task] of [
+        ["task=document.edit&id=2&catid=2", "document.apply"],
+        ["task=time.edit&id=3&extension=projects", "time.apply"],
+    ]) {
+        const reply = await staff.save(query, task, { repetition: posted });
+        expect(reply.messages, query).toContain("Successfully saved");
+    }
+    for (const [table, id] of [
+        ["documents", 2],
+        ["times", 3],
+    ]) {
+        expect(JSON.parse(await db.field(table, id, "fields")).repetition, `${table} ${id}`).toEqual({
+            check: 1,
+            endTime: 2,
+            zyklus: 3,
+            type: "weeks",
+        });
+    }
+
+    // As older releases stored them
+    for (const table of ["times", "tasks"]) {
+        await db.run(`UPDATE #__secretary_${table} SET fields = ? WHERE id = 2`, [
+            JSON.stringify({ repetition: posted }),
+        ]);
+    }
+
+    for (const query of [
+        "task=document.edit&id=2&catid=2",
+        "task=time.edit&id=3&extension=projects",
+        "task=time.edit&id=2&extension=events",
+        "task=time.edit&id=2&extension=tasks&pid=3",
+    ]) {
+        await page.secretary(query);
+        expect(await page.locator('[onmouseover="1"]').count(), query).toBe(0);
+    }
+});

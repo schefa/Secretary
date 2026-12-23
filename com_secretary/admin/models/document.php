@@ -304,7 +304,7 @@ class SecretaryModelDocument extends \Joomla\CMS\MVC\Model\AdminModel
 				
                 if (isset($fields['repetition']))
 				{
-					$item->repetition = $fields['repetition'];
+					$item->repetition = \Secretary\Helpers\Times::repetitionSettings($fields['repetition']);
 					unset($fields['repetition']);
 				}
 				$item->fields = \Secretary\Helpers\Items::rebuildFieldsForDocument($fields);
