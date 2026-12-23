@@ -153,6 +153,53 @@ test.describe("records of other users", () => {
         expect(reply.messages).toContain("2 lines named a document you may not see and were left out.");
     });
 
+    test("a line naming a document has that document's contact", async ({ as, db }) => {
+        const staff = await as("staff");
+        await staff.save("task=document.add&catid=2", "document.apply", {
+            title: "Reminder with a line",
+            subjectid: 2,
+            subject: { 1: "Stan Staff" },
+            items: [{ id: 2, subjectid: 3, title: "Document 2", created: "2026-01-01", deadline: "" }],
+        });
+
+        const items = await db.value("SELECT items FROM #__secretary_documents WHERE title = 'Reminder with a line'");
+        expect(Object.values(JSON.parse(items)).map((line) => line.subjectid)).toEqual([2]);
+    });
+
+    test("a document's contact is one the user may see", async ({ as, db }) => {
+        const staff = await as("staff");
+        const save = (title, changes) =>
+            staff.save("task=document.add&catid=2", "document.apply", {
+                title,
+                subject: { 0: 0, 1: "Typed Name" },
+                ...changes,
+            });
+
+        // The Super User's contact and one of the other business, as the contact or its connection
+        for (const [title, changes] of [
+            ["For contact 3", { subjectid: 3 }],
+            ["For contact 100", { subjectid: 100 }],
+            ["Connected to contact 3", { subjectid: 2, subject: { 0: 0, 1: "Stan Staff", 7: 3 } }],
+        ]) {
+            const reply = await save(title, changes);
+            expect(reply.messages, title).toContain("There is an error with: Contact");
+            expect(await db.count("documents", `title = '${title}'`), title).toBe(0);
+        }
+
+        // The name and place of the Super User's contact typed in make a new contact
+        await save("Typed like contact 3", { subjectid: 0, subject: { 0: 0, 1: "Secret Contact", 4: "Secretburg" } });
+        const typed = await db.value(
+            "SELECT subjectid FROM #__secretary_documents WHERE title = 'Typed like contact 3'",
+        );
+        expect(typed).toBeGreaterThan(100);
+
+        // A contact the document has stays, also one the user may not see
+        await db.run("UPDATE #__secretary_documents SET subjectid = 3 WHERE id = 2");
+        const kept = await staff.save("task=document.edit&id=2&catid=2", "document.apply", { title: "Kept contact" });
+        expect(kept.messages).toContain("Successfully saved");
+        expect(await db.field("documents", 2, "subjectid")).toBe(3);
+    });
+
     test("a document's contact is shown with it only to those who may see the contact", async ({ as, db }) => {
         // Staff's document for the Super User's contact, linked to staff's project
         await db.run("UPDATE #__secretary_documents SET subjectid = 3 WHERE id = 2");

@@ -54,7 +54,9 @@ class Subjects
 
 	/**
 	 * The id of a contact of the active business with these details, encoded
-	 * as cleanSubject() does. An empty one is not compared.
+	 * as cleanSubject() does. An empty one is not compared. Only a contact the
+	 * user may see is found: the name and place of another one would make it
+	 * the contact of the user's document.
 	 *
 	 * @param   integer  $gender
 	 *
@@ -66,7 +68,7 @@ class Subjects
 
 		$db = \Secretary\Database::getDBO();
 		$query = $db->getQuery(true);
-		$query->select($db->qn(array('id', 'firstname', 'lastname', 'street', 'zip', 'location')))
+		$query->select($db->qn(array('id', 'business', 'created_by', 'firstname', 'lastname', 'street', 'zip', 'location')))
 			->from($db->qn('#__secretary_subjects'))
 			->where($db->qn('business') . '=' . (int) $business['id'])
 			->where($db->qn('gender') . '=' . (int) $gender)
@@ -95,6 +97,11 @@ class Subjects
 				{
 					continue 2;
 				}
+			}
+
+			if (!\Secretary\Helpers\Access::canSee('subject', $contact))
+			{
+				continue;
 			}
 
 			return $contact->id;

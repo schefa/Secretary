@@ -56,12 +56,47 @@ class SecretaryTableDocument extends \Joomla\CMS\Table\Table
 	}
 
 	/**
+	 * Whether a document may name this contact: none, the one it names
+	 * already, or one the user may see. A document copies the contact's
+	 * address, and its pages and placeholders show the contact's record.
+	 *
+	 * @param   mixed  $id      The contact the request names
+	 * @param   mixed  $stored  The one the stored document names
+	 *
+	 * @return  boolean
+	 */
+	private function allowedContact($id, $stored)
+	{
+		$id = (int) $id;
+
+		if ($id < 1 || $id === (int) $stored)
+		{
+			return true;
+		}
+
+		$contact = Secretary\Database::getQuery('subjects', $id, 'id', 'id,business,created_by');
+
+		return !empty($contact) && \Secretary\Helpers\Access::canSee('subject', $contact);
+	}
+
+	/**
 	 * Prepare data before saving
 	 * 
 	 * @param array $data
 	 */
 	public function prepareStore(&$data)
 	{
+
+		// Before anything is changed: the contact and its connection come by
+		// their numbers from the request.
+		$stored = json_decode((string) $this->subject, true);
+		$posted = (is_array($data['subject'] ?? null)) ? $data['subject'] : array();
+
+		if (!$this->allowedContact($data['subjectid'] ?? 0, $this->subjectid)
+			|| !$this->allowedContact($posted[7] ?? 0, $stored[7] ?? 0))
+		{
+			throw new \RuntimeException(\Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_ERROR_CHECK_THIS', \Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECT')));
+		}
 
 		$business = Secretary\Application::company();
 		$data['business'] = $business['id'];
@@ -137,7 +172,7 @@ class SecretaryTableDocument extends \Joomla\CMS\Table\Table
 					}
 
 					$itemsRow[$position]['id'] = (int) $result->id;
-					$itemsRow[$position]['subjectid'] = intval($product['subjectid'] ?? 0);
+					$itemsRow[$position]['subjectid'] = (int) $result->subjectid;
 					$itemsRow[$position]['title'] = htmlentities(trim($product['title'] ?? ''));
 					$itemsRow[$position]['created'] = htmlentities($product['created'] ?? '');
 					$itemsRow[$position]['deadline'] = htmlentities($product['deadline'] ?? '');
