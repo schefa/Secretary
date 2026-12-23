@@ -75,6 +75,7 @@ class Configuration
             }
 
             $html[] = '<div class="secretary-tab-panel' . $active . '" id="permission-' . $section . $group->value . '">';
+            $html[] = '<div class="secretary-responsive">';
             $html[] = '<table class="secretary-table secretary-table-striped">';
             $html[] = '<thead>';
             $html[] = '<tr>';
@@ -211,7 +212,7 @@ class Configuration
             }
 
             $html[] = '</tbody>';
-            $html[] = '</table></div>';
+            $html[] = '</table></div></div>';
         }
 
         $html[] = '<input type="hidden" name="jform[rules][' . $section . '][assetid]" value="' . $assetId . '" />';

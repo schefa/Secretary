@@ -149,10 +149,6 @@ $this->datafields   = \Secretary\Helpers\Items::makeFieldsReadyForList($this->it
             {
                 ?>
             <div class="secretary-tab-panel" id="permission">
-                <div class="secretary-field">
-                    <?php echo $this->form->getLabel('access'); ?>
-                    <div class="secretary-field-control"><?php echo $this->form->getInput('access'); ?></div>
-                </div>
                 <?php echo $this->form->getInput('rules'); ?>
             </div>
             <?php } ?>
