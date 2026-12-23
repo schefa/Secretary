@@ -30,6 +30,7 @@ if ($this->canDo->get('core.show'))
         <h2 class="documents-title">
         <span class="documents-title-first"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_REPORTS', true); ?></span>
         </h2>
+        
         <fieldset id="filter-bar" class="secretary-bar secretary-push-end">
             <div class="secretary-input-prepend">
                 <div class="secretary-add-on"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_PERIOD'); ?></div>
@@ -48,6 +49,8 @@ if ($this->canDo->get('core.show'))
             <button class="secretary-btn secretary-btn-primary" type="submit"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_FILTER_DATE_GO'); ?></button>
         </fieldset>
         </div>
+
+        <div style="height: 20px;"></div>
 
         <ul class="secretary-tabs" role="tablist">
             <li><a href="#documents" role="tab" class="secretary-tab active"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_DOCUMENTS', true); ?></a></li>
