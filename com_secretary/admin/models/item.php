@@ -54,6 +54,19 @@ class SecretaryModelItem extends \Joomla\CMS\MVC\Model\AdminModel
 	}
 
 	/**
+	 * The items are the component's settings: as their list and form, they
+	 * are for those who may configure it. Delete on the component alone is
+	 * not enough.
+	 *
+	 * {@inheritDoc}
+	 * @see \Joomla\CMS\MVC\Model\AdminModel::canDelete()
+	 */
+	protected function canDelete($record)
+	{
+		return \Secretary\Joomla::getUser()->authorise('core.admin', 'com_secretary');
+	}
+
+	/**
 	 * {@inheritDoc}
 	 * @see \Joomla\CMS\MVC\Model\BaseDatabaseModel::getTable()
 	 */

@@ -68,11 +68,13 @@ class Uploads
 	 * Shared by every read/delete site that builds an uploads path from a DB row.
 	 *
 	 * @param string $relativePath path relative to the uploads root, e.g. "12/emails/invoice.pdf"
-	 * @return string|false absolute, contained path, or false if it escapes the uploads root or doesn't exist
+	 * @param string $within folder below the uploads root the path has to stay in, e.g. "12/emails"
+	 * @return string|false absolute, contained path, or false if it escapes the uploads root (or that
+	 *                      folder) or doesn't exist
 	 */
-	public static function safeUploadPath($relativePath)
+	public static function safeUploadPath($relativePath, $within = '')
 	{
-		$base = realpath(SECRETARY_ADMIN_PATH . '/uploads');
+		$base = realpath(SECRETARY_ADMIN_PATH . '/uploads' . (($within !== '') ? '/' . $within : ''));
 		$target = realpath(SECRETARY_ADMIN_PATH . '/uploads/' . $relativePath);
 
 		if ($base === false || $target === false || strpos($target, $base . DIRECTORY_SEPARATOR) !== 0)

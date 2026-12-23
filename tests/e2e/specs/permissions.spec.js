@@ -1,7 +1,9 @@
 // Who may do what, with every request sent as that user's browser would send
 // it, including requests that no button of theirs sends. The users and their
 // rights are described in site/seed.php.
-const { test, expect } = require("../support/test");
+const fs = require("node:fs");
+const path = require("node:path");
+const { test, expect, uploads } = require("../support/test");
 
 const title = (db, table, id) => db.field(table, id, "title");
 
@@ -403,6 +405,63 @@ test.describe("rules on a section or a record", () => {
         });
         expect(reply.messages).toContain("Successfully saved");
         expect(await db.value("SELECT description FROM #__secretary_fields WHERE id = 1")).toBe("Admin field");
+    });
+
+    test("the settings are deleted only with Configure", async ({ as, db }) => {
+        const spare = await db.insert("status", { title: "Spare", description: "", extension: "documents" });
+        const tables = ["status", "fields", "currencies", "settings"];
+        const counts = () => Promise.all(tables.map((table) => db.count(table)));
+        const before = await counts();
+        const editor = await as("editor");
+
+        for (const [extension, id] of [
+            ["status", spare],
+            ["fields", 9],
+            ["currencies", 1],
+            ["settings", 1],
+        ]) {
+            const reply = await editor.post(`view=items&extension=${extension}`, "items.delete", {
+                "cid[]": id,
+                extension,
+            });
+            expect(reply.messages, extension).toContain("Delete not permitted");
+        }
+        expect(await counts()).toEqual(before);
+
+        await (
+            await as("admin")
+        ).post("view=items&extension=status", "items.delete", {
+            "cid[]": spare,
+            extension: "status",
+        });
+        expect(await db.count("status", `id = ${spare}`)).toBe(0);
+    });
+
+    test("of the stored files, only the e-mail files the list shows are deleted, and only with Configure", async ({
+        as,
+    }) => {
+        // As Secretary writes them; the site has to be able to delete them
+        const files = ["1/emails/document-2.eml", "2/emails/document-100.eml", "1/document/2_kept.pdf"];
+
+        for (const file of files) {
+            const target = `${uploads("site")}/${file}`;
+            fs.mkdirSync(path.dirname(target), { recursive: true });
+            fs.writeFileSync(target, "x");
+            fs.chmodSync(path.dirname(target), 0o777);
+        }
+        const kept = () => files.filter((file) => fs.existsSync(`${uploads("site")}/${file}`));
+        const deleteFiles = async (user, ...cid) =>
+            (await as(user)).post("view=items&extension=uploads", "items.deleteFiles", { "cid[]": cid });
+
+        await deleteFiles("editor", ...files);
+        expect(kept()).toEqual(files);
+
+        // Of another business, and a document's attachment
+        await deleteFiles("admin", files[1], files[2]);
+        expect(kept()).toEqual(files);
+
+        await deleteFiles("admin", files[0]);
+        expect(kept()).toEqual(files.slice(1));
     });
 
     test("rebuilding the categories is not open on the site", async ({ as }) => {

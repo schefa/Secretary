@@ -36,7 +36,7 @@ A record that names another one by its number takes only one the user may see: a
 
 ## Elsewhere in the sidebar
 
-Also under *Setup*, with Templates, Files, Database and this Configuration (each of the following backed by the generic `view=items&extension=<name>` list, same list/toolbar pattern as [Documents](documents.md)):
+Also under *Setup*, with Templates, Files, Database and this Configuration (each of the following backed by the generic `view=items&extension=<name>` list, same list/toolbar pattern as [Documents](documents.md)). Like this Configuration, these lists are for users with *Configure* on the Component; *Delete* alone removes nothing there:
 - **Data Fields** (`extension=fields`) - custom fields available on records, surfaced as the *Extended* tab when editing a Document
 - **Status** (`extension=status`) - the set of statuses a document/contact can be in
 - **Units** (`extension=entities`) - quantity units for products/time (e.g. hours, pieces, kg)

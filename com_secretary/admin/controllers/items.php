@@ -79,13 +79,17 @@ class SecretaryControllerItems extends Secretary\Controller\Admin
 		$files = $this->app->input->get('cid', array(), 'array');
 		$user  = \Secretary\Joomla::getUser();
 
-		if ($user->authorise('core.delete', 'com_secretary'))
+		// The list's page is for those who may configure the component, and
+		// it lists the e-mail files of the active business only
+		if ($user->authorise('core.admin', 'com_secretary'))
 		{
 			$x = 0;
+			$business = \Secretary\Application::company();
+			$folder = (int) ($business['id'] ?? 0) . '/emails';
 			
-            foreach ($files as $file)
+            foreach (array_filter($files, 'is_string') as $file)
 			{
-				$target = \Secretary\Helpers\Uploads::safeUploadPath($file);
+				$target = \Secretary\Helpers\Uploads::safeUploadPath($file, $folder);
 				
                 if ($target !== false && is_file($target))
 				{
