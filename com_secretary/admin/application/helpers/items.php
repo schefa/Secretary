@@ -79,6 +79,11 @@ class Items
 
 		$name = "jform[fields][" . $counter . "][values]";
 		$placeholder = '';
+
+		// The value as the user typed it: getField() has decoded it
+		$escape = function ($value) {
+			return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+		};
 		$html = '';
 		$options = array();
 
@@ -126,13 +131,15 @@ class Items
 				}
 				break;
 			case 'search':
+				// The value is the number of a record
 				$table = $object->values;
+				$standard = (int) $standard;
 				
                 if ($standard > 0)
 				{
 					$searchValue = \Joomla\CMS\Language\Text::_('COM_SECRETARY_' . $table);
 					$title = \Secretary\Database::getQuery($table, $standard, 'id', 'title', 'loadResult');
-					$html = '<input class="search-' . $table . '" type="text" value="' . $title . '" placeholder="' . \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_SEARCH_THIS', $searchValue) . '" />';
+					$html = '<input class="search-' . $table . '" type="text" value="' . $escape(\Secretary\Utilities::cleaner($title, true)) . '" placeholder="' . \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_SEARCH_THIS', $searchValue) . '" />';
 				}
                 else
 				{
@@ -142,10 +149,10 @@ class Items
 				break;
 			case 'textarea':
             case 'html':
-				$html = '<textarea class="secretary-fields-textarea" name="' . $name . '">' . $standard . '</textarea>';
+				$html = '<textarea class="secretary-fields-textarea" name="' . $name . '">' . $escape($standard) . '</textarea>';
 				break;
 			case 'color':
-				$html = '<input name="' . $name . '" type="' . $object->type . '" value="#' . $standard . '" />';
+				$html = '<input name="' . $name . '" type="' . $object->type . '" value="#' . $escape($standard) . '" />';
 				break;
 			case 'editor':
 				$editor = \Joomla\CMS\Editor\Editor::getInstance('tinymce');

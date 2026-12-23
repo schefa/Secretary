@@ -261,3 +261,60 @@ test("the search boxes show the marked names as text", async ({ db, adminPage: p
     expect(await ran()).toEqual([]);
     expect(await page.locator('[onmouseover="1"]').count()).toBe(0);
 });
+
+test.describe("values typed into the data fields of a form", () => {
+    /** Text as a form posts it when that text is typed in: as is, or HTML-encoded once or twice. */
+    const encode = (text) =>
+        text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const typed = (label) => {
+        const markup = `</textarea><img src=x onerror=window.qa.push("${label}")>" onmouseover="1`;
+
+        return [markup, encode(markup), encode(encode(markup))];
+    };
+
+    test("stay text when the Super User opens the form", async ({ as, db, adminPage: page }) => {
+        // A field that names a document by its number
+        const search = await db.insert("fields", {
+            title: "Order",
+            description: "",
+            hard: "order",
+            type: "search",
+            extension: "subjects",
+            values: "documents",
+            standard: "",
+        });
+        const fields = [
+            [9, "textarea"],
+            [7, "color"],
+            [search, "order"],
+        ].flatMap(([id, hard]) => typed(hard).map((values) => ({ id, hard, title: hard, values })));
+
+        const reply = await (await as("staff")).save("task=subject.edit&id=2", "subject.apply", { fields });
+        expect(reply.messages).toContain("Successfully saved");
+
+        await page.addInitScript(() => {
+            window.qa = [];
+        });
+        await page.secretary("task=subject.edit&id=2");
+        await expect(page.locator(".fields-items .field-item")).toHaveCount(fields.length);
+        expect(await page.evaluate(() => window.qa)).toEqual([]);
+        expect(await page.locator('[onmouseover="1"]').count()).toBe(0);
+    });
+
+    test("come back as they were typed", async ({ as, db, adminPage: page }) => {
+        const note = `Tom & Jerry's "Show"`;
+        await (
+            await as("staff")
+        ).save("task=subject.edit&id=2", "subject.apply", {
+            fields: [
+                { id: 9, hard: "textarea", title: "Note", values: note },
+                { id: 7, hard: "color", title: "Colour", values: "#a1b2c3" },
+            ],
+        });
+
+        await page.secretary("task=subject.edit&id=2");
+        await expect(page.locator(".fields-items .field-item")).toHaveCount(2);
+        expect(await page.locator(".fields-items textarea").inputValue()).toBe(note);
+        expect(await page.locator('.fields-items input[type="color"]').inputValue()).toBe("#a1b2c3");
+    });
+});
