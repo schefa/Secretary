@@ -261,6 +261,22 @@ class SecretaryModelTime extends \Joomla\CMS\MVC\Model\AdminModel
                 return false;
 			}
 
+			// The document it names: the one it has, or one the user may see.
+			// The number comes from the request.
+			$documentId = (int) ($data['document_id'] ?? 0);
+
+			if ($documentId > 0 && $documentId !== (int) ($table->document_id ?? 0))
+			{
+				$document = Secretary\Database::getQuery('documents', $documentId, 'id', 'id,business,created_by,subjectid');
+
+				if (empty($document) || !\Secretary\Helpers\Access::canSee('document', $document))
+				{
+					$this->setError(\Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_ERROR_CHECK_THIS', \Joomla\CMS\Language\Text::_('COM_SECRETARY_DOCUMENT')));
+
+					return false;
+				}
+			}
+
 			if ($data['extension'] === 'tasks')
 			{
 				// Get Level of parent

@@ -249,7 +249,11 @@ class Documents
 
 			$row["value"] = '# ' . \Secretary\Utilities::cleaner($result->nr, true) . ' | ' . $row["title"] . ' | ' . $result->created;
 			
-            if ($result->subjectid > 0)
+			// The contact's record, for the user who may see the contact: one
+			// who may see the document may not see its contact.
+			$contact = ($result->subjectid > 0) ? \Secretary\Database::getQuery('subjects', (int) $result->subjectid, 'id', 'id,business,created_by') : null;
+
+            if (!empty($contact) && \Secretary\Helpers\Access::canSee('subject', $contact))
 			{
 				$model = \Joomla\CMS\MVC\Model\BaseDatabaseModel::getInstance('Subject', 'SecretaryModel');
 				$subject = $model->getItem($result->subjectid);

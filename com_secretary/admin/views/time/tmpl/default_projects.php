@@ -20,7 +20,8 @@ if ($this->item->document_id > 0 )
 {
 	$object = Secretary\Database::getQuery('documents',$this->item->document_id);
 	
-    if (!empty($object))
+    // Someone else may have named a document this user may not see
+    if (!empty($object) && \Secretary\Helpers\Access::canSee('document', $object))
     {
     	$object->category = Secretary\Database::getQuery('folders',$object->catid,'id','title','loadResult');
     	$document = array();

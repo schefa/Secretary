@@ -153,6 +153,58 @@ test.describe("records of other users", () => {
         expect(reply.messages).toContain("2 lines named a document you may not see and were left out.");
     });
 
+    test("a document's contact is shown with it only to those who may see the contact", async ({ as, db }) => {
+        // Staff's document for the Super User's contact, linked to staff's project
+        await db.run("UPDATE #__secretary_documents SET subjectid = 3 WHERE id = 2");
+        await db.run("UPDATE #__secretary_times SET document_id = 2 WHERE id = 3");
+        const staff = await as("staff");
+
+        for (const query of [
+            "task=ajax.search&section=documents&term=Staff",
+            "task=time.edit&id=3&extension=projects",
+        ]) {
+            const reply = await staff.get(query);
+            expect(reply.html, query).toContain("Staff invoice");
+            expect(reply.shown("Secretburg", "secret@example.invalid"), query).toEqual([]);
+        }
+    });
+
+    test("an event or a project names only a document the user may see", async ({ as, db }) => {
+        const staff = await as("staff");
+        const project = "task=time.edit&id=3&extension=projects";
+
+        // The Super User's and one of the other business
+        for (const id of [1, 100]) {
+            const reply = await staff.save(project, "time.apply", { document_id: id });
+            expect(reply.messages, `document ${id}`).toContain("There is an error with: Document");
+        }
+        expect(Number(await db.field("times", 3, "document_id"))).toBe(0);
+
+        await staff.save(project, "time.apply", { document_id: 2 });
+        expect(await db.field("times", 3, "document_id")).toBe(2);
+    });
+
+    test("a document someone else linked is shown only to those who may see it", async ({ as, db }) => {
+        // Staff may see the project and the event, not the Super User's document
+        await db.run("UPDATE #__secretary_times SET document_id = 1 WHERE id IN (3, 10)");
+        const staff = await as("staff");
+
+        for (const query of [
+            "task=time.edit&id=3&extension=projects",
+            "view=time&extension=projects&id=3",
+            "view=time&extension=events&id=10",
+        ]) {
+            const reply = await staff.get(query);
+            expect(reply.status, query).toBe(200);
+            expect(reply.shown("Secret invoice", "Secretburg", "secret@example.invalid"), query).toEqual([]);
+        }
+
+        // Saving the project keeps the link
+        await staff.save("task=time.edit&id=3&extension=projects", "time.apply", { title: "Linked by the Super User" });
+        expect(await db.field("times", 3, "title")).toBe("Linked by the Super User");
+        expect(await db.field("times", 3, "document_id")).toBe(1);
+    });
+
     test("the status button changes only what the user may change", async ({ as, db }) => {
         const editor = await as("editor");
         const staff = await as("staff");

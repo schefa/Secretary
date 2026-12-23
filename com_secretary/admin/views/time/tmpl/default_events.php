@@ -20,7 +20,8 @@ if ($this->item->document_id > 0)
 	$document = array();
 	$object = Secretary\Database::getQuery('documents',$this->item->document_id);
 	
-    if (isset($object->catid) && $object->catid > 0)
+    // Someone else may have named a document this user may not see
+    if (isset($object->catid) && $object->catid > 0 && \Secretary\Helpers\Access::canSee('document', $object))
     {
     	$object->category = Secretary\Database::getQuery('folders',$object->catid,'id','title','loadResult');
            \Secretary\Helpers\Documents::getDocumentsPrepareRow($document,$object);

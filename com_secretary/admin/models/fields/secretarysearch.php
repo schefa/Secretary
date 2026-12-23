@@ -78,13 +78,20 @@ class JFormFieldSecretarySearch extends \Joomla\CMS\Form\Field\ListField
 			case 'documents':
 				$db = \Secretary\Database::getDBO();
 				$query = $db->getQuery(true);
-				$query->select(" d.id, d.nr, d.title, d.total, d.subtotal, d.taxtotal, d.taxtype, d.currency, d.rabatt, d.subjectid, d.created")
+				$query->select(" d.id, d.business, d.nr, d.title, d.total, d.subtotal, d.taxtotal, d.taxtype, d.currency, d.rabatt, d.subjectid, d.created, d.deadline, d.created_by")
 					->from($db->quoteName('#__secretary_documents', 'd'))
 					->select('c.title as category')
 					->leftJoin($db->qn('#__secretary_folders', 'c') . ' ON c.id = d.catid')
 					->where('d.id = ' . intval($value));
 				$db->setQuery($query);
 				$object = $db->loadObject();
+
+				// The number is stored with the record: someone else may have
+				// named a document this user may not see.
+				if (empty($object) || !\Secretary\Helpers\Access::canSee('document', $object))
+				{
+					return '';
+				}
 
 				$row	= array();
 				\Secretary\Helpers\Documents::getDocumentsPrepareRow($row, $object);
