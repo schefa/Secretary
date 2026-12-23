@@ -125,8 +125,8 @@ if ($this->item->document_id > 0)
                         if ($this->item->document_id > 0 && !empty($document))
                         {
                             echo '<a href="index.php?option=com_secretary&view=document&id='.$this->item->document_id .'">'
-                                . $document['value'] .'</a>'
-                                .  Secretary\Utilities\Number::getNumberFormat($document['total']) .' '.$document['currency'];
+                                . htmlspecialchars($document['value'], ENT_QUOTES, 'UTF-8') .'</a>'
+                                .  Secretary\Utilities\Number::getNumberFormat($document['total']) .' '. htmlspecialchars((string) $document['currency'], ENT_QUOTES, 'UTF-8');
                         }
 						?>
                         </div>

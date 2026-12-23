@@ -65,11 +65,12 @@ async function plantMarkup(db) {
         mark("alias"),
         mark("category description"),
     ]);
-    await db.run("UPDATE #__secretary_times SET title = ?, contacts = ? WHERE id = 2", [
+    // Both name the marked document
+    await db.run("UPDATE #__secretary_times SET title = ?, contacts = ?, document_id = 2 WHERE id = 2", [
         mark("event"),
         JSON.stringify([{ id: "2", note: mark("note") }]),
     ]);
-    await db.run("UPDATE #__secretary_times SET title = ?, text = ? WHERE id = 1", [
+    await db.run("UPDATE #__secretary_times SET title = ?, text = ?, document_id = 2 WHERE id = 1", [
         mark("project"),
         mark("project text"),
     ]);

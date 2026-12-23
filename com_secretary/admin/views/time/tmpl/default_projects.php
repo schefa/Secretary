@@ -130,9 +130,9 @@ if ($this->item->document_id > 0 )
                         if (!empty($document) && $this->item->document_id > 0)
                         {
                             echo '<a href="index.php?option=com_secretary&view=document&id='.$this->item->document_id .'">'
-                                . $document['value'] .'</a>'
+                                . htmlspecialchars($document['value'], ENT_QUOTES, 'UTF-8') .'</a>'
                                 . '<br>'.\Joomla\CMS\Language\Text::_('COM_SECRETARY_BUDGET') . ': '
-                                .  Secretary\Utilities\Number::getNumberFormat($document['total']) .' '.$document['currency'];
+                                .  Secretary\Utilities\Number::getNumberFormat($document['total']) .' '. htmlspecialchars((string) $document['currency'], ENT_QUOTES, 'UTF-8');
                         }
                         elseif ($user->authorise('com_secretary','time.'.$this->item->id))
                         {
