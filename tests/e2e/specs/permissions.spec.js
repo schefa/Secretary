@@ -280,6 +280,72 @@ test.describe("records of other users", () => {
         }
     });
 
+    test("a record is connected only with contacts the user may see", async ({ as, db, seed }) => {
+        const staff = await as("staff");
+        const own = await db.insert("subjects", {
+            business: 1,
+            state: 13,
+            gender: 0,
+            firstname: "Own",
+            lastname: "Connection",
+            street: "",
+            zip: "",
+            location: "",
+            created_by: seed.user.staff,
+            created: "2026-01-01",
+            fields: "[]",
+        });
+        const forms = [
+            ["task=subject.edit&id=2", "subject.apply"],
+            ["task=time.edit&id=3&extension=projects", "time.apply"],
+            ["task=time.edit&id=2&extension=tasks&pid=3", "time.apply"],
+        ];
+        const named = async () =>
+            [
+                ...(await db.column("SELECT two FROM #__secretary_connections")),
+                ...(await db.column("SELECT one FROM #__secretary_connections")),
+                await db.field("times", 3, "contacts"),
+                await db.field("tasks", 2, "contacts"),
+            ].join(" ");
+
+        // The Super User's contact and one of the other business
+        for (const [query, task] of forms) {
+            for (const id of [3, 100]) {
+                const reply = await staff.save(query, task, { features: { 0: { id, note: "Planted" } } });
+                expect.soft(reply.messages, `${query} with ${id}`).toContain("There is an error with: Contact");
+            }
+        }
+        expect.soft(await named()).not.toMatch(/\b(3|100)\b|Planted/);
+
+        // Staff's own contact
+        for (const [query, task] of forms) {
+            const reply = await staff.save(query, task, { features: { 0: { id: own, note: "Own" } } });
+            expect(reply.messages, query).toContain("Successfully saved");
+        }
+        expect(await db.count("connections", `two = ${own} AND note = 'Own'`)).toBe(3);
+
+        // A connection the contact has stays, also with a contact the user may not see
+        await db.run(
+            "INSERT INTO #__secretary_connections (extension, one, two, note) VALUES ('subjects', 2, 3, 'Kept'), ('subjects', 3, 2, 'Kept')",
+        );
+        const kept = await staff.save("task=subject.edit&id=2", "subject.apply", {
+            features: { 0: { id: 3, note: "Kept" } },
+        });
+        expect(kept.messages).toContain("Successfully saved");
+        expect(await db.count("connections", "extension = 'subjects' AND note = 'Kept'")).toBe(2);
+
+        // A product's suppliers, saved by the editor, who may see every contact of the active business
+        const editor = await as("editor");
+        const product = "task=product.edit&id=1";
+        const refused = await editor.save(product, "product.apply", { features: { 0: { id: 100, note: "Planted" } } });
+        expect.soft(refused.messages).toContain("There is an error with: Contact");
+        expect.soft(String(await db.field("products", 1, "contacts"))).not.toContain("Planted");
+
+        const supplier = await editor.save(product, "product.apply", { features: { 0: { id: 3, note: "Supplier" } } });
+        expect(supplier.messages).toContain("Successfully saved");
+        expect(await db.field("products", 1, "contacts")).toContain('"id":"3"');
+    });
+
     test("the status button changes only what the user may change", async ({ as, db }) => {
         const editor = await as("editor");
         const staff = await as("staff");

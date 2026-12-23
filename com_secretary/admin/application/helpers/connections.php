@@ -106,6 +106,64 @@ class Connections
     }
 
     /**
+     * Whether a form may name the contacts of its features: a contact's
+     * connections, the team of an event, project or task, the suppliers of a
+     * product. Each must be one the user may see, or one the record names
+     * already. The numbers come from the request, and the forms and pages
+     * show the names of the contacts named.
+     *
+     * @param   mixed  $features  The posted features, each with a contact's id
+     * @param   int[]  $kept      The contacts the record names already
+     *
+     * @return  boolean
+     */
+    public static function allowedFeatures($features, array $kept = array())
+    {
+        $kept = array_map('intval', $kept);
+
+        foreach ((array) $features as $feature)
+        {
+            $id = (is_array($feature)) ? (int) ($feature['id'] ?? 0) : 0;
+
+            if ($id < 1 || in_array($id, $kept, true))
+            {
+                continue;
+            }
+
+            $contact = \Secretary\Database::getQuery('subjects', $id, 'id', 'id,business,created_by');
+
+            if (empty($contact) || !Access::canSee('subject', $contact))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * The contacts a record names in its stored features (its contacts column)
+     *
+     * @param   string|null  $json  The stored features
+     *
+     * @return  int[]
+     */
+    public static function featureIds($json)
+    {
+        $ids = array();
+
+        foreach ((array) json_decode((string) $json, true) as $feature)
+        {
+            if (is_array($feature) && isset($feature['id']))
+            {
+                $ids[] = (int) $feature['id'];
+            }
+        }
+
+        return $ids;
+    }
+
+    /**
      * Method to get connections from one startpoint
      */
     public static function getConnections($extension, $one, $both = true)

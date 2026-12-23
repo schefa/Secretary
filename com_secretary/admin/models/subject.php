@@ -243,6 +243,22 @@ class SecretaryModelSubject extends \Joomla\CMS\MVC\Model\AdminModel
 				$table->load($pk);
 			}
 
+			// The contacts it is connected with: those it has, or ones the
+			// user may see. The numbers come from the request.
+			$kept = array();
+
+			foreach (($pk > 0) ? \Secretary\Helpers\Connections::getConnections('subjects', $pk, false) : array() as $connection)
+			{
+				$kept[] = (int) $connection->two;
+			}
+
+			if (!\Secretary\Helpers\Connections::allowedFeatures($data['features'] ?? array(), $kept))
+			{
+				$this->setError(\Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_ERROR_CHECK_THIS', \Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECT')));
+
+				return false;
+			}
+
 			$table->prepareStore($data);
 
 			// Bind

@@ -188,6 +188,15 @@ class SecretaryModelProduct extends \Joomla\CMS\MVC\Model\AdminModel
 				$table->load($pk);
 			}
 
+			// The suppliers it names: those it has, or ones the user may see.
+			// The numbers come from the request.
+			if (!\Secretary\Helpers\Connections::allowedFeatures($data['features'] ?? array(), \Secretary\Helpers\Connections::featureIds($table->contacts ?? '')))
+			{
+				$this->setError(\Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_ERROR_CHECK_THIS', \Joomla\CMS\Language\Text::_('COM_SECRETARY_SUBJECT')));
+
+				return false;
+			}
+
 			$table->prepareStore($data);
 
 			// Bind
