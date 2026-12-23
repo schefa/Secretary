@@ -107,6 +107,30 @@ class Navigation
 	}
 
 	/**
+	 * The condition of a letter of the alphabetical toolbar. An umlaut stands
+	 * under its vowel, as in a phone book, in both forms it can be stored in
+	 * (Utilities::storedForms()).
+	 *
+	 * @param   string  $column  Column, quoted as needed
+	 * @param   string  $letter  a to z, see activeLetter()
+	 *
+	 * @return  string
+	 */
+	public static function letterCondition($column, $letter)
+	{
+		$db = Database::getDBO();
+		$umlaut = array('a' => 'ä', 'o' => 'ö', 'u' => 'ü')[$letter] ?? $letter;
+		$matches = array();
+
+		foreach (array_unique(array_merge(array($letter), Utilities::storedForms($umlaut))) as $start)
+		{
+			$matches[] = 'LOWER(' . $column . ') LIKE ' . $db->quote($start . '%');
+		}
+
+		return '(' . implode(' OR ', $matches) . ')';
+	}
+
+	/**
 	 * Displays an alphabetical toolbar to filter by letter. A letter keeps
 	 * the list's other filters, the active one removes its filter again, and
 	 * the list's form sends it along: sorting or searching keeps it.

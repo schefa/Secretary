@@ -72,6 +72,34 @@ class Database
     }
 
     /**
+     * The condition of a search: one of the columns contains the term, in
+     * either form it can be stored in (Utilities::storedForms()), whatever its
+     * case. In parentheses, to stand beside other conditions.
+     *
+     * @param   string[]  $columns  Columns or expressions, quoted as needed
+     * @param   string    $term     The term as typed
+     *
+     * @return  string
+     */
+    public static function contains(array $columns, $term)
+    {
+        $db = self::getDBO();
+        $matches = array();
+
+        foreach (Utilities::storedForms(mb_strtolower($term)) as $form)
+        {
+            $pattern = $db->quote('%' . $db->escape($form, true) . '%', false);
+
+            foreach ($columns as $column)
+            {
+                $matches[] = 'LOWER(' . $column . ') LIKE ' . $pattern;
+            }
+        }
+
+        return '(' . implode(' OR ', $matches) . ')';
+    }
+
+    /**
      * Database Interface
      */
     public static function getDBO()

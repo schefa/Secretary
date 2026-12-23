@@ -117,8 +117,7 @@ class SecretaryModelFolders extends \Joomla\CMS\MVC\Model\ListModel
             }
             else
 			{
-                $search = $db->quote('%' . $db->escape($search, true) . '%');
-                $query->where('a.title LIKE ' . $search);
+                $query->where(\Secretary\Database::contains(array('a.title'), $search));
             }
 		}
 

@@ -181,11 +181,17 @@ class SecretaryModelSubjects extends \Joomla\CMS\MVC\Model\ListModel
             // Filter by search in title
             if (!empty($search))
 			{
-                $search = $db->Quote('' . $db->escape($search, true) . '%');
+                $matches = array();
 
-                $search = str_replace(" ", "%", $search);
+                // From the start of a name, a space stands for anything between
+                foreach (\Secretary\Utilities::storedForms($search) as $form)
+                {
+                    $start = $db->quote(str_replace(' ', '%', $db->escape($form, true)) . '%', false);
+                    $matches[] = 'a.lastname LIKE ' . $start;
+                    $matches[] = "CONCAT(a.firstname, ' ', a.lastname) LIKE " . $start;
+                }
 
-                $query->where(' ( (a.lastname LIKE ' . $search . ' OR a.firstname LIKE ' . $search . ' ) OR CONCAT(firstname,lastname) LIKE ' . str_replace(" ", "", $search) . ') ');
+                $query->where('(' . implode(' OR ', $matches) . ')');
             }
 
             if (!empty($this->zip))
@@ -201,8 +207,7 @@ class SecretaryModelSubjects extends \Joomla\CMS\MVC\Model\ListModel
 
             if (!empty($letter))
 			{
-                $search = $db->quote(strtoupper($letter) . '%');
-                $query->where($db->qn('a.lastname') . ' LIKE ' . $search);
+                $query->where(\Secretary\Navigation::letterCondition('a.lastname', $letter));
             }
 
             // Filter by all categories

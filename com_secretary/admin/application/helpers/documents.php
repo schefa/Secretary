@@ -338,7 +338,6 @@ class Documents
 
 		$business = \Secretary\Application::company();
 		$db = \Secretary\Database::getDBO();
-		$searchValue = $db->quote('%' . htmlentities($search, ENT_QUOTES) . '%');
 
 		$query = $db->getQuery(true);
 		$query->select($db->qn(array('d.id', 'd.nr', 'd.title', 'd.total', 'd.subtotal', 'd.taxtotal', 'd.taxtype', 'd.deadline', 'd.currency', 'd.rabatt', 'd.subjectid', 'd.created', 'd.created_by')))
@@ -350,7 +349,7 @@ class Documents
 		// The OR group needs its own parentheses: without them the business
 		// condition bound only to the title match.
 		$query->where('d.business = ' . (int) $business['id'])
-			->where('(d.title LIKE ' . $searchValue . ' OR d.nr LIKE ' . $searchValue . ' OR d.id LIKE ' . $searchValue . ')')
+			->where(\Secretary\Database::contains(array('d.title', 'd.nr', 'd.id'), $search))
 			->order('d.created DESC');
 
 		// Filtered per item like the documents list.
@@ -385,7 +384,7 @@ class Documents
 		$query->select($db->qn(array('id', 'title', 'created_by', 'subjectid')));
 		$query->from($db->qn("#__secretary_documents"));
 		$query->where($db->qn('business') . ' = ' . (int) $business['id']);
-		$query->where($db->qn('title') . ' LIKE ' . $db->quote('%' . $search . '%'));
+		$query->where(\Secretary\Database::contains(array($db->qn('title')), $search));
 		$query->order('title ASC');
 
 		// Only titles of documents the user may see, as in the documents list.

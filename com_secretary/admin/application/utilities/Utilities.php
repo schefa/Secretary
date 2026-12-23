@@ -36,6 +36,21 @@ class Utilities
     }
 
     /**
+     * The forms the database can hold a typed text in: encoded by cleaner(),
+     * as the forms store it, and as typed, as old releases did. What looks a
+     * text up has to look for both, or it misses every "Müller" of the other
+     * form.
+     *
+     * @param   string  $text  The text as typed
+     *
+     * @return  string[]
+     */
+    public static function storedForms($text)
+    {
+        return array_values(array_unique(array(self::cleaner($text), (string) $text)));
+    }
+
+    /**
      * Puts back what was typed where only cleaner() changed it.
      *
      * After a failed save Joomla keeps the filtered data for the edit form, and

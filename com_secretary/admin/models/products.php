@@ -143,14 +143,12 @@ class SecretaryModelProducts extends \Joomla\CMS\MVC\Model\ListModel
         
         if (!empty($search))
 		{
-            $search = $db->Quote('%' . $db->escape($search, true) . '%');
-            $query->where($db->qn('a.title') . ' LIKE ' . $search);
+            $query->where(\Secretary\Database::contains(array($db->qn('a.title')), $search));
         }
 
         if (!empty($this->letter))
 		{
-            $search = $db->quote(strtoupper($this->letter) . '%');
-            $query->where('a.title LIKE ' . $search);
+            $query->where(\Secretary\Navigation::letterCondition('a.title', $this->letter));
         }
 
         // Add the list ordering clause.

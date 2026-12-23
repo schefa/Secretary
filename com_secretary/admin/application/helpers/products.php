@@ -609,15 +609,12 @@ abstract class Products
 
 		$business = \Secretary\Application::company();
 		$db = \Secretary\Database::getDBO();
-		$searchValue = $db->quote('%' . str_replace("%", "", \Secretary\Utilities::cleaner($search)) . '%');
 
 		$query = $db->getQuery(true);
 		$query->select($db->qn(array("id", "nr", "title", "description", "taxRate", "priceSale", "priceCost", "total", "quantity", "created_by")));
 		$query->from($db->qn("#__secretary_products"));
 		$query->where($db->qn("business") . '=' . intval($business['id']));
-		// Parenthesised as a whole, or the business condition bound only to
-		// the title match.
-		$query->where('(title LIKE ' . $searchValue . ' OR description LIKE ' . $searchValue . ')');
+		$query->where(\Secretary\Database::contains(array('title', 'description'), $search));
 		$query->order('CHAR_LENGTH(history) DESC');
 
 		// Filtered per item like the products list: the purchase price is

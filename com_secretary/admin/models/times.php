@@ -137,9 +137,8 @@ class SecretaryModelTimes extends \Joomla\CMS\MVC\Model\ListModel
 
         if (!empty($search))
 		{
-			$search = $db->Quote('%' . $db->escape($search, true) . '%');
-			$where1[] = '(time.title LIKE ' . $search . ')';
-			$where2[] = '(time.title LIKE ' . $search . ' OR task.title LIKE ' . $search . ')';
+			$where1[] = \Secretary\Database::contains(array('time.title'), $search);
+			$where2[] = \Secretary\Database::contains(array('time.title', 'task.title'), $search);
 		}
 
 		// Filter by published state

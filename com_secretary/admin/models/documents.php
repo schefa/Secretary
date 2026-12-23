@@ -269,18 +269,14 @@ class SecretaryModelDocuments extends \Joomla\CMS\MVC\Model\ListModel
         
         if (!empty($search))
 		{
-            $searchText = $db->Quote('%' . $db->escape($search, true) . '%');
-            $searchname = str_replace(" ", "", strtolower($searchText));
-            $searchExp = ' LOWER(CONCAT(c.firstname,c.lastname)) LIKE ' . $searchname . ' OR a.title LIKE ' . $searchText;
-            
+            $columns = array("CONCAT(c.firstname, ' ', c.lastname)", 'a.title');
+
             if (preg_match('/[0-9]+/', $search))
             {
-                $searchExp .= ' OR a.nr LIKE ' . $searchText;
+                $columns[] = 'a.nr';
             }
 
-            // In parentheses, or the ORs escape every condition above,
-            // the business and the visibility filter included.
-            $query->where('(' . $searchExp . ')');
+            $query->where(\Secretary\Database::contains($columns, $search));
         }
 
         // Add the list ordering clause.

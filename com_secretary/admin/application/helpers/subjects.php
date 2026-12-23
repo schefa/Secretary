@@ -53,7 +53,8 @@ class Subjects
 	}
 
 	/**
-	 * The id of a contact of the active business with these details.
+	 * The id of a contact of the active business with these details, encoded
+	 * as cleanSubject() does. An empty one is not compared.
 	 *
 	 * @param   integer  $gender
 	 *
@@ -65,40 +66,41 @@ class Subjects
 
 		$db = \Secretary\Database::getDBO();
 		$query = $db->getQuery(true);
-		$query->select("id")
+		$query->select($db->qn(array('id', 'firstname', 'lastname', 'street', 'zip', 'location')))
 			->from($db->qn('#__secretary_subjects'))
 			->where($db->qn('business') . '=' . (int) $business['id'])
-			->where($db->qn('gender') . '=' . (int) $gender);
+			->where($db->qn('gender') . '=' . (int) $gender)
+			->order($db->qn('id') . ' ASC');
 
-		if (!empty($firstname))
+		$typed = array();
+
+		foreach (array_filter(compact('firstname', 'lastname', 'street', 'zip', 'location')) as $column => $value)
 		{
-			$query->where($db->qn('firstname') . '=' . $db->quote($firstname));
-		}
-		
-        if (!empty($lastname))
-		{
-			$query->where($db->qn('lastname') . '=' . $db->quote($lastname));
-		}
-		
-        if (!empty($street))
-		{
-			$query->where($db->qn('street') . '=' . $db->quote($street));
-		}
-		
-        if (!empty($zip))
-		{
-			$query->where($db->qn('zip') . '=' . $db->quote($zip));
-		}
-		
-        if (!empty($location))
-		{
-			$query->where($db->qn('location') . '=' . $db->quote($location));
+			$typed[$column] = \Secretary\Utilities::cleaner($value, true);
+			$forms = array_map(array($db, 'quote'), \Secretary\Utilities::storedForms($typed[$column]));
+			$query->where($db->qn($column) . ' IN (' . implode(',', $forms) . ')');
 		}
 
-		$db->setQuery($query);
-		$subjectID = $db->loadResult();
+		// The database may take "Müller" and "Muller" for the same word. They
+		// are two names: only the case may differ.
+		$key = function ($text) {
+			return mb_strtolower(trim($text));
+		};
 
-		return $subjectID;
+		foreach ($db->setQuery($query)->loadObjectList() as $contact)
+		{
+			foreach ($typed as $column => $value)
+			{
+				if ($key(\Secretary\Utilities::cleaner($contact->$column, true)) !== $key($value))
+				{
+					continue 2;
+				}
+			}
+
+			return $contact->id;
+		}
+
+		return null;
 	}
 
 	public static function addNewSubject($subject, $timestamp = false, $created_by = false)
@@ -182,16 +184,11 @@ class Subjects
 		$business = \Secretary\Application::company();
 		$db = \Secretary\Database::getDBO();
 
-		$searchValue = $db->quote('%' . htmlentities(strtolower($search), ENT_QUOTES) . '%');
-
-		// The OR group is parenthesised as a whole, or the business condition
-		// bound only to the last name match.
 		$query = $db->getQuery(true);
 		$query->select($db->qn(array('s.id', 's.gender', 's.firstname', 's.lastname', 's.street', 's.zip', 's.location', 's.phone', 's.email', 's.created_by')))
 			->from($db->qn('#__secretary_subjects', 's'))
 			->where('s.business = ' . (int) $business['id'])
-			->where("(lower(s.lastname) LIKE " . $searchValue . " OR lower(s.firstname) LIKE " . $searchValue . "
-					OR concat(s.firstname,' ',s.lastname) LIKE " . $searchValue . ')')
+			->where(\Secretary\Database::contains(array("CONCAT(s.firstname, ' ', s.lastname)"), $search))
 			->order('s.lastname ASC');
 
 		// Filtered per item like the contacts list: the answer carries
@@ -278,7 +275,8 @@ class Subjects
 				continue;
 			}
 
-			$id = (int) self::addNewSubject(array(0, $u->name, '', '', '', '', $u->email), $u->registerDate, $u->id);
+			$subject = self::cleanSubject(array(0, $u->name, '', '', '', '', $u->email));
+			$id = (int) self::addNewSubject($subject, $u->registerDate, $u->id);
 			$emails[$email] = true;
 			$names[$name] = true;
 
@@ -332,7 +330,6 @@ class Subjects
 
 		$business = \Secretary\Application::company();
 		$db = \Secretary\Database::getDBO();
-		$searchValue = $db->quote('%' . htmlentities($term, ENT_QUOTES) . '%');
 
 		// The values are parts of contacts' addresses: only contacts of this
 		// business that the user may see, as in the contact search.
@@ -340,7 +337,7 @@ class Subjects
 			->select($db->qn(array('id', 'created_by', 'zip', 'location')))
 			->from($db->qn('#__secretary_subjects'))
 			->where($db->qn('business') . ' = ' . (int) $business['id'])
-			->where($db->qn($field) . ' LIKE ' . $searchValue)
+			->where(\Secretary\Database::contains(array($db->qn($field)), $term))
 			->order($db->qn($field) . ', ' . $db->qn('id'));
 
 		foreach (\Secretary\Helpers\Access::loadVisible($query, 'subject', 10, $field) as $result)

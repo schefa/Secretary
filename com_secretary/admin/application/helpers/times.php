@@ -728,8 +728,7 @@ class Times
 			
             if (!empty($search))
 			{
-				$search = $db->Quote('%' . $db->escape($search, true) . '%');
-				$sql->where(' ( title LIKE ' . $search . ') OR ( text LIKE ' . $search . ')');
+				$sql->where(\Secretary\Database::contains(array('title', 'text'), $search));
 			}
 
 			$db->setQuery($sql);
@@ -1033,7 +1032,8 @@ class Times
 
 		foreach ($db->setQuery($query)->loadObjectList() as $contact)
 		{
-			if ($contact->firstname === $name[0] && $contact->lastname === $name[1]
+			if (\Secretary\Utilities::cleaner($contact->firstname, true) === \Secretary\Utilities::cleaner($name[0], true)
+				&& \Secretary\Utilities::cleaner($contact->lastname, true) === \Secretary\Utilities::cleaner($name[1], true)
 				&& mb_strtolower(trim((string) $contact->email)) === mb_strtolower($email))
 			{
 				return (int) $contact->id;

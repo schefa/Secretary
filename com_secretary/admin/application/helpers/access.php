@@ -470,7 +470,10 @@ abstract class Access
 
             foreach ($results as $result)
             {
-                if ($distinct !== null && isset($seen[(string) $result->$distinct]))
+                // As read: stored encoded and as typed it is one value
+                $value = ($distinct !== null) ? \Secretary\Utilities::cleaner($result->$distinct, true) : null;
+
+                if ($distinct !== null && isset($seen[$value]))
                 {
                     continue;
                 }
@@ -482,7 +485,7 @@ abstract class Access
 
                 if ($distinct !== null)
                 {
-                    $seen[(string) $result->$distinct] = true;
+                    $seen[$value] = true;
                 }
 
                 $rows[] = $result;

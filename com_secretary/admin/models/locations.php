@@ -112,9 +112,7 @@ class SecretaryModelLocations extends \Joomla\CMS\MVC\Model\ListModel
         
         if (!empty($search))
 		{
-            // Stored HTML-encoded, as in the search box (Locations::search())
-            $search = $db->quote('%' . $db->escape(htmlentities($search, ENT_QUOTES), true) . '%', false);
-            $query->where('(a.title LIKE ' . $search . ' OR a.description LIKE ' . $search . ')');
+            $query->where(\Secretary\Database::contains(array('a.title', 'a.description'), $search));
         }
 
         // Filter by a single or group of folders. 
