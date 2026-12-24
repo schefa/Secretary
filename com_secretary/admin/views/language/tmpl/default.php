@@ -26,7 +26,7 @@ method="post" enctype="multipart/form-data" name="adminForm" id="adminForm" clas
             <span class="documents-title-first"><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_TRANSLATIONS')?></span>
         </h2>
         <div class="secretary-search secretary-btn-group secretary-push-end">
-            <input type="text" name="filter_search" id="filter_search" value="<?php echo $this->state->filter_search;?>" onchange="document.adminForm.submit();" />
+            <input type="text" name="filter_search" id="filter_search" value="<?php echo $this->escape((string) $this->state->filter_search); ?>" onchange="document.adminForm.submit();" />
             <button onclick="this.form.submit();" class="secretary-btn"><i class="fa fa-search"></i></button>
             <button onclick="document.getElementById('filter_search').value='';this.form.submit();" class="secretary-btn"><?php echo \Joomla\CMS\Language\Text::_( 'COM_SECRETARY_RESET' ); ?></button>
         </div>

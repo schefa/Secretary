@@ -370,11 +370,19 @@ test("the parameters of a link stay text", async ({ adminPage: page }) => {
         window.qa = [];
     });
 
-    // Joomla's filter takes the tags out of the first, not the quotes out of the second
-    for (const marked of [`"><img src=x onerror=window.qa.push("link")>`, `x" onmouseover="1" data-x="`]) {
-        const query = `view=documents&currency=${encodeURIComponent(marked)}`;
-        await page.secretary(query);
-        expect(await page.evaluate(() => window.qa), query).toEqual([]);
-        expect(await page.locator('[onmouseover="1"]').count(), query).toBe(0);
+    // Joomla's filters take the tags out of the first, not the quotes out of the second
+    const marks = [`"><img src=x onerror=window.qa.push("link")>`, `x" onmouseover="1" data-x="`];
+    const links = [
+        (marked) => `view=documents&currency=${marked}`,
+        (marked) => `view=language&filter_search=${marked}`,
+    ];
+
+    for (const link of links) {
+        for (const marked of marks) {
+            const query = link(encodeURIComponent(marked));
+            await page.secretary(query);
+            expect.soft(await page.evaluate(() => window.qa), query).toEqual([]);
+            expect.soft(await page.locator('[onmouseover="1"]').count(), query).toBe(0);
+        }
     }
 });
