@@ -62,7 +62,9 @@ class SecretaryViewItems extends \Joomla\CMS\MVC\View\HtmlView
 
 		if ($this->extension == 'status')
 		{
-			$this->module = $this->state->get('filter.category_id', 'system');
+			// A section's name, from the request (filter[category_id])
+			$module = $this->state->get('filter.category_id', 'system');
+			$this->module = is_string($module) ? \Joomla\CMS\Filter\InputFilter::getInstance()->clean($module, 'cmd') : 'system';
 		}
 
 		// Check for errors.

@@ -375,6 +375,7 @@ test("the parameters of a link stay text", async ({ adminPage: page }) => {
     const links = [
         (marked) => `view=documents&currency=${marked}`,
         (marked) => `view=language&filter_search=${marked}`,
+        (marked) => `view=items&extension=status&filter[category_id]=${marked}`,
     ];
 
     for (const link of links) {

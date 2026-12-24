@@ -109,4 +109,4 @@ $canCheckin	= $user->authorise('core.manage',		'com_secretary');
     </div>
 </div>
 
-<input type="hidden" name="module" value="<?php echo $this->module; ?>" />
+<input type="hidden" name="module" value="<?php echo $this->escape($this->module); ?>" />
