@@ -3,17 +3,23 @@ const { expect } = require("@playwright/test");
 
 const PACKAGES = ["com_secretary", "mod_secretary_dashboard"];
 
-/** Uploads both packages of a release ("old" or "new") in System > Install > Extensions, as a site owner does. */
+/**
+ * Uploads a package of a release ("old" or "new") in System > Install > Extensions, as a site owner does.
+ * Returns the kinds of the messages Joomla answers with.
+ */
+async function uploadPackage(page, site, release, name) {
+    await page.goto(`http://${site}/administrator/index.php?option=com_installer&view=install`);
+    await Promise.all([
+        page.waitForEvent("load", { timeout: 120_000 }),
+        page.setInputFiles("#install_package", `/packages/${release}/${name}.zip`),
+    ]);
+    return page.locator("joomla-alert").evaluateAll((alerts) => alerts.map((alert) => alert.getAttribute("type")));
+}
+
+/** Installs both packages of a release. */
 async function installPackages(page, site, release) {
     for (const name of PACKAGES) {
-        await page.goto(`http://${site}/administrator/index.php?option=com_installer&view=install`);
-        await Promise.all([
-            page.waitForEvent("load", { timeout: 120_000 }),
-            page.setInputFiles("#install_package", `/packages/${release}/${name}.zip`),
-        ]);
-        const kinds = await page
-            .locator("joomla-alert")
-            .evaluateAll((alerts) => alerts.map((alert) => alert.getAttribute("type")));
+        const kinds = await uploadPackage(page, site, release, name);
         expect(kinds, `${name}: ${await page.messages()}`).toContain("success");
         expect(kinds, `${name}: ${await page.messages()}`).not.toContain("danger");
         expect(kinds, `${name}: ${await page.messages()}`).not.toContain("warning");
@@ -66,4 +72,12 @@ const columns = (db) =>
         [db.site],
     );
 
-module.exports = { columns, fileVersions, installPackages, newestScript, recordedVersions, schemaVersion };
+module.exports = {
+    columns,
+    fileVersions,
+    installPackages,
+    newestScript,
+    recordedVersions,
+    schemaVersion,
+    uploadPackage,
+};

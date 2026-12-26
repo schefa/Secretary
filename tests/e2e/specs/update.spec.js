@@ -2,6 +2,7 @@
 // gets there: through Joomla's installer, and by a deployment that only
 // replaces the files and then runs install/finalise.php.
 const fs = require("node:fs");
+const path = require("node:path");
 const { test, expect, Database, pdfFile, phpErrors, runOn, uploads } = require("../support/test");
 const {
     columns,
@@ -10,10 +11,22 @@ const {
     newestScript,
     recordedVersions,
     schemaVersion,
+    uploadPackage,
 } = require("../support/installer");
 const { NEW_RECORDS, PAGES } = require("../support/pages");
 
 const customCss = (site) => `/sites/${site}/media/secretary/css/custom.css`;
+const FOLDERS = ["media/secretary", "administrator/components/com_secretary", "components/com_secretary"];
+const below = (folder) => fs.readdirSync(folder, { recursive: true }).map((file) => path.join(folder, file));
+const installed = (site) => FOLDERS.flatMap((folder) => below(`/sites/${site}/${folder}`));
+// Files as an earlier release could have left them: the new one has none of them
+const obsolete = (site) =>
+    [
+        "media/secretary/js/retired.js",
+        "administrator/components/com_secretary/helpers/retired.php",
+        "administrator/components/com_secretary/models/retired.php",
+        "components/com_secretary/retired.php",
+    ].map((file) => `/sites/${site}/${file}`);
 const TABLES = ["businesses", "connections", "documents", "folders", "products", "subjects", "templates", "uploads"];
 const counts = async (db) =>
     Object.fromEntries(await Promise.all(TABLES.map(async (table) => [table, await db.count(table)])));
@@ -132,10 +145,42 @@ for (const [site, { name, update }] of Object.entries(WAYS)) {
             expect(before.products).toBeGreaterThan(0);
         });
 
+        if (site === "updated") {
+            test("an update that fails deletes nothing", async ({ openAdmin }) => {
+                test.setTimeout(240_000);
+                // Joomla cannot write the new models
+                const models = `/sites/${site}/administrator/components/com_secretary/models`;
+                const locked = [models, ...below(models)];
+                const modes = locked.map((file) => fs.statSync(file).mode);
+                const files = installed(site);
+                locked.forEach((file, i) => fs.chmodSync(file, modes[i] & ~0o222));
+
+                try {
+                    const page = await openAdmin(site);
+                    expect(await uploadPackage(page, site, "new", "com_secretary")).toContain("danger");
+                    expect(files.filter((file) => !fs.existsSync(file))).toEqual([]);
+                } finally {
+                    locked.forEach((file, i) => fs.chmodSync(file, modes[i]));
+                }
+                // What Joomla and PHP said about the failure is expected
+                phpErrors(site);
+            });
+        }
+
         test("the update", async ({ openAdmin }) => {
             test.setTimeout(240_000);
+            if (site === "updated") {
+                for (const file of obsolete(site)) {
+                    fs.mkdirSync(path.dirname(file), { recursive: true });
+                    fs.chmodSync(path.dirname(file), 0o777);
+                    fs.writeFileSync(file, "");
+                }
+            }
             await update(await openAdmin(site));
 
+            if (site === "updated") {
+                expect(obsolete(site).filter((file) => fs.existsSync(file))).toEqual([]);
+            }
             expect(await recordedVersions(db)).toEqual(fileVersions(site));
             expect(await schemaVersion(db)).toBe(newestScript(site));
             expect(await runOn(site, "database")).toMatchObject({

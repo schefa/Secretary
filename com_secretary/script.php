@@ -91,21 +91,38 @@ class com_secretaryInstallerScript
 			
 			return false;
 		}
+	}
 
-		if (!is_null(self::$_helper) && $type == 'update')
+	/**
+	 * Removes what earlier releases installed and this one no longer has. Only
+	 * once the new files are in place: deleting beforehand leaves a site
+	 * without its files if the update then fails.
+	 *
+	 * @param   string  $package  The folder of the new package
+	 */
+	private function removeObsoleteFiles($package)
+	{
+		// Against anything but a whole package, every file would look obsolete
+		if (!is_dir("$package/admin") || !is_dir("$package/media") || !is_dir("$package/site"))
 		{
-			self::$_helper->deleteFolder(JPATH_SITE . '/media/secretary/assets');
-			self::$_helper->deleteFolder(JPATH_SITE . '/media/secretary/css', array('custom.css'));
-			self::$_helper->deleteFolder(JPATH_SITE . '/media/secretary/fontawesome');
-			self::$_helper->deleteFolder(JPATH_SITE . '/media/secretary/images');
-			self::$_helper->deleteFolder(JPATH_SITE . '/media/secretary/js');
-			self::$_helper->deleteFolder(JPATH_SITE . '/administrator/components/com_secretary/application');
-			self::$_helper->deleteFolder(JPATH_SITE . '/administrator/components/com_secretary/assets');
-			self::$_helper->deleteFolder(JPATH_SITE . '/administrator/components/com_secretary/controllers');
-			self::$_helper->deleteFolder(JPATH_SITE . '/administrator/components/com_secretary/helpers');
-			self::$_helper->deleteFolder(JPATH_SITE . '/administrator/components/com_secretary/models');
-			self::$_helper->deleteFolder(JPATH_SITE . '/administrator/components/com_secretary/views');
-			self::$_helper->deleteFolder(JPATH_SITE . '/components/com_secretary');
+			return;
+		}
+
+		$folders = array(JPATH_SITE . '/components/com_secretary' => 'site');
+
+		foreach (array('assets', 'css', 'fontawesome', 'images', 'js') as $folder)
+		{
+			$folders[JPATH_SITE . "/media/secretary/$folder"] = "media/$folder";
+		}
+
+		foreach (array('application', 'assets', 'controllers', 'helpers', 'models', 'views') as $folder)
+		{
+			$folders[JPATH_ADMINISTRATOR . "/components/com_secretary/$folder"] = "admin/$folder";
+		}
+
+		foreach ($folders as $installed => $new)
+		{
+			self::$_helper->removeObsolete($installed, "$package/$new", array('custom.css'));
 		}
 	}
 
@@ -119,6 +136,11 @@ class com_secretaryInstallerScript
 		}
 
 		$version = $parent->getManifest()->version;
+
+		if ($type == 'update')
+		{
+			$this->removeObsoleteFiles($parent->getParent()->getPath('source'));
+		}
 
 		$this->message .= self::$_helper->checkFolder();
 

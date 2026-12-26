@@ -265,58 +265,47 @@ class SecretaryInstall
 		echo implode("", $html);
 	}
 
-	public function deleteFiles($path, $ignore = array())
-	{
-		$ignore = array_merge($ignore, array('.git', '.svn', 'CVS', '.DS_Store', '__MACOSX'));
-
-		if (Folder::exists($path))
-		{
-			foreach (Folder::files($path, '.', false, true, $ignore) as $file)
-			{
-				$sFile = explode("/", $file);
-				
-                if (File::exists($file) && !in_array($sFile[count($sFile) - 1], $ignore))
-				{
-					File::delete($file);
-				}
-
-				//JFactory::getApplication()->enqueueMessage(($sFile[count($sFile) - 1]));
-			}
-		}
-	}
-
 	/**
-	 * Delete folder and subfolders
-	 * 
-	 * @param string $path
-	 * @param array $ignore
+	 * Removes from an installed folder what the package's folder does not have.
+	 *
+	 * @param   string  $installed  A folder of the installed component
+	 * @param   string  $package    The same folder in the package
+	 * @param   array   $keep       Names of files to leave, such as the site's own
 	 */
-	public function deleteFolders($path, $ignore = array())
+	public function removeObsolete($installed, $package, $keep = array())
 	{
-		$ignore = array_merge($ignore, array('.git', '.svn', 'CVS', '.DS_Store', '__MACOSX'));
-
-		if (Folder::exists($path))
+		if (!is_dir($installed))
 		{
-			foreach (Folder::folders($path, '.', false, true, $ignore) as $folder)
+			return;
+		}
+
+		foreach (iterator_to_array(new \FilesystemIterator($installed)) as $entry)
+		{
+			$counterpart = $package . '/' . $entry->getFilename();
+
+			if ($entry->isDir() && !$entry->isLink())
 			{
-				if (Folder::exists($folder))
+				$this->removeObsolete($entry->getPathname(), $counterpart, $keep);
+			}
+			elseif (!file_exists($counterpart) && !in_array($entry->getFilename(), $keep))
+			{
+				try
 				{
-					Folder::delete($folder);
+					File::delete($entry->getPathname());
+				}
+				catch (\RuntimeException $e)
+				{
+					// A file left over is no reason to fail an update that is done
+					\Joomla\CMS\Log\Log::add($e->getMessage(), \Joomla\CMS\Log\Log::WARNING, 'jerror');
 				}
 			}
 		}
-	}
 
-	/**
-	 * Delete directory and all files und subdirectories
-	 * 
-	 * @param string $path
-	 * @param array $ignore
-	 */
-	public function deleteFolder($path, $ignore = array())
-	{
-		$this->deleteFiles($path, $ignore);
-		$this->deleteFolders($path, $ignore);
+		// A folder the package dropped goes too, unless something is left in it
+		if (!is_dir($package) && !(new \FilesystemIterator($installed))->valid())
+		{
+			rmdir($installed);
+		}
 	}
 
 	/**
