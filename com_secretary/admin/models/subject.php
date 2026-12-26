@@ -79,6 +79,12 @@ class SecretaryModelSubject extends \Joomla\CMS\MVC\Model\AdminModel
 		{
 			return false;
 		}
+
+		// The user of a contact, for those who may set it (see save())
+		if (!\Secretary\Joomla::getUser()->authorise('core.admin', 'com_secretary'))
+		{
+			$form->setFieldAttribute('created_by', 'readonly', 'true');
+		}
 		
         return $form;
 	}
@@ -241,6 +247,14 @@ class SecretaryModelSubject extends \Joomla\CMS\MVC\Model\AdminModel
 			if ($pk > 0)
 			{
 				$table->load($pk);
+			}
+
+			// The user of a contact sees the documents addressed to it
+			// (Access::userContactId()): only those with Configure link a
+			// contact with a user. Everyone else keeps the one it has.
+			if (!$user->authorise('core.admin', 'com_secretary'))
+			{
+				unset($data['created_by']);
 			}
 
 			// The contacts it is connected with: those it has, or ones the

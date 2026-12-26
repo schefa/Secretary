@@ -27,6 +27,6 @@ The panel beside the list counts the contacts by postcode: all of them that the 
 
 ![Contact edit view](images/contact-edit.png)
 
-The **Details** tab holds the contact's category, title, name, and address/contact fields. **Connections** links the contact to other contacts: search for them and pick them. **Documents** lists every document addressed to this contact. The address is also where the contact appears on the list's map (see [Maps](#maps)).
+The **Details** tab holds the contact's category, title, name, and address/contact fields, and the **User**: the Joomla account the contact belongs to, who then sees the documents addressed to it. Only users with *Configure* change it (see [Permissions](settings.md#permissions)). **Connections** links the contact to other contacts: search for them and pick them. **Documents** lists every document addressed to this contact. The address is also where the contact appears on the list's map (see [Maps](#maps)).
 
 ← [Back to overview](index.md)

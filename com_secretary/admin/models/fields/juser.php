@@ -60,6 +60,12 @@ class JFormFieldJuser extends \Joomla\CMS\Form\Field\ListField
 
 		$title = htmlspecialchars($title, ENT_QUOTES, 'UTF-8');
 
+		// Shown, not chosen: the form sends no user
+		if ($this->readonly || $this->disabled)
+		{
+			return '<input type="text" id="' . $this->id . '" class="secretary-input" value="' . $title . '" disabled="disabled" />';
+		}
+
 		// The dialog's list and the clear button call this with the user, or without one
 		\Joomla\CMS\Factory::getDocument()->addScriptDeclaration('
 	function jSelectJUser(name, username, id) {

@@ -254,6 +254,23 @@ test.describe("records of other users", () => {
         expect(await db.field("times", 3, "document_id")).toBe(1);
     });
 
+    test("only those with Configure link a contact with a user", async ({ as, db, seed }) => {
+        // The editor may edit contacts, but not see the documents of others
+        await db.rules("com_secretary.document", {
+            "core.show.other": { [seed.group.Editors]: 0 },
+            "core.edit": { [seed.group.Editors]: 0 },
+        });
+        const editor = await as("editor");
+        const reply = await editor.save("task=subject.edit&id=3", "subject.apply", { created_by: seed.user.editor });
+        expect(reply.messages).toContain("Successfully saved");
+        expect(await db.field("subjects", 3, "created_by")).toBe(seed.user.admin);
+        // The documents addressed to the contact stay the Super User's
+        expect((await editor.get("view=document&id=3")).shown("Invoice seven")).toEqual([]);
+
+        await (await as("admin")).save("task=subject.edit&id=5", "subject.apply", { created_by: seed.user.regina });
+        expect(await db.field("subjects", 5, "created_by")).toBe(seed.user.regina);
+    });
+
     test("a new document takes as its lines only products the user may see", async ({ as, db, seed }) => {
         const secret = await db.insert("products", {
             business: 1,
