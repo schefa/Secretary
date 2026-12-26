@@ -536,6 +536,17 @@ abstract class Access
         return $rows;
     }
 
+    /**
+     * Whether the current user may open a record's edit form, and with it
+     * its edit button: as saving asks, past a rule on the record itself
+     * (canEditRecord()). Without a record, Create. Show on the section, too.
+     *
+     * @param   string   $section     Singular section ('document')
+     * @param   integer  $id          Record id
+     * @param   integer  $created_by  Who created the record, from the database
+     *
+     * @return  boolean
+     */
     public static function edit($section = '', $id = '', $created_by = '')
     {
         $test = false;
@@ -546,10 +557,15 @@ abstract class Access
             return false;
         }
 
+        $record  = (string) $section;
         $section = (!empty($section)) ? ('.' . $section) : '';
 
         // Edit
-        if (isset($id) && isset($created_by))
+        if ((int) $id > 0 && $record !== '')
+        {
+            $test = self::canEditRecord($record, (int) $id, (int) $created_by);
+        }
+        elseif (isset($id) && isset($created_by))
 		{
             if (
                 ($user->id == $created_by && $user->authorise('core.edit.own', 'com_secretary' . $section))

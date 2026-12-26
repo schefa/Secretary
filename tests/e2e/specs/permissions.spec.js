@@ -618,6 +618,13 @@ test.describe("rules on a section or a record", () => {
         ]);
     });
 
+    test("a record's edit form follows a rule on the record", async ({ as }) => {
+        // Edit is denied to the editor on document 1 itself
+        const editor = await as("editor");
+        expect((await editor.get("view=document&layout=edit&id=1")).html).not.toMatch(/name="jform\[title\]"/);
+        expect((await editor.get("view=document&layout=edit&id=3")).html).toMatch(/name="jform\[title\]"/);
+    });
+
     test("the settings are deleted only with Configure", async ({ as, db }) => {
         const spare = await db.insert("status", { title: "Spare", description: "", extension: "documents" });
         const tables = ["status", "fields", "currencies", "settings"];
