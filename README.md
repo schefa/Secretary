@@ -42,7 +42,7 @@ make stop    # stop it
 ```
 
 This brings up two sites behind Traefik:
-- **joomla-dev.localhost** - a working Joomla install with com_secretary and mod_secretary_dashboard already installed (bind-mounted from `com_secretary/` and `mod_secretary_dashboard/`, so edits are picked up live). `make up` bootstraps the database and installs both extensions automatically on first run.
+- **joomla-dev.localhost** - a working Joomla install with com_secretary and mod_secretary_dashboard already installed (bind-mounted from `com_secretary/` and `mod_secretary_dashboard/`, so edits are picked up live). `make up` bootstraps the database and installs both extensions automatically on first run. The site cannot write into these folders, so update it with `git pull` and `make up`: an update or uninstall through Joomla fails there.
 - **joomla.localhost** - a blank Joomla install, useful for testing the installer/upgrade flow with a packaged zip.
 
 Credentials (MySQL and the dev site's Joomla admin account) live in `.env` at the repo root and can be overridden per-invocation, e.g. `make up SECRETARY_DEV_ADMIN_PASSWORD=...`.

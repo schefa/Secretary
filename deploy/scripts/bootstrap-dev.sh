@@ -109,6 +109,10 @@ echo "==> Finalising a Secretary update, if the database is behind the files..."
 docker exec "$DEV_CONTAINER" php administrator/components/com_secretary/application/install/finalise.php
 docker exec "$DEV_CONTAINER" php cli/joomla.php maintenance:database --fix -n
 
+# The installer creates the site's own custom.css, but the dev site mounts the
+# folder read-only.
+[ -e ../com_secretary/media/css/custom.css ] || echo "/* @package com_secretary */" > ../com_secretary/media/css/custom.css
+
 echo "==> Checking com_secretary installation..."
 INSTALLED_EXTENSIONS="$(docker exec "$DEV_CONTAINER" php cli/joomla.php extension:list 2>/dev/null)"
 if grep -qi com_secretary <<<"$INSTALLED_EXTENSIONS"; then

@@ -97,14 +97,18 @@ services:
       # deploy/joomla-dev/administrator/components/com_secretary) so the
       # symlinks resolve identically whether read on the host or in-container.
       - ../com_secretary:/var/com_secretary:ro
-      - ./joomla-dev/administrator/components/com_secretary:/var/www/html/administrator/components/com_secretary
-      - ./joomla-dev/administrator/modules/mod_secretary_dashboard:/var/www/html/administrator/modules/mod_secretary_dashboard
-      - ./joomla-dev/administrator/language/de-DE/de-DE.com_secretary.ini:/var/www/html/administrator/language/de-DE/de-DE.com_secretary.ini
-      - ./joomla-dev/administrator/language/de-DE/de-DE.com_secretary.sys.ini:/var/www/html/administrator/language/de-DE/de-DE.com_secretary.sys.ini
-      - ./joomla-dev/administrator/language/en-GB/en-GB.com_secretary.ini:/var/www/html/administrator/language/en-GB/en-GB.com_secretary.ini
-      - ./joomla-dev/administrator/language/en-GB/en-GB.com_secretary.sys.ini:/var/www/html/administrator/language/en-GB/en-GB.com_secretary.sys.ini
-      - ./joomla-dev/components/com_secretary:/var/www/html/components/com_secretary
-      - ./joomla-dev/media/secretary:/var/www/html/media/secretary
+      # Read-only like every Secretary folder below: the site's files are the
+      # checkout itself, and an update or uninstall through Joomla's installer
+      # would rewrite or delete them. Only the uploads are the site's to write.
+      - ./joomla-dev/administrator/components/com_secretary:/var/www/html/administrator/components/com_secretary:ro
+      - ./joomla-dev/administrator/components/com_secretary/uploads:/var/www/html/administrator/components/com_secretary/uploads
+      - ./joomla-dev/administrator/modules/mod_secretary_dashboard:/var/www/html/administrator/modules/mod_secretary_dashboard:ro
+      - ./joomla-dev/administrator/language/de-DE/de-DE.com_secretary.ini:/var/www/html/administrator/language/de-DE/de-DE.com_secretary.ini:ro
+      - ./joomla-dev/administrator/language/de-DE/de-DE.com_secretary.sys.ini:/var/www/html/administrator/language/de-DE/de-DE.com_secretary.sys.ini:ro
+      - ./joomla-dev/administrator/language/en-GB/en-GB.com_secretary.ini:/var/www/html/administrator/language/en-GB/en-GB.com_secretary.ini:ro
+      - ./joomla-dev/administrator/language/en-GB/en-GB.com_secretary.sys.ini:/var/www/html/administrator/language/en-GB/en-GB.com_secretary.sys.ini:ro
+      - ./joomla-dev/components/com_secretary:/var/www/html/components/com_secretary:ro
+      - ./joomla-dev/media/secretary:/var/www/html/media/secretary:ro
       - ./joomla-dev/.htaccess:/var/www/html/.htaccess:ro
       - ./joomla-dev/robots.txt:/var/www/html/robots.txt:ro
       - ./joomla-dev/php.ini:/usr/local/etc/php/php.ini:ro
