@@ -293,6 +293,42 @@ test.describe("records of other users", () => {
         expect(await box(100)).not.toContain("Beta invoice");
     });
 
+    test("the dashboard lists the activities of the active business, by the rules of their records", async ({
+        as,
+        db,
+        seed,
+    }) => {
+        const now = new Date().toISOString().slice(0, 19).replace("T", " ");
+        const activity = (business, itemID, user) =>
+            db.insert("activities", {
+                extension: "documents",
+                business,
+                catid: 2,
+                itemID,
+                action: "edited",
+                created: now,
+                created_by: user,
+            });
+        const beta = await activity(2, 100, seed.user.staff);
+        await activity(1, 1, seed.user.admin);
+        const listed = async (user) => {
+            const html = (await (await as(user)).get("view=dashboard")).html;
+
+            return [1, 100].filter((id) => new RegExp(`view=document&(amp;)?id=${id}\\b`).test(html));
+        };
+
+        expect(await listed("editor")).toEqual([1]);
+        // Staff edited Beta's document, but Alpha is active
+        expect(await listed("staff")).toEqual([]);
+
+        // Show other denied on documents, past the component's
+        await db.rules("com_secretary.document", { "core.show.other": { [seed.group.Editors]: 0 } });
+        expect(await listed("editor")).toEqual([]);
+
+        await (await as("admin")).post("view=dashboard", "dashboard.delete", { "cid[]": beta });
+        expect(await db.count("activities", `id = ${beta}`)).toBe(1);
+    });
+
     test("a new document takes as its lines only products the user may see", async ({ as, db, seed }) => {
         const secret = await db.insert("products", {
             business: 1,

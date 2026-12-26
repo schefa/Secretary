@@ -55,6 +55,10 @@ class SecretaryModelDashboard extends ListModel
 		$query->select($this->getState('list.select', 'a.*'));
 		$query->from($db->qn('#__secretary_activities', 'a'));
 
+		// The activities of the active business
+		$business = \Secretary\Application::company();
+		$query->where($db->qn('a.business') . ' = ' . (int) ($business['id'] ?? 0));
+
 		// Add the list ordering clause.
 		$orderCol = $this->state->get('list.ordering');
 		$orderDirn = $this->state->get('list.direction');
@@ -82,18 +86,22 @@ class SecretaryModelDashboard extends ListModel
 		{
 			foreach ($items as $x => $activity)
 			{
-				$extension = Secretary\Application::getSingularSection($activity->extension);
-				// Permission Document
-				$canSee = false;
+				// The section of the record the activity is about: projects,
+				// events and tasks are times
+				$isTime    = in_array($activity->extension, array('projects', 'events', 'tasks'), true);
+				$extension = $isTime ? 'time' : Secretary\Application::getSingularSection($activity->extension);
+				$canSee    = false;
 				
-                if (((int) $user->id == (int) $activity->created_by) || $user->authorise('core.show.other', 'com_secretary.' . $extension))
+                if (((int) $user->id > 0 && (int) $user->id === (int) $activity->created_by) || $user->authorise('core.show.other', 'com_secretary.' . $extension))
 				{
 					$canSee = true;
 				}
 
-				if (!$canSee)
+				if (!$canSee && !empty($extension))
 				{
-					$canSee = $user->authorise('core.show.other', 'com_secretary.' . $extension . '.' . $activity->id);
+					// A rule on the record itself
+					$record = ($activity->extension === 'tasks') ? 'task' : $extension;
+					$canSee = $user->authorise('core.show.other', \Secretary\Helpers\Access::recordAsset($record, (int) $activity->itemID, $isTime ? 'time' : null));
 				}
 				
                 if (!$canSee)
@@ -123,7 +131,9 @@ class SecretaryModelDashboard extends ListModel
 		{
 			if ($table->load($pk))
 			{
-				if ($user->authorise('core.delete', 'com_secretary'))
+				$business = \Secretary\Application::company();
+
+				if ($user->authorise('core.delete', 'com_secretary') && (int) $table->business === (int) ($business['id'] ?? 0))
 				{
 					$context = 'com_secretary.' . $this->name;
 					$result = $app->triggerEvent($this->event_before_delete, array($context, $table));
