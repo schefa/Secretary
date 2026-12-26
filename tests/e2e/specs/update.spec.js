@@ -18,6 +18,11 @@ const TABLES = ["businesses", "connections", "documents", "folders", "products",
 const counts = async (db) =>
     Object.fromEntries(await Promise.all(TABLES.map(async (table) => [table, await db.count(table)])));
 
+// Where the update feeds are, and where a site installed before they moved
+// still looks for them: there is nothing there.
+const FEEDS = "https://raw.githubusercontent.com/schefa/Secretary/refs/heads/master/";
+const OLD_FEEDS = "https://raw.githubusercontent.com/schefa/updateservers/master/secretary/";
+
 // The update script of 4.7.0 runs only on a site from before it. One of 4.7.0
 // or later came with what the script adds, and keeps it.
 const BEFORE_4_7_0 = process.env.E2E_FROM.localeCompare("4.7.0", "en", { numeric: true }) < 0;
@@ -105,6 +110,7 @@ for (const [site, { name, update }] of Object.entries(WAYS)) {
             // One of the e-mail templates that come with Secretary, changed by the site
             await db.run("UPDATE #__secretary_templates SET text = CONCAT(text, '<br>Edited') WHERE id = 7");
             edited = await db.field("templates", 7, "text");
+            await db.run("UPDATE #__update_sites SET location = REPLACE(location, ?, ?)", [FEEDS, OLD_FEEDS]);
             // One of the sites has a Google Maps key. Before 4.7.0 a site may never
             // have chosen a map service, then there is no mapProvider.
             const params = JSON.parse(await db.value("SELECT params FROM #__secretary_settings WHERE id = 1"));
@@ -184,6 +190,13 @@ for (const [site, { name, update }] of Object.entries(WAYS)) {
         test("a site keeps its map service, or without a choice Google Maps with its key, else none", async () => {
             const params = JSON.parse(await db.value("SELECT params FROM #__secretary_settings WHERE id = 1"));
             expect(params.mapProvider).toBe(mapService);
+        });
+
+        test("Joomla looks for updates where the manifests say", async () => {
+            const feeds = await db.column(
+                "SELECT location FROM #__update_sites WHERE location LIKE '%schefa%' ORDER BY location",
+            );
+            expect(feeds).toEqual([`${FEEDS}mod_secretary_dashboard.xml`, `${FEEDS}secretary.xml`]);
         });
 
         test("every permission entry has its place", async () => {

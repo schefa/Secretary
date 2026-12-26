@@ -25,6 +25,9 @@
  * 2. Secretary\Assets::repair(), as script.php's postflight runs it.
  * 3. The files' versions in the manifest cache of the component and of its
  *    dashboard module.
+ * 4. The update feeds their manifests name, in the two update sites. The
+ *    installer takes them from there on every update; without that, a site
+ *    keeps asking the address of the release installed first.
  *
  * Every step can run again; a current site is only checked. If Joomla itself
  * was updated too, finish that first. Run this before `cli/joomla.php
@@ -230,11 +233,12 @@ final class FinaliseSecretaryCommand extends AbstractCommand
 
         // 3. The versions
         $extensions = array(
-            $component,
-            ExtensionHelper::getExtensionRecord('mod_secretary_dashboard', 'module', 1),
+            self::PATH . '/secretary.xml' => $component,
+            JPATH_ADMINISTRATOR . '/modules/mod_secretary_dashboard/mod_secretary_dashboard.xml'
+                => ExtensionHelper::getExtensionRecord('mod_secretary_dashboard', 'module', 1),
         );
 
-        foreach (array_filter($extensions) as $extension)
+        foreach (array_filter($extensions) as $path => $extension)
         {
             if (!$installer->refreshManifestCache((int) $extension->extension_id))
             {
@@ -249,6 +253,15 @@ final class FinaliseSecretaryCommand extends AbstractCommand
                 ->where($db->quoteName('extension_id') . ' = ' . (int) $extension->extension_id);
 
             $changed = $changed || $this->recordedVersion($extension) !== $this->recordedVersion((object) array('manifest_cache' => $db->setQuery($query)->loadResult()));
+
+            // 4. The update feed
+            $feed = trim((string) simplexml_load_file($path)->updateservers->server);
+
+            if ($this->moveUpdateSite($db, (int) $extension->extension_id, $feed))
+            {
+                $io->writeln('Updates of ' . $extension->element . ' now come from ' . $feed);
+                $changed = true;
+            }
         }
 
         if ($changed)
@@ -261,6 +274,33 @@ final class FinaliseSecretaryCommand extends AbstractCommand
         }
 
         return 0;
+    }
+
+    /**
+     * Points the update site of an extension at a feed.
+     *
+     * @param   DatabaseInterface  $db    The site's database
+     * @param   integer            $eid   The extension's id
+     * @param   string             $feed  The address of the feed
+     *
+     * @return  boolean  True if it pointed elsewhere
+     */
+    private function moveUpdateSite(DatabaseInterface $db, $eid, $feed)
+    {
+        $sites = $db->getQuery(true)
+            ->select($db->quoteName('update_site_id'))
+            ->from($db->quoteName('#__update_sites_extensions'))
+            ->where($db->quoteName('extension_id') . ' = ' . (int) $eid);
+
+        $query = $db->getQuery(true)
+            ->update($db->quoteName('#__update_sites'))
+            ->set($db->quoteName('location') . ' = ' . $db->quote($feed))
+            ->where($db->quoteName('location') . ' <> ' . $db->quote($feed))
+            ->where($db->quoteName('update_site_id') . ' IN (' . $sites . ')');
+
+        $db->setQuery($query)->execute();
+
+        return $db->getAffectedRows() > 0;
     }
 
     /**

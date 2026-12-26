@@ -98,13 +98,15 @@ if [ "$NEEDS_RESTART" = "1" ]; then
 	sleep 5
 fi
 
-# After a JOOMLA_VERSION bump the image brings the new release's files, but
-# the database still records the old one. Finalise first: the fixer alone only
-# replays structure changes, drops the release's data updates and then stamps
-# the new version, after which nothing is left to finalise. Both are no-ops
-# when the database is current.
+# After a JOOMLA_VERSION bump the image brings the new release's files, and a
+# git pull brings Secretary's, but the database still records the old ones.
+# Finalise both first: the fixer alone only replays structure changes, drops a
+# release's data updates and then stamps the new version, after which nothing
+# is left to finalise. All are no-ops when the database is current.
 echo "==> Finalising a Joomla core update, if the database is behind the image..."
 docker exec "$DEV_CONTAINER" joomla-finalise-update
+echo "==> Finalising a Secretary update, if the database is behind the files..."
+docker exec "$DEV_CONTAINER" php administrator/components/com_secretary/application/install/finalise.php
 docker exec "$DEV_CONTAINER" php cli/joomla.php maintenance:database --fix -n
 
 echo "==> Checking com_secretary installation..."
