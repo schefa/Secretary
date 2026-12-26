@@ -75,6 +75,16 @@ async function plantMarkup(db) {
         mark("project text"),
     ]);
     await db.run("UPDATE #__secretary_tasks SET title = ?, text = ? WHERE id = 1", [mark("task"), mark("task text")]);
+    // The dashboard lists the marked document as an overdue invoice of the
+    // marked contact, and the marked event and task as coming up tomorrow
+    await db.run("UPDATE #__secretary_businesses SET guv1 = '[\"2\"]' WHERE id = 1");
+    await db.run(
+        "UPDATE #__secretary_documents SET nr = '', subjectid = 1, deadline = DATE_SUB(CURDATE(), INTERVAL 1 DAY) WHERE id = 2",
+    );
+    await db.run(
+        "UPDATE #__secretary_times SET startDate = DATE_ADD(CURDATE(), INTERVAL 34 HOUR), endDate = DATE_ADD(CURDATE(), INTERVAL 35 HOUR) WHERE id = 2",
+    );
+    await db.run("UPDATE #__secretary_tasks SET endDate = DATE_ADD(CURDATE(), INTERVAL 34 HOUR) WHERE id = 1");
     await db.run("UPDATE #__secretary_templates SET title = ? WHERE id = 1", [mark("template")]);
     ids.place = await db.insert("locations", {
         business: 1,
