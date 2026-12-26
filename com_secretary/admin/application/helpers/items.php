@@ -138,7 +138,7 @@ class Items
                 if ($standard > 0)
 				{
 					$searchValue = \Joomla\CMS\Language\Text::_('COM_SECRETARY_' . $table);
-					$title = \Secretary\Database::getQuery($table, $standard, 'id', 'title', 'loadResult');
+					$title = self::searchedTitle($table, $standard);
 					$html = '<input class="search-' . $table . '" type="text" value="' . $escape(\Secretary\Utilities::cleaner($title, true)) . '" placeholder="' . \Joomla\CMS\Language\Text::sprintf('COM_SECRETARY_SEARCH_THIS', $searchValue) . '" />';
 				}
                 else
@@ -227,6 +227,33 @@ class Items
 		}
 
 		return ($type === 'html') ? \Secretary\Utilities\Text::formatted($value, false) : \Secretary\Utilities\Text::html($value);
+	}
+
+	/**
+	 * The title of the record a search field's value names, for a user who
+	 * may see that record (Access::canSee()); '' for any other. The value
+	 * comes from the request.
+	 *
+	 * @param   string   $table  The field's table ('documents')
+	 * @param   integer  $id     The record's number
+	 *
+	 * @return  string
+	 */
+	private static function searchedTitle($table, $id)
+	{
+		if (!in_array($table, \Secretary\Database::$secretary_tables, true) || empty(\Secretary\Application::getSingularSection($table)))
+		{
+			return '';
+		}
+
+		$record = \Secretary\Database::getQuery($table, (int) $id);
+
+		if (empty($record) || !isset($record->title) || !\Secretary\Helpers\Access::canSee($table, $record))
+		{
+			return '';
+		}
+
+		return (string) $record->title;
 	}
 
 	/**

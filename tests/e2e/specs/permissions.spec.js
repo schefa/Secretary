@@ -271,6 +271,28 @@ test.describe("records of other users", () => {
         expect(await db.field("subjects", 5, "created_by")).toBe(seed.user.regina);
     });
 
+    test("a search field shows the title only of a record the user may see", async ({ as, db }) => {
+        const field = await db.insert("fields", {
+            title: "Order",
+            description: "",
+            hard: "order",
+            type: "search",
+            extension: "documents",
+            values: "documents",
+            standard: "",
+        });
+        const staff = await as("staff");
+        // The value is a document's number, from the request
+        const box = async (id) =>
+            JSON.parse(
+                (await staff.post("", "ajax.getField", { id: field, extension: "documents", standard: id })).html,
+            ).box;
+
+        expect(await box(2)).toContain('value="Staff invoice"');
+        expect(await box(1)).not.toContain("Secret invoice");
+        expect(await box(100)).not.toContain("Beta invoice");
+    });
+
     test("a new document takes as its lines only products the user may see", async ({ as, db, seed }) => {
         const secret = await db.insert("products", {
             business: 1,
