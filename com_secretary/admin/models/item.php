@@ -268,6 +268,20 @@ class SecretaryModelItem extends \Joomla\CMS\MVC\Model\AdminModel
 			switch ($this->extension)
 			{
 				case 'fields':
+					// A query field runs its values as SQL for a Super User,
+					// a search field names a table: only a Super User sets
+					// one up or changes it (the type list offers them to no
+					// one else)
+					$superUserTypes = array('sql', 'search');
+
+					if ((in_array($data['type'] ?? '', $superUserTypes, true) || ($pk > 0 && in_array($table->type, $superUserTypes, true)))
+						&& !\Secretary\Helpers\Access::checkAdmin())
+					{
+						$this->setError(\Joomla\CMS\Language\Text::_('COM_SECRETARY_PERMISSION_FAILED'));
+
+						return false;
+					}
+
 					if ($data['type'] == 'list')
 					{
 						$reOrder = array();

@@ -499,6 +499,50 @@ test.describe("rules on a section or a record", () => {
         expect(await db.value("SELECT description FROM #__secretary_fields WHERE id = 1")).toBe("Admin field");
     });
 
+    test("only a Super User sets up or changes a query or a search field", async ({ as, db, seed }) => {
+        const query = "SELECT id, title FROM #__secretary_documents";
+        const admin = await as("admin");
+        const made = await admin.save("task=item.add&extension=fields", "item.apply", {
+            title: "Documents",
+            extension: "documents",
+            type: "sql",
+            values: query,
+        });
+        expect(made.messages).toContain("Successfully saved");
+        const stored = await db.value("SELECT id FROM #__secretary_fields WHERE title = 'Documents'");
+        const fields = await db.count("fields");
+
+        // The editor with Configure on Secretary
+        const rules = JSON.parse(await db.value("SELECT rules FROM #__assets WHERE name = 'com_secretary'"));
+        rules["core.admin"] = { ...rules["core.admin"], [seed.group.Editors]: 1 };
+        await db.rules("com_secretary", rules);
+        const editor = await as("editor");
+        const change = "UPDATE #__secretary_subjects SET lastname = 'Changed' WHERE id = 3";
+
+        for (const [type, values] of [
+            ["sql", change],
+            ["search", "documents"],
+        ]) {
+            const reply = await editor.save("task=item.add&extension=fields", "item.apply", {
+                title: `A ${type} field`,
+                extension: "documents",
+                type,
+                values,
+            });
+            expect(reply.messages, type).toContain("Permission failed");
+        }
+        expect(await db.count("fields")).toBe(fields);
+
+        const reply = await editor.save(`task=item.edit&extension=fields&id=${stored}`, "item.apply", {
+            type: "text",
+            values: change,
+        });
+        expect(reply.messages).toContain("Permission failed");
+        expect(await db.run("SELECT type, `values` FROM #__secretary_fields WHERE id = ?", [stored])).toEqual([
+            { type: "sql", values: query },
+        ]);
+    });
+
     test("the settings are deleted only with Configure", async ({ as, db }) => {
         const spare = await db.insert("status", { title: "Spare", description: "", extension: "documents" });
         const tables = ["status", "fields", "currencies", "settings"];
