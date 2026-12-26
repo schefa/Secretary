@@ -519,29 +519,26 @@ class Uploads
 	}
 
 	/**
-	 * Test if file is not connected to an item. If not, return that file id
-	 * 
+	 * The id of an upload that belongs to no record, for a new record to take
+	 * it over (secf, from the uploads list). Only one the user may open
+	 * (canShow()): an upload of the active business, for those with Configure.
+	 *
 	 * @param int $fileID
 	 * @return NULL|integer
 	 */
 	public static function checkEmptyFileId($fileID)
 	{
-		if (!is_int($fileID))
+		if (!is_int($fileID) || $fileID < 1)
 		{
 			return NULL;
 		}
 
-		if (!empty($fileID) && empty(self::$_file[$fileID]))
+		if (!array_key_exists($fileID, self::$_file))
 		{
-			// Check if ok
-			$file = \Secretary\Database::getQuery('uploads', $fileID, 'id', 'id,itemID');
-			
-            if (isset($file->id) && ($file->itemID == 0))
-			{
-				self::$_file[$fileID] = $file->id;
-			}
+			$file = \Secretary\Database::getQuery('uploads', $fileID, 'id', 'id,business,extension,itemID');
+			self::$_file[$fileID] = (isset($file->id) && (int) $file->itemID === 0 && self::canShow($file)) ? (int) $file->id : NULL;
 		}
-		
+
         return self::$_file[$fileID];
 	}
 

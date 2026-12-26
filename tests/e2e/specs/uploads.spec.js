@@ -238,3 +238,47 @@ test("a task's file is the task's own, not that of the event or project with its
     expect(await opened(staff, own)).toEqual(["PDF", "PDF", "PDF"]);
     expect(await opened(staff, secret)).toEqual(["denied", "denied", "denied"]);
 });
+
+test("a new record takes over only a file of no record that the user may open", async ({ as, db }) => {
+    // Files of no record, each of which the uploads list offers for a new document
+    const unassigned = async (business) => {
+        fs.mkdirSync(`${uploads("site")}/${business}/document`, { recursive: true });
+        fs.writeFileSync(file(business, `scan${business}.pdf`), pdfFile().content);
+
+        return db.insert("uploads", {
+            business,
+            title: `scan${business}.pdf`,
+            extension: "documents",
+            itemID: 0,
+            folder: "document",
+            description: "",
+        });
+    };
+    const alpha = await unassigned(1);
+    const beta = await unassigned(2);
+    const record = (upload) => db.field("uploads", upload, "itemID");
+    const create = async (client, upload, title) => {
+        const reply = await client.save(`task=document.add&catid=2&secf=${upload}`, "document.apply", {
+            title,
+            subject: { 0: 2, 1: "Stan Staff" },
+        });
+        expect(reply.messages, title).toContain("Successfully saved");
+
+        return db.value("SELECT id FROM #__secretary_documents WHERE title = ?", [title]);
+    };
+
+    // Staff may open neither, and gets neither with a new document
+    const staff = await as("staff");
+    await create(staff, alpha, "Staff with the Alpha scan");
+    await create(staff, beta, "Staff with the Beta scan");
+    expect([await record(alpha), await record(beta)]).toEqual([0, 0]);
+    expect(await opened(staff, alpha)).toEqual(["denied", "denied", "denied"]);
+    expect(await opened(staff, beta)).toEqual(["denied", "denied", "denied"]);
+
+    // The Super User gets the active business's file, not the other one's
+    const admin = await as("admin");
+    await create(admin, beta, "Admin with the Beta scan");
+    expect(await record(beta)).toBe(0);
+    const taken = await create(admin, alpha, "Admin with the Alpha scan");
+    expect(await record(alpha)).toBe(taken);
+});
