@@ -2,7 +2,47 @@
 // another one, and a new record takes, of the template its category names and
 // that template's translations, the one in the language of the user. A
 // template chosen for the record itself stays.
-const { test, expect } = require("../support/test");
+const fs = require("node:fs");
+const http = require("node:http");
+const os = require("node:os");
+const zlib = require("node:zlib");
+const { test, expect, uploads } = require("../support/test");
+
+/** A grey PNG of width x height pixels, in RGB. */
+function png(width, height) {
+    const table = Array.from({ length: 256 }, (_, n) => {
+        let c = n;
+
+        for (let k = 0; k < 8; k++) {
+            c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+        }
+
+        return c >>> 0;
+    });
+    const crc = (bytes) =>
+        (bytes.reduce((c, byte) => table[(c ^ byte) & 0xff] ^ (c >>> 8), 0xffffffff) ^ 0xffffffff) >>> 0;
+    const chunk = (type, data) => {
+        const body = Buffer.concat([Buffer.from(type), data]);
+        const frame = Buffer.alloc(8);
+        frame.writeUInt32BE(data.length, 0);
+        frame.writeUInt32BE(crc(body), 4);
+
+        return Buffer.concat([frame.subarray(0, 4), body, frame.subarray(4)]);
+    };
+    const header = Buffer.alloc(13);
+    header.writeUInt32BE(width, 0);
+    header.writeUInt32BE(height, 4);
+    header[8] = 8; // bits per channel
+    header[9] = 2; // RGB
+    const rows = Buffer.concat(Array.from({ length: height }, () => Buffer.from([0, ...Array(width * 3).fill(128)])));
+
+    return Buffer.concat([
+        Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+        chunk("IHDR", header),
+        chunk("IDAT", zlib.deflateSync(rows)),
+        chunk("IEND", Buffer.alloc(0)),
+    ]);
+}
 
 /** A template of a section in a language, a translation of another one or not. */
 const template = (db, title, language, translation_of = 0, extension = "documents") =>
@@ -201,4 +241,72 @@ test("a template keeps its formatting, and no script of it runs in the editor or
     await expect(kept).toHaveText("Kept bold R-2");
     await expect(kept.locator("b")).toHaveText("bold");
     expect(await kept.evaluate((element) => getComputedStyle(element).color)).toBe("rgb(18, 52, 86)");
+});
+
+test("a PDF loads nothing from elsewhere, and shows the business's logo", async ({ as, db }) => {
+    // A web server beside the site, which a request of the PDF would reach
+    const requests = [];
+    const server = http.createServer((request, response) => {
+        requests.push(request.url);
+        response.writeHead(404).end();
+    });
+    await new Promise((resolve) => server.listen(0, resolve));
+    const host = Object.values(os.networkInterfaces())
+        .flat()
+        .find((address) => address.family === "IPv4" && !address.internal).address;
+    const address = (name) => `http://${host}:${server.address().port}/${name}`;
+
+    try {
+        // The logo of Alpha, 3 x 2, and a picture of Beta's, 7 x 5
+        for (const [business, folder, name, picture] of [
+            [1, "business", "logo.png", png(3, 2)],
+            [2, "document", "100_scan.png", png(7, 5)],
+        ]) {
+            fs.mkdirSync(`${uploads("site")}/${business}/${folder}`, { recursive: true });
+            fs.writeFileSync(`${uploads("site")}/${business}/${folder}/${name}`, picture);
+        }
+        const logo = await db.insert("uploads", {
+            business: 1,
+            title: "logo.png",
+            extension: "businesses",
+            itemID: 1,
+            folder: "business",
+            description: "",
+        });
+        await db.run("UPDATE #__secretary_businesses SET upload = ? WHERE id = 1", [logo]);
+
+        // What the template names, and a line of staff's document, typed in
+        // HTML-encoded twice
+        await db.run(
+            "UPDATE #__secretary_templates SET text = CONCAT(REPLACE(text, '{item_title}', '{item_title} {item_desc}'), ?), css = ? WHERE id = 1",
+            [
+                `<img src="${address("template.png")}"><img src="/var/www/html/administrator/components/com_secretary/uploads/2/document/100_scan.png">`,
+                `@import url("${address("style.css")}");`,
+            ],
+        );
+        const staff = await as("staff");
+        const reply = await staff.save("task=document.edit&id=2&catid=2", "document.apply", {
+            items: [
+                {
+                    title: "Item",
+                    description: `&amp;lt;img src=&amp;quot;${address("line.png")}&amp;quot;&amp;gt;`,
+                    pno: "",
+                    quantity: 1,
+                    entity: "",
+                    price: 10,
+                    taxRate: 19,
+                    total: 10,
+                },
+            ],
+        });
+        expect(reply.messages).toContain("Successfully saved");
+
+        const pdf = await staff.get("view=document&format=pdf&id=2");
+        expect(pdf.isPdf).toBe(true);
+        const widths = [...pdf.html.matchAll(/\/Subtype\s*\/Image\s*\/Width (\d+)/g)].map(([, width]) => Number(width));
+        expect(widths).toEqual([3]);
+        expect(requests).toEqual([]);
+    } finally {
+        server.close();
+    }
 });

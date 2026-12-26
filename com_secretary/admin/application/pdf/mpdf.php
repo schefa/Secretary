@@ -38,7 +38,7 @@ class MPDFStrategy implements IPDFStrategy
         $mpdf = new \Mpdf\Mpdf([
             'format' => $format,
             'margin-top' => $top,
-        ]);
+        ], self::offline());
 
         $mpdf->SetHTMLHeader($header, '0');
         $mpdf->SetHTMLFooter($footer, '0');
@@ -69,5 +69,44 @@ class MPDFStrategy implements IPDFStrategy
         $mpdf->Output();
 
         return null;
+    }
+
+    /**
+     * mPDF's services that load nothing for a document: no request leaves
+     * the server and no file of it is read. A template or a record's text
+     * can name any address or path in an image or a stylesheet; Secretary
+     * embeds its own images as data: URIs (Uploads::getUploadImage()),
+     * which mPDF reads without them. mPDF takes the services from 8.1 on.
+     *
+     * @return  \Mpdf\Container\ContainerInterface
+     *
+     * @throws  \Exception  With an older mPDF
+     */
+    private static function offline()
+    {
+        if (!interface_exists('\Mpdf\Http\ClientInterface') || !interface_exists('\Mpdf\File\LocalContentLoaderInterface')
+            || !class_exists('\Mpdf\Container\SimpleContainer') || !class_exists('\Mpdf\PsrHttpMessageShim\Response'))
+        {
+            throw new \Exception('mPDF 8.1 or newer is needed');
+        }
+
+        return new \Mpdf\Container\SimpleContainer([
+            // Every request refused; mPDF leaves the image or stylesheet out
+            'httpClient' => new class implements \Mpdf\Http\ClientInterface
+            {
+                public function sendRequest(\Psr\Http\Message\RequestInterface $request): \Psr\Http\Message\ResponseInterface
+                {
+                    return new \Mpdf\PsrHttpMessageShim\Response(403);
+                }
+            },
+            // Every file empty; mPDF leaves it out the same way
+            'localContentLoader' => new class implements \Mpdf\File\LocalContentLoaderInterface
+            {
+                public function load($path): ?string
+                {
+                    return null;
+                }
+            },
+        ]);
     }
 }

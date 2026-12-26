@@ -227,8 +227,9 @@ class Uploads
 			$mime_type = mime_content_type($file);
 		}
 
-		// Read image path, convert to base64 encoding
-		$src = 'data: ' . $mime_type . ';base64,' . base64_encode(file_get_contents($file));
+		// The image itself, as a data: URI: a PDF loads no file (see
+		// MPDFStrategy::offline())
+		$src = 'data:' . $mime_type . ';base64,' . base64_encode(file_get_contents($file));
 
 		$class = (!empty($class)) ? 'class="' . $class . '"' : '';
 		$width = (!empty($size)) ? 'width="' . $size . '"' : '';

@@ -16,6 +16,10 @@ Secretary supports two libraries. Pick one:
 
 Both are installed as **their own isolated Composer project** under `libraries/`, separate from Joomla core's own `vendor/` - so installing or updating one can never break the other, or Joomla itself.
 
+## Images in a PDF
+
+A PDF loads nothing from elsewhere: no image or stylesheet from another address, and no file of the server by its path. Secretary puts the business logo (`{logo}`) and uploaded pictures into the PDF itself; an image a template names by its address is left out. A picture of its own goes into a template as a `data:` URI. With mPDF this needs mPDF 8.1 or newer, and an older one produces no PDF. Dompdf loads nothing from elsewhere by default, and Secretary keeps it so.
+
 ## Option A: install with Composer (any existing install)
 
 Run this on the server (or inside the container, if you're on Docker) from the Joomla root:

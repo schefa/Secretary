@@ -52,7 +52,9 @@ class DomPDFStrategy implements IPDFStrategy
         }
         require_once $autoload;
 
-        $dompdf = new Dompdf;
+        // Nothing loaded from elsewhere for a document, as with mPDF (see
+        // MPDFStrategy::offline()); Dompdf's default, kept so
+        $dompdf = new Dompdf(['isRemoteEnabled' => false]);
 
         $format = isset($config['format']) ? \Secretary\Helpers\Templates::getPaperTitleFromFormat($config['format'], true) : 'A4';
         $dompdf->setPaper($format['t'], $format['p']);
