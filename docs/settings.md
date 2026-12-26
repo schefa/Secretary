@@ -34,7 +34,7 @@ Joomla's standard Access Control List editor, scoped per section (Component, Bus
 
 Templates belong to no user and serve every business: *Show* on Templates lists all of them and opens each one's PDF preview, whatever it contains. Where customers get *Show* on the component, as a customer portal gives it, deny *Show* on Templates.
 
-A record that names another one by its number takes only one the user may see: a document its contact and the contact's connection, an event or project its document, a contact its connections, an event, project or task its team, a product its suppliers, and a new document the products it is made from. The one a record names already stays when someone else saves it, and its details (a document's contact, the document of a project) are shown only to those who may see it.
+A record that names another one by its number takes only one the user may see: a document its contact and the contact's connection, an event or project its document, a contact its connections, an event, project or task its team, a product its suppliers, and a new document the products it is made from. The one a record names already stays when someone else saves it, and its details (a document's contact, the document of a project) are shown only to those who may see it. The names of the contacts a record is connected with belong to the record: whoever may see a project sees the names of its team, also of contacts they may not open.
 
 A contact's **User** links it with a Joomla account: that user counts the contact as their own and sees the documents addressed to it, on the site too. Only users with *Configure* on the Component set or change it; for everyone else the form shows the user, and saving keeps it.
 
