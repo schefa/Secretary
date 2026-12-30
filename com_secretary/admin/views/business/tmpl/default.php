@@ -78,7 +78,7 @@ defined('_JEXEC') or die;
                 <div class="secretary-col-3">
                     <div class="secretary-field">
                         <div class="secretary-field-label"><label><?php echo \Joomla\CMS\Language\Text::_('COM_SECRETARY_CURRENCY'); ?></label></div>
-                        <div class="secretary-field-control"><?php echo $this->item->currency; ?></div>
+                        <div class="secretary-field-control"><?php echo \Secretary\Utilities\Text::html($this->item->currency, false); ?></div>
                     </div>
                 </div>
                 <div class="secretary-col-3">

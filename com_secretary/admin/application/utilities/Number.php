@@ -14,7 +14,13 @@ class Number
     private static $_numberformat = array();
 
     /**
-     *  Formats a number into money
+     * Formats a number into money, as HTML: the currency is a stored text,
+     * and shows as text.
+     *
+     * @param   mixed        $value
+     * @param   string|null  $currencySymbol  The currency's symbol or code, as stored
+     *
+     * @return  string
      */
     public static function getNumberFormat($value, $currencySymbol = NULL)
     {
@@ -29,20 +35,22 @@ class Number
 
             if (!is_null($currencySymbol))
 			{
+                $currency = Text::html($currencySymbol, false);
+
                 switch ($currencyformat)
 				{
                     default:
                     case 0:
-                        $result = $result . ' ' . $currencySymbol;
+                        $result = $result . ' ' . $currency;
                         break;
                     case 1:
-                        $result = $result . $currencySymbol;
+                        $result = $result . $currency;
                         break;
                     case 2:
-                        $result = $currencySymbol . ' ' . $result;
+                        $result = $currency . ' ' . $result;
                         break;
                     case 3:
-                        $result = $currencySymbol . $result;
+                        $result = $currency . $result;
                         break;
                 }
             }

@@ -204,6 +204,61 @@ test("no page runs the markup of a record", async ({ db, adminPage: page }) => {
     expect(findings).toEqual([]);
 });
 
+test("a currency is text on every page", async ({ as, db, page }) => {
+    // The forms offer a list, but take what is posted. They drop scripts, not
+    // other markup: a link to elsewhere would land on the Super User's pages.
+    const staff = await as("staff");
+    const editor = await as("editor");
+
+    for (const reply of [
+        await staff.save("task=document.edit&id=2&catid=2", "document.apply", { currency: "<i>Doc</i>" }),
+        await editor.save("task=location.edit&id=1&extension=documents", "location.apply", { currency: "<i>Loc</i>" }),
+        await editor.save("task=business.edit&id=1", "business.apply", {
+            currency: '<a href="//else.invalid">Biz</a>',
+        }),
+    ]) {
+        expect(reply.messages).toContain("Successfully saved");
+    }
+
+    // Counted as earnings of this month, and overdue
+    await db.run("UPDATE #__secretary_businesses SET guv1 = '[\"2\"]' WHERE id = 1");
+    await db.run(
+        "UPDATE #__secretary_documents SET created = CURDATE(), deadline = DATE_SUB(CURDATE(), INTERVAL 1 DAY), paid = 0 WHERE id = 2",
+    );
+
+    const admin = await as("admin");
+
+    for (const [query, shown] of [
+        ["view=dashboard", ["<i>Doc</i>", '<a href="//else.invalid">Biz</a>']],
+        ["view=reports&extension=documents", ["<i>Doc</i>"]],
+        ["view=business&id=1", ['<a href="//else.invalid">Biz</a>']],
+        ["view=locations&extension=documents", ["<i>Loc</i>"]],
+        ["view=locations&layout=modal&tmpl=component&extension=documents", ["<i>Loc</i>"]],
+        ["view=documents&catid=0", []],
+        ["view=document&id=2", []],
+        ["view=time&extension=projects&id=1", []],
+    ]) {
+        const { html } = await admin.get(query);
+        const [text, elements] = await page.evaluate((source) => {
+            const { body } = new DOMParser().parseFromString(source, "text/html");
+            body.querySelectorAll("script").forEach((script) => script.remove());
+
+            return [
+                body.textContent,
+                [...body.querySelectorAll("i, a")]
+                    .filter((element) => ["Doc", "Loc", "Biz"].includes(element.textContent))
+                    .map((element) => element.outerHTML),
+            ];
+        }, html);
+
+        expect(elements, query).toEqual([]);
+
+        for (const currency of shown) {
+            expect(text, query).toContain(currency);
+        }
+    }
+});
+
 test("the pick dialogs hand the marked names over as text", async ({ db, adminPage: page }) => {
     await plantMarkup(db);
 

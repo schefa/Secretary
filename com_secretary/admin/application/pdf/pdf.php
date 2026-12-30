@@ -110,14 +110,48 @@ return new DomPDFStrategy;
 
         if (!empty($config['return']))
         {
-            return $this->_strategy->output($html, $css, $config);
+            return $this->render($html, $css, $config);
         }
 
         ob_clean();
-        $this->_strategy->output($html, $css, $config);
+        $this->render($html, $css, $config);
         ob_end_flush();
 
         return null;
+    }
+
+    /**
+     * Renders with the network switched off for PHP's own file functions: a
+     * PDF loads nothing from elsewhere. The libraries are set so as well, but
+     * mPDF opens some addresses with fopen() before it asks the services it
+     * was given: "//host/image.png", and any address an SVG image names.
+     *
+     * @param   string  $html    Body
+     * @param   string  $css     Style sheet
+     * @param   array   $config  As for execute()
+     *
+     * @return  string|null
+     */
+    private function render($html, $css, $config)
+    {
+        $wrappers = array_intersect(array('http', 'https', 'ftp', 'ftps'), stream_get_wrappers());
+
+        foreach ($wrappers as $wrapper)
+        {
+            stream_wrapper_unregister($wrapper);
+        }
+
+        try
+        {
+            return $this->_strategy->output($html, $css, $config);
+        }
+        finally
+        {
+            foreach ($wrappers as $wrapper)
+            {
+                stream_wrapper_restore($wrapper);
+            }
+        }
     }
 }
 

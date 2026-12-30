@@ -243,70 +243,124 @@ test("a template keeps its formatting, and no script of it runs in the editor or
     expect(await kept.evaluate((element) => getComputedStyle(element).color)).toBe("rgb(18, 52, 86)");
 });
 
-test("a PDF loads nothing from elsewhere, and shows the business's logo", async ({ as, db }) => {
-    // A web server beside the site, which a request of the PDF would reach
-    const requests = [];
-    const server = http.createServer((request, response) => {
-        requests.push(request.url);
-        response.writeHead(404).end();
+/** Chooses the PDF library, as the settings do. */
+const usePdfLibrary = (db, library) =>
+    db.run("UPDATE #__secretary_settings SET params = JSON_SET(params, '$.pdf', ?) WHERE id = 1", [library]);
+
+/** An image that names another one: an SVG picture, embedded in the page. */
+const svgNaming = (address) => {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="60" height="60"><image xlink:href="${address}" width="30" height="30"/></svg>`;
+
+    return `<img src="data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}">`;
+};
+
+/** HTML as somebody types it to get it past the forms: encoded twice. */
+const encodedTwice = (html) =>
+    html.replaceAll("<", "&amp;lt;").replaceAll(">", "&amp;gt;").replaceAll('"', "&amp;quot;");
+
+for (const library of ["mpdf", "dompdf"]) {
+    test(`a PDF of ${library} loads nothing from elsewhere, and shows the business's logo`, async ({ as, db }) => {
+        await usePdfLibrary(db, library);
+        // A web server beside the site, which a request of the PDF would reach
+        const requests = [];
+        const server = http.createServer((request, response) => {
+            requests.push(request.url);
+            response.writeHead(404).end();
+        });
+        await new Promise((resolve) => server.listen(0, resolve));
+        const host = Object.values(os.networkInterfaces())
+            .flat()
+            .find((address) => address.family === "IPv4" && !address.internal).address;
+        const address = (name) => `//${host}:${server.address().port}/${name}`;
+        const betas = "/var/www/html/administrator/components/com_secretary/uploads/2/document/100_scan.png";
+        // Every way to name what is elsewhere, on the web server or in Beta's uploads
+        const images = (from) =>
+            [
+                `<img src="http:${address(`${from}.png`)}">`,
+                `<img src="${address(`${from}-no-scheme.png`)}">`,
+                svgNaming(`http:${address(`${from}-svg.png`)}`),
+                `<img src="${betas}">`,
+                svgNaming(betas),
+            ].join("");
+
+        try {
+            // The logo of Alpha, 3 x 2, and a picture of Beta's, 7 x 5
+            for (const [business, folder, name, picture] of [
+                [1, "business", "logo.png", png(3, 2)],
+                [2, "document", "100_scan.png", png(7, 5)],
+            ]) {
+                fs.mkdirSync(`${uploads("site")}/${business}/${folder}`, { recursive: true });
+                fs.writeFileSync(`${uploads("site")}/${business}/${folder}/${name}`, picture);
+            }
+            const logo = await db.insert("uploads", {
+                business: 1,
+                title: "logo.png",
+                extension: "businesses",
+                itemID: 1,
+                folder: "business",
+                description: "",
+            });
+            await db.run("UPDATE #__secretary_businesses SET upload = ? WHERE id = 1", [logo]);
+
+            // What the template names, and a line of staff's document, typed in
+            // HTML-encoded twice
+            await db.run(
+                "UPDATE #__secretary_templates SET text = CONCAT(REPLACE(text, '{item_title}', '{item_title} {item_desc}'), ?), css = ? WHERE id = 1",
+                [
+                    images("template"),
+                    `@import url("http:${address("style.css")}"); @import url("${address("no-scheme.css")}");`,
+                ],
+            );
+            const staff = await as("staff");
+            const reply = await staff.save("task=document.edit&id=2&catid=2", "document.apply", {
+                items: [
+                    {
+                        title: "Item",
+                        description: encodedTwice(images("line")),
+                        pno: "",
+                        quantity: 1,
+                        entity: "",
+                        price: 10,
+                        taxRate: 19,
+                        total: 10,
+                    },
+                ],
+            });
+            expect(reply.messages).toContain("Successfully saved");
+
+            const pdf = await staff.get("view=document&format=pdf&id=2");
+            expect(pdf.isPdf).toBe(true);
+            const widths = [...pdf.html.matchAll(/\/Width (\d+)/g)].map(([, width]) => Number(width));
+            expect(widths).toEqual([3]);
+            expect(requests).toEqual([]);
+        } finally {
+            server.close();
+        }
     });
-    await new Promise((resolve) => server.listen(0, resolve));
-    const host = Object.values(os.networkInterfaces())
-        .flat()
-        .find((address) => address.family === "IPv4" && !address.internal).address;
-    const address = (name) => `http://${host}:${server.address().port}/${name}`;
+}
+
+test("a Dompdf that would show files of the server makes no PDF", async ({ as, db }) => {
+    await usePdfLibrary(db, "dompdf");
+    const admin = await as("admin");
+    const release = "/sites/site/libraries/dompdf-lib/vendor/dompdf/dompdf/VERSION";
+    const installed = fs.readFileSync(release, "utf8");
 
     try {
-        // The logo of Alpha, 3 x 2, and a picture of Beta's, 7 x 5
-        for (const [business, folder, name, picture] of [
-            [1, "business", "logo.png", png(3, 2)],
-            [2, "document", "100_scan.png", png(7, 5)],
+        // 3.1.5 is the last with CVE-2026-56722; a checkout of the source names no release
+        for (const [version, makesPdf] of [
+            [installed, true],
+            ["3.1.5", false],
+            ["$Format:<%h>$", false],
         ]) {
-            fs.mkdirSync(`${uploads("site")}/${business}/${folder}`, { recursive: true });
-            fs.writeFileSync(`${uploads("site")}/${business}/${folder}/${name}`, picture);
+            fs.writeFileSync(release, version);
+            const reply = await admin.get("view=document&format=pdf&id=1");
+            expect(reply.isPdf, version).toBe(makesPdf);
+
+            if (!makesPdf) {
+                expect(reply.html, version).toContain("Dompdf 3.1.6 or newer is needed");
+            }
         }
-        const logo = await db.insert("uploads", {
-            business: 1,
-            title: "logo.png",
-            extension: "businesses",
-            itemID: 1,
-            folder: "business",
-            description: "",
-        });
-        await db.run("UPDATE #__secretary_businesses SET upload = ? WHERE id = 1", [logo]);
-
-        // What the template names, and a line of staff's document, typed in
-        // HTML-encoded twice
-        await db.run(
-            "UPDATE #__secretary_templates SET text = CONCAT(REPLACE(text, '{item_title}', '{item_title} {item_desc}'), ?), css = ? WHERE id = 1",
-            [
-                `<img src="${address("template.png")}"><img src="/var/www/html/administrator/components/com_secretary/uploads/2/document/100_scan.png">`,
-                `@import url("${address("style.css")}");`,
-            ],
-        );
-        const staff = await as("staff");
-        const reply = await staff.save("task=document.edit&id=2&catid=2", "document.apply", {
-            items: [
-                {
-                    title: "Item",
-                    description: `&amp;lt;img src=&amp;quot;${address("line.png")}&amp;quot;&amp;gt;`,
-                    pno: "",
-                    quantity: 1,
-                    entity: "",
-                    price: 10,
-                    taxRate: 19,
-                    total: 10,
-                },
-            ],
-        });
-        expect(reply.messages).toContain("Successfully saved");
-
-        const pdf = await staff.get("view=document&format=pdf&id=2");
-        expect(pdf.isPdf).toBe(true);
-        const widths = [...pdf.html.matchAll(/\/Subtype\s*\/Image\s*\/Width (\d+)/g)].map(([, width]) => Number(width));
-        expect(widths).toEqual([3]);
-        expect(requests).toEqual([]);
     } finally {
-        server.close();
+        fs.writeFileSync(release, installed);
     }
 });

@@ -51,7 +51,7 @@ class Reports
                         $html[] = "</span>";
                         $typePos = ($cssClass === 'income') ? 0 : 1;
                         $documentsCharts['classes'][$i][$typePos][] = $cssClass . ' status-' . $values['css'];
-                        $documentsCharts['series'][$i][$typePos][$values[0]] = round($values[1], 2) . ' ' . $curr;
+                        $documentsCharts['series'][$i][$typePos][$values[0]] = round($values[1], 2) . ' ' . \Secretary\Utilities\Text::html($curr, false);
 
                         $x++;
                     }

@@ -18,7 +18,7 @@ Both are installed as **their own isolated Composer project** under `libraries/`
 
 ## Images in a PDF
 
-A PDF loads nothing from elsewhere: no image or stylesheet from another address, and no file of the server by its path. Secretary puts the business logo (`{logo}`) and uploaded pictures into the PDF itself; an image a template names by its address is left out. A picture of its own goes into a template as a `data:` URI. With mPDF this needs mPDF 8.1 or newer, and an older one produces no PDF. Dompdf loads nothing from elsewhere by default, and Secretary keeps it so.
+A PDF loads nothing from elsewhere: no image or stylesheet from another address, and no file of the server by its path. Secretary puts the business logo (`{logo}`) and uploaded pictures into the PDF itself; an image a template names by its address is left out. A picture of its own goes into a template as a `data:` URI. This needs mPDF 8.1 or Dompdf 3.1.6, or newer: an older one produces no PDF. Dompdf before 3.1.6 shows picture files of the server (CVE-2026-56722). To update either, run its Composer command from Option A again.
 
 ## Option A: install with Composer (any existing install)
 

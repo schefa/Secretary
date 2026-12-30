@@ -170,7 +170,7 @@ $listDirn	= $this->state->get('list.direction');
                     </td>
                     
 					<td><?php echo $this->sections->getIcon($item->extension) .' '.\Joomla\CMS\Language\Text::_('COM_SECRETARY_'.strtoupper($item->extension)); ?></td>
-					<td><?php echo $item->currency; ?></td>
+					<td><?php echo \Secretary\Utilities\Text::html($item->currency, false); ?></td>
 					<td><?php echo $item->category; ?></td>
                     
 				</tr>

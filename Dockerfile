@@ -17,8 +17,9 @@
 #            Tagged joomla:<version>, also the name of Docker Hub's official
 #            image (hence `pull_policy: build` in compose). Runs the dev site
 #            `dev` (joomla-dev.localhost) with Secretary bind-mounted.
-#   e2e      joomla with the installer back. Tagged joomla-e2e:<version>. Runs
-#            the throwaway sites of `make e2e` (tests/e2e).
+#   e2e      joomla with the installer back, plus Dompdf. Tagged
+#            joomla-e2e:<version>. Runs the throwaway sites of `make e2e`
+#            (tests/e2e).
 
 # ─────────────────────────────────────────────────────────────────────────────
 # base - Joomla 6 with its web installer
@@ -109,6 +110,13 @@ COPY --chmod=755 ./deploy/scripts/finalise-update.php /usr/local/bin/joomla-fina
 FROM joomla AS e2e
 
 COPY --from=base --chown=schefa:schefa /var/www/html/installation /var/www/html/installation
+
+# The other PDF library the settings offer. Not older than the one dompdf.php asks for.
+ARG DOMPDF_VERSION=v3.1.6
+USER schefa
+RUN mkdir -p /var/www/html/libraries/dompdf-lib && \
+    cd /var/www/html/libraries/dompdf-lib && \
+    composer require dompdf/dompdf:${DOMPDF_VERSION} --no-interaction --optimize-autoloader
 
 ENV APACHE_RUN_USER=schefa APACHE_RUN_GROUP=schefa
 USER root

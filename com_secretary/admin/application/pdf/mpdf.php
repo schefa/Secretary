@@ -76,7 +76,8 @@ class MPDFStrategy implements IPDFStrategy
      * the server and no file of it is read. A template or a record's text
      * can name any address or path in an image or a stylesheet; Secretary
      * embeds its own images as data: URIs (Uploads::getUploadImage()),
-     * which mPDF reads without them. mPDF takes the services from 8.1 on.
+     * which mPDF reads without them. mPDF takes the services from 8.1 on. The
+     * addresses it opens without asking them are stopped in PDF::render().
      *
      * @return  \Mpdf\Container\ContainerInterface
      *

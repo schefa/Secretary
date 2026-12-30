@@ -143,7 +143,7 @@ else
 {
     $currencyIncomeCosts = $reportCurrency ?: $this->business['currencySymbol'];
     ?>
-<h3><?php echo \Joomla\CMS\Language\Text::_("COM_SECRETARY_CHARTS_INCOME_AND_COSTS") .' '. $currencyIncomeCosts;?></h3>
+<h3><?php echo \Joomla\CMS\Language\Text::_("COM_SECRETARY_CHARTS_INCOME_AND_COSTS") .' '. \Secretary\Utilities\Text::html($currencyIncomeCosts, false);?></h3>
 <div id="secretary-chart-documents" class="secretary-charts" style="width:100%;"></div>
 <?php } ?>
       

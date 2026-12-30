@@ -13,6 +13,12 @@ use Dompdf\Dompdf;
 
 class DomPDFStrategy implements IPDFStrategy
 {
+    /**
+     * The oldest Dompdf that loads nothing from elsewhere. The ones before it
+     * show a picture file of the server that an SVG image names by its path
+     * (CVE-2026-56722), whatever their options say.
+     */
+    private const MINIMUM = '3.1.6';
 
     public function output($html, $css, $config = array())
     {
@@ -53,8 +59,16 @@ class DomPDFStrategy implements IPDFStrategy
         require_once $autoload;
 
         // Nothing loaded from elsewhere for a document, as with mPDF (see
-        // MPDFStrategy::offline()); Dompdf's default, kept so
-        $dompdf = new Dompdf(['isRemoteEnabled' => false]);
+        // MPDFStrategy::offline()), and no JavaScript in the PDF
+        $dompdf = new Dompdf(['isRemoteEnabled' => false, 'isJavascriptEnabled' => false]);
+
+        // "dompdf 3.1.6"; one that names no release number is refused, too
+        $version = preg_match('/^dompdf (\d+(?:\.\d+)*)/', $dompdf->version, $match) ? $match[1] : '0';
+
+        if (version_compare($version, self::MINIMUM, '<'))
+        {
+            throw new \Exception('Dompdf ' . self::MINIMUM . ' or newer is needed');
+        }
 
         $format = isset($config['format']) ? \Secretary\Helpers\Templates::getPaperTitleFromFormat($config['format'], true) : 'A4';
         $dompdf->setPaper($format['t'], $format['p']);
